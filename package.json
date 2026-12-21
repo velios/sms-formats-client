@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "bot:build": "bun build bot/server.ts --compile --target=bun-linux-x64 --outfile=dist-bot/sms-formats-bot",
+    "bot:build": "bun compile --trim bot/server.ts --outfile=dist-bot/sms-formats-bot",
     "bot:dev": "bun run --env-file=bot/.env bot/server.ts",
     "bot:roundtrip": "bash ./scripts/bot-roundtrip-local.sh",
     "prebuild": "bun run content:build",
@@ -22,7 +22,7 @@
     "test": "bun test --isolate",
     "test:watch": "bun test --isolate --watch",
     "pretypecheck": "bun run content:build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "verify": "bun run typecheck && bun run test && bun run check:secrets && bun run lint"
   },
   "dependencies": {
@@ -58,7 +58,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.5.0",
     "@types/jsdom": "^30.0.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
