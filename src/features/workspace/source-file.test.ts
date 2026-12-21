@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import type { CheckedSourceHead, SourceTarget } from "@/domain/types";
 import { setTestGlobal } from "@/test-globals";
 
@@ -33,7 +34,7 @@ const fetchHead = async (source: SourceTarget): Promise<CheckedSourceHead> => ({
 });
 const headRequest = mock(fetchHead);
 const contentRequest = mock(
-  async (_path: string, revision: string) => revision
+  async (_path: string, revision: string) => revision,
 );
 const treeRequest = mock(async () => []);
 mock.module("@/infrastructure/github", () => ({
@@ -102,7 +103,7 @@ describe("source head and single-file experiment integration", () => {
     const controller = make();
     await controller.open(filePath);
     expect(useDraftStore.getState().getDraft(filePath)?.headContent).toBe(
-      "commit-1"
+      "commit-1",
     );
     const first = controller.getSnapshot().head;
     expect(calls()).toBe(2);
@@ -134,7 +135,7 @@ describe("source head and single-file experiment integration", () => {
     await expired.refresh();
     expect(calls()).toBe(2);
     expect(useDraftStore.getState().getDraft(filePath)?.headContent).toBe(
-      "commit-2"
+      "commit-2",
     );
     expect(treeRequest).not.toHaveBeenCalled();
   });
@@ -165,7 +166,7 @@ describe("source head and single-file experiment integration", () => {
     expect(empty.getSnapshot().head?.prState).toBe("closed");
     expect(useDraftStore.getState().getDraft(filePath)?.headContent).toBe("");
     contentRequest.mockRejectedValueOnce(
-      Object.assign(new Error("not found"), { status: 404 })
+      Object.assign(new Error("not found"), { status: 404 }),
     );
     const missingPath = "src/bank/formats/missing.txt";
     await empty.select(missingPath);
@@ -175,7 +176,7 @@ describe("source head and single-file experiment integration", () => {
     expect(empty.getSnapshot().error).toContain("network");
     expect(empty.getSnapshot().missing).toBe(false);
     expect(
-      headRequest.mock.calls.every(([target]) => target.type === "pr")
+      headRequest.mock.calls.every(([target]) => target.type === "pr"),
     ).toBe(true);
     expect(useSourceStore.getState().sourceRef?.type).toBe("pr");
   });
@@ -216,7 +217,7 @@ describe("source head and single-file experiment integration", () => {
           authVersion += 1;
         }
         const next = make(
-          change === "source" ? { type: "pr", prNumber: 9 } : source
+          change === "source" ? { type: "pr", prNumber: 9 } : source,
         );
         // A different path avoids waiting on the old in-flight immutable query.
         await next.open("src/bank/formats/new.txt");
@@ -224,10 +225,10 @@ describe("source head and single-file experiment integration", () => {
       waiting.resolve("OLD");
       await opening;
       expect(
-        useDraftStore.getState().getDraft("src/bank/formats/new.txt")?.content
+        useDraftStore.getState().getDraft("src/bank/formats/new.txt")?.content,
       ).toBe("commit-1");
       expect(useSourceStore.getState().sourceRef?.type).toBe(
-        change === "source" ? "pr" : "main"
+        change === "source" ? "pr" : "main",
       );
       if (change !== "file") {
         expect(useDraftStore.getState().getDraft(filePath)).toBeUndefined();
@@ -258,7 +259,7 @@ it("late same-source head cannot roll back verified metadata after reopening", a
   queryClient.clear();
   resetCalls();
   expect(await resolveSourceHead({ repository, source })).toEqual(
-    accepted.getSnapshot().head!
+    accepted.getSnapshot().head!,
   );
   expect(calls()).toBe(0);
   expect(useSourceStore.getState().sourceRef?.sha).toBe("commit-NEW");

@@ -9,7 +9,7 @@ function resolveExample(
   hash: URLSearchParams,
   positions: ExamplePositions,
   baselineCount: number,
-  count: number
+  count: number,
 ): { index: number; notices: Notice[] } {
   const first = count ? 0 : -1;
   if (!hash.has("show-example")) {
@@ -40,7 +40,7 @@ export function resolveFormatAnchor(
   examples: string[],
   positions: ExamplePositions,
   baselineCount: number,
-  readOnly: boolean
+  readOnly: boolean,
 ): { index: number; notices: Notice[]; append?: string } {
   const hash = new URLSearchParams(hashValue.replace(/^#/, ""));
   const notices: Notice[] = [];
@@ -70,7 +70,7 @@ export function resolveFormatAnchor(
     hash,
     positions,
     baselineCount,
-    examples.length
+    examples.length,
   );
   return { ...selection, notices: [...notices, ...selection.notices] };
 }

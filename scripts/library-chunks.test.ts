@@ -9,6 +9,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import type { OutputChunk } from "rolldown";
 import { build, loadConfigFromFile, type UserConfig } from "vite";
 
@@ -66,7 +67,7 @@ test("data and functional changes preserve independent library caches", async ()
     }
     await symlink(
       join(process.cwd(), "node_modules"),
-      join(root, "node_modules")
+      join(root, "node_modules"),
     );
     const loaded = await loadConfigFromFile({
       command: "build",
@@ -77,23 +78,23 @@ test("data and functional changes preserve independent library caches", async ()
     const original = chunks(baseline);
     expect(
       baseline.filter(
-        (item) => item.type === "asset" && item.fileName.endsWith(".json")
-      )
+        (item) => item.type === "asset" && item.fileName.endsWith(".json"),
+      ),
     ).toHaveLength(4);
     for (const name of libraries) {
       const group = original.filter((chunk) => chunk.name === name);
       expect(group).toHaveLength(1);
       expect(
         Object.keys(group[0]!.modules).some((id) =>
-          id.startsWith(`${root}/src/`)
-        )
+          id.startsWith(`${root}/src/`),
+        ),
       ).toBe(false);
       expect(
         group[0]!.imports.every((file) =>
           libraries.includes(
-            original.find((chunk) => chunk.fileName === file)!.name
-          )
-        )
+            original.find((chunk) => chunk.fileName === file)!.name,
+          ),
+        ),
       ).toBe(true);
     }
     const initial = dependencies(original, "app");
@@ -161,7 +162,7 @@ test("data and functional changes preserve independent library caches", async ()
         .filter(
           (chunk) =>
             original.find((item) => item.name === chunk.name)!.fileName !==
-            chunk.fileName
+            chunk.fileName,
         )
         .map((chunk) => chunk.name);
       expect(changed.some((name) => libraries.includes(name))).toBe(false);
@@ -170,15 +171,15 @@ test("data and functional changes preserve independent library caches", async ()
         const assets = updated.filter(
           (item) =>
             item.type === "asset" &&
-            !baseline.some((before) => before.fileName === item.fileName)
+            !baseline.some((before) => before.fileName === item.fileName),
         );
         expect(assets.map((item) => item.fileName)).toEqual([
           expect.stringMatching(
-            new RegExp(`^assets/${changedName}-[a-f0-9]+\\.json$`)
+            new RegExp(`^assets/${changedName}-[a-f0-9]+\\.json$`),
           ),
         ]);
         expect(
-          updated.find((item) => item.fileName === "index.html")
+          updated.find((item) => item.fileName === "index.html"),
         ).not.toEqual(baseline.find((item) => item.fileName === "index.html"));
       } else {
         expect(changed).toContain(changedName);

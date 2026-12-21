@@ -1,4 +1,5 @@
 import { Octokit } from "@octokit/rest";
+
 import { config } from "@/config";
 import {
   type PullRequestChangedFile,
@@ -13,6 +14,7 @@ import type {
   SourceTarget,
 } from "@/domain/types";
 import { queryClient } from "@/lib/query-client";
+
 import { decodeBase64Utf8, encodeBase64Utf8 } from "./encoding";
 
 const defaultRepoRef: RepoRef = {
@@ -106,7 +108,7 @@ function normalizePullRequestChangedFile(file: {
 }
 
 export function classifyPullRequestResolverError(
-  error: unknown
+  error: unknown,
 ): Extract<
   PullRequestWorkspaceResolution,
   { status: "unavailable" } | { status: "transient-error" }
@@ -196,7 +198,7 @@ function countApprovedReviews(
   reviews: Array<{
     user?: { login?: string } | null;
     state?: string | null;
-  }>
+  }>,
 ): number {
   const latestStateByReviewer = resolveLatestReviewStateByReviewer(reviews);
 
@@ -213,7 +215,7 @@ function resolveLatestReviewStateByReviewer(
   reviews: Array<{
     user?: { login?: string } | null;
     state?: string | null;
-  }>
+  }>,
 ): Map<string, string> {
   const latestStateByReviewer = new Map<string, string>();
   for (const review of reviews) {
@@ -313,7 +315,7 @@ function isGenericValidatorFailureLine(line: string): boolean {
 }
 
 function extractValidatorErrorMessages(
-  output: ValidatorCheckOutput | null | undefined
+  output: ValidatorCheckOutput | null | undefined,
 ): string[] {
   const combined = [output?.title, output?.summary, output?.text]
     .filter((item): item is string => Boolean(item))
@@ -344,7 +346,7 @@ function isFailedValidatorRun(checkRun: ValidatorCheckRun): boolean {
 
 function formatValidatorErrorLines(
   failedRuns: ValidatorCheckRun[],
-  perRunErrors: string[][]
+  perRunErrors: string[][],
 ): string[] {
   const lines = failedRuns.flatMap((_, index) => perRunErrors[index] ?? []);
   return uniqueValidatorMessages(lines).slice(0, MAX_VALIDATOR_ERROR_LINES);
@@ -352,7 +354,7 @@ function formatValidatorErrorLines(
 
 async function fetchValidatorFailuresByHeadSha(
   headSha: string,
-  repo: RepoRef
+  repo: RepoRef,
 ): Promise<ValidatorFailureResult> {
   try {
     const checks = await publicOctokit.checks.listForRef({
@@ -362,7 +364,7 @@ async function fetchValidatorFailuresByHeadSha(
       per_page: 100,
     });
     const failedRuns = checks.data.check_runs.filter((checkRun) =>
-      isFailedValidatorRun(checkRun)
+      isFailedValidatorRun(checkRun),
     );
     if (failedRuns.length === 0) {
       return {
@@ -373,7 +375,7 @@ async function fetchValidatorFailuresByHeadSha(
     }
 
     const perRunErrors = failedRuns.map((run) =>
-      extractValidatorErrorMessages(run.output)
+      extractValidatorErrorMessages(run.output),
     );
 
     return {
@@ -456,7 +458,7 @@ function readPullRequestApprovalPermissionCache(): PullRequestApprovalPermission
 }
 
 function writePullRequestApprovalPermissionCache(
-  value: PullRequestApprovalPermissionCache
+  value: PullRequestApprovalPermissionCache,
 ): void {
   if (typeof localStorage === "undefined") {
     return;
@@ -464,7 +466,7 @@ function writePullRequestApprovalPermissionCache(
   try {
     localStorage.setItem(
       PR_APPROVAL_PERMISSION_STORAGE_KEY,
-      JSON.stringify(value)
+      JSON.stringify(value),
     );
   } catch {
     // Browser storage may be unavailable.
@@ -493,7 +495,7 @@ function canApproveByRepositoryPermission(
         maintain?: boolean;
         push?: boolean;
       }
-    | undefined
+    | undefined,
 ): boolean {
   if (!permissions) {
     return false;
@@ -522,7 +524,7 @@ export function getGitHubUserToken(): string | null {
 }
 
 export function subscribeGitHubAuthChange(
-  listener: GitHubAuthChangeListener
+  listener: GitHubAuthChangeListener,
 ): () => void {
   githubAuthChangeListeners.add(listener);
   return () => {
@@ -548,7 +550,7 @@ export function setGitHubUserToken(token: string | null): void {
 
 export function setCachedPullRequestApprovalPermission(
   canApprove: boolean,
-  repoRef?: RepoRef
+  repoRef?: RepoRef,
 ): void {
   const slug = getRepoSlug(repoRef);
   const cache = readPullRequestApprovalPermissionCache();
@@ -560,7 +562,7 @@ export function setCachedPullRequestApprovalPermission(
 }
 
 export function getCachedPullRequestApprovalPermission(
-  repoRef?: RepoRef
+  repoRef?: RepoRef,
 ): boolean {
   const slug = getRepoSlug(repoRef);
   const cache = readPullRequestApprovalPermissionCache();
@@ -572,7 +574,7 @@ export function getCachedPullRequestApprovalPermission(
 
 export async function refreshPullRequestApprovalPermission(
   repoRef?: RepoRef,
-  options?: { forceFresh?: boolean }
+  options?: { forceFresh?: boolean },
 ): Promise<boolean> {
   const slug = getRepoSlug(repoRef);
   const cache = readPullRequestApprovalPermissionCache();
@@ -597,7 +599,7 @@ export async function refreshPullRequestApprovalPermission(
       repo: repo.repo,
     });
     const canApprove = canApproveByRepositoryPermission(
-      response.data.permissions
+      response.data.permissions,
     );
     setCachedPullRequestApprovalPermission(canApprove, repoRef);
     return canApprove;
@@ -608,7 +610,7 @@ export async function refreshPullRequestApprovalPermission(
 
 export async function approvePullRequest(
   prNumber: number,
-  repoRef?: RepoRef
+  repoRef?: RepoRef,
 ): Promise<void> {
   if (!userToken) {
     throw new Error("GitHub user token is not configured.");
@@ -625,7 +627,7 @@ export async function approvePullRequest(
 
 export async function fetchPullRequestApprovalByCurrentUser(
   prNumber: number,
-  repoRef?: RepoRef
+  repoRef?: RepoRef,
 ): Promise<boolean> {
   if (!userToken) {
     return false;
@@ -667,7 +669,7 @@ export interface OpenPullRequest {
 
 export async function fetchOpenPRs(
   repoRef?: RepoRef,
-  options?: { forceFresh?: boolean }
+  options?: { forceFresh?: boolean },
 ): Promise<OpenPullRequest[]> {
   const repo = resolveRepo(repoRef);
   const res = await publicOctokit.pulls.list({
@@ -707,7 +709,7 @@ export async function fetchOpenPRs(
           ];
         })
         .sort((a, b) =>
-          a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
         ),
     };
   });
@@ -715,7 +717,7 @@ export async function fetchOpenPRs(
 
 export async function fetchPullRequestMetadata(
   pr: OpenPullRequest,
-  repo: RepoRef
+  repo: RepoRef,
 ): Promise<OpenPullRequest> {
   async function fetchApprovedCount(prNumber: number, repo: RepoRef) {
     try {
@@ -726,7 +728,7 @@ export async function fetchPullRequestMetadata(
           repo: repo.repo,
           pull_number: prNumber,
           per_page: 100,
-        }
+        },
       );
       return countApprovedReviews(reviews);
     } catch {
@@ -736,7 +738,7 @@ export async function fetchPullRequestMetadata(
 
   async function fetchLastCommitAuthorLogin(
     commitSha: string,
-    repo: RepoRef
+    repo: RepoRef,
   ): Promise<string | null> {
     try {
       const commit = await publicOctokit.repos.getCommit({
@@ -754,7 +756,7 @@ export async function fetchPullRequestMetadata(
     kind: string,
     identity: number | string,
     loader: () => Promise<T>,
-    staleTime = 30_000
+    staleTime = 30_000,
   ) =>
     queryClient.fetchQuery({
       queryKey: [
@@ -772,7 +774,7 @@ export async function fetchPullRequestMetadata(
   const [approvedCount, validation, lastCommitAuthorLogin] = await Promise.all([
     cached("reviews", pr.number, () => fetchApprovedCount(pr.number, repo)),
     cached("checks", pr.headSha, () =>
-      fetchValidatorFailuresByHeadSha(pr.headSha, repo)
+      fetchValidatorFailuresByHeadSha(pr.headSha, repo),
     ),
     cached(
       "author",
@@ -782,7 +784,7 @@ export async function fetchPullRequestMetadata(
           owner: pr.headOwner,
           repo: pr.headRepo,
         }),
-      Number.POSITIVE_INFINITY
+      Number.POSITIVE_INFINITY,
     ),
   ]);
   return { ...pr, approvedCount, ...validation, lastCommitAuthorLogin };
@@ -791,7 +793,7 @@ export async function fetchPullRequestMetadata(
 // A freshness probe must not resolve files, permissions or the merge base.
 export async function fetchPullRequestFreshness(
   prNumber: number,
-  repo: RepoRef
+  repo: RepoRef,
 ) {
   const { data } = await publicOctokit.pulls.get({
     owner: repo.owner,
@@ -809,7 +811,7 @@ export async function fetchPullRequestFreshness(
 export async function resolvePullRequestWorkspace(
   prNumber: number,
   repoRef?: RepoRef,
-  options?: { forceFresh?: boolean }
+  options?: { forceFresh?: boolean },
 ): Promise<PullRequestWorkspaceResolution> {
   const repo = resolveRepo(repoRef);
 
@@ -912,7 +914,7 @@ export async function fetchSourceRepoForks(): Promise<RepoRef[]> {
 
 export async function fetchRepoTree(
   sha: string,
-  repoRef?: RepoRef
+  repoRef?: RepoRef,
 ): Promise<FileEntry[]> {
   const repo = resolveRepo(repoRef);
   const res = await publicOctokit.git.getTree({
@@ -924,7 +926,7 @@ export async function fetchRepoTree(
   return (res.data.tree as { path?: string; sha?: string; type?: string }[])
     .filter(
       (item): item is { path: string; sha: string; type: string } =>
-        !!item.path && !!item.sha && !!item.type
+        !!item.path && !!item.sha && !!item.type,
     )
     .map((item) => ({
       path: item.path,
@@ -947,7 +949,7 @@ const blockedRequests = new Map<number, number>();
 
 function isRateLimitResponse(
   candidate: { status?: number; message?: string },
-  headers: Record<string, string>
+  headers: Record<string, string>,
 ): boolean {
   return (
     candidate.status === 429 ||
@@ -969,7 +971,7 @@ async function sourceRequest<T>(request: () => Promise<T>): Promise<T> {
     if (headers?.["x-ratelimit-remaining"] === "0") {
       blockedRequests.set(
         authVersion,
-        Number(headers["x-ratelimit-reset"]) * 1000 || Date.now() + 60_000
+        Number(headers["x-ratelimit-reset"]) * 1000 || Date.now() + 60_000,
       );
     }
     return response;
@@ -991,7 +993,7 @@ async function sourceRequest<T>(request: () => Promise<T>): Promise<T> {
       const blockedUntil = Math.max(
         Date.now() + 60_000,
         Number.isFinite(retryTime) ? retryTime : 0,
-        Number.isFinite(resetTime) ? resetTime : 0
+        Number.isFinite(resetTime) ? resetTime : 0,
       );
       blockedRequests.set(authVersion, blockedUntil);
       throw new GitHubRateLimitError(blockedUntil);
@@ -1002,7 +1004,7 @@ async function sourceRequest<T>(request: () => Promise<T>): Promise<T> {
 
 export async function fetchSourceHead(
   source: SourceTarget,
-  repository: RepoRef
+  repository: RepoRef,
 ): Promise<CheckedSourceHead> {
   if (source.type === "main") {
     const response = await sourceRequest(() =>
@@ -1011,7 +1013,7 @@ export async function fetchSourceHead(
         repo: repository.repo,
         branch: "main",
         ...cacheBustParam(true),
-      })
+      }),
     );
     return {
       sourceRef: { type: "main", name: "main", sha: response.data.commit.sha },
@@ -1024,7 +1026,7 @@ export async function fetchSourceHead(
       repo: repository.repo,
       pull_number: source.prNumber,
       ...cacheBustParam(true),
-    })
+    }),
   );
   return {
     sourceRef: {
@@ -1045,7 +1047,7 @@ export async function fetchSourceHead(
 export async function fetchFileContent(
   path: string,
   ref: string,
-  repoRef?: RepoRef
+  repoRef?: RepoRef,
 ): Promise<string> {
   const repo = resolveRepo(repoRef);
   const res = await sourceRequest(() =>
@@ -1054,7 +1056,7 @@ export async function fetchFileContent(
       repo: repo.repo,
       path,
       ref,
-    })
+    }),
   );
   const data = res.data as { content?: string; encoding?: string };
   if (typeof data.content === "string" && data.encoding === "base64") {
@@ -1082,7 +1084,7 @@ interface BlobBatchResponse {
 
 function buildBlobBatchQuery(
   ref: string,
-  paths: string[]
+  paths: string[],
 ): { query: string; variables: Record<string, string> } {
   const declarations = paths
     .map((_, index) => `$e${index}: String!`)
@@ -1090,7 +1092,7 @@ function buildBlobBatchQuery(
   const selections = paths
     .map(
       (_, index) =>
-        `f${index}: object(expression: $e${index}) { ... on Blob { text isTruncated } }`
+        `f${index}: object(expression: $e${index}) { ... on Blob { text isTruncated } }`,
     )
     .join("\n      ");
   const variables: Record<string, string> = {};
@@ -1123,7 +1125,7 @@ function readBlobNode(path: string, node: BlobNode | null): BlobFetchResult {
 async function fetchBlobBatch(
   repo: RepoRef,
   ref: string,
-  paths: string[]
+  paths: string[],
 ): Promise<BlobFetchResult[]> {
   const { query, variables } = buildBlobBatchQuery(ref, paths);
   const response = await publicOctokit.graphql<BlobBatchResponse>(query, {
@@ -1136,14 +1138,14 @@ async function fetchBlobBatch(
     throw new Error(`Repository ${repo.owner}/${repo.repo} is not accessible`);
   }
   return paths.map((path, index) =>
-    readBlobNode(path, repository[`f${index}`] ?? null)
+    readBlobNode(path, repository[`f${index}`] ?? null),
   );
 }
 
 export async function fetchBlobsByRef(
   ref: string,
   paths: string[],
-  repoRef?: RepoRef
+  repoRef?: RepoRef,
 ): Promise<BlobFetchResult[]> {
   const repo = resolveRepo(repoRef);
   const batches: string[][] = [];
@@ -1151,7 +1153,7 @@ export async function fetchBlobsByRef(
     batches.push(paths.slice(start, start + BLOB_BATCH_SIZE));
   }
   const results = await Promise.all(
-    batches.map((batch) => fetchBlobBatch(repo, ref, batch))
+    batches.map((batch) => fetchBlobBatch(repo, ref, batch)),
   );
   return results.flat();
 }
@@ -1184,7 +1186,7 @@ function buildCommitMessageInput(message: string): {
 }
 
 function buildCommitFileChanges(
-  files: Array<{ path: string; content?: string; delete?: boolean }>
+  files: Array<{ path: string; content?: string; delete?: boolean }>,
 ): {
   additions?: Array<{ path: string; contents: string }>;
   deletions?: Array<{ path: string }>;
@@ -1218,7 +1220,7 @@ export async function updatePullRequestHead(
   expectedHeadSha: string,
   files: Array<{ path: string; content?: string; delete?: boolean }>,
   repoRef?: RepoRef,
-  commitMessage?: string
+  commitMessage?: string,
 ): Promise<{ url: string; title: string; headSha: string }> {
   const repo = resolveRepo(repoRef);
   const octokit = createAuthenticatedOctokit(token);
@@ -1233,7 +1235,7 @@ export async function updatePullRequestHead(
   const headRef = pr.data.head.ref;
   if (pr.data.head.sha !== expectedHeadSha) {
     throw new Error(
-      "Pull request head changed after validation. Refresh the workspace."
+      "Pull request head changed after validation. Refresh the workspace.",
     );
   }
   const title = pr.data.title;
@@ -1250,7 +1252,7 @@ export async function updatePullRequestHead(
         message: buildCommitMessageInput(message),
         fileChanges: buildCommitFileChanges(files),
       },
-    }
+    },
   );
   const newHeadSha = result.createCommitOnBranch?.commit.oid;
   if (!newHeadSha) {

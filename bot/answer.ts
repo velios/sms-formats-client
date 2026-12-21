@@ -1,5 +1,6 @@
 import { GrammyError } from "grammy";
 import type { InlineQueryResult } from "grammy/types";
+
 import {
   extractDirectSms,
   extractSms,
@@ -26,7 +27,7 @@ export interface PrivateMessageContext {
     other?: {
       parse_mode?: "HTML";
       link_preview_options?: { is_disabled?: boolean };
-    }
+    },
   ): Promise<unknown>;
 }
 
@@ -58,7 +59,7 @@ async function answer(
   intent: Intent,
   corpus: CompiledCorpus | null,
   send: Send,
-  options: AnswerOptions
+  options: AnswerOptions,
 ): Promise<void> {
   const body = respond(intent, corpus);
   if (body === null) {
@@ -84,7 +85,7 @@ async function answer(
       corpusSize: corpus?.formats.length ?? 0,
     };
     process.stderr.write(
-      `${send.label} failed for one update [${failure.id}]: ${error}\n`
+      `${send.label} failed for one update [${failure.id}]: ${error}\n`,
     );
     const shortened = body.replaceAll(/ \(<a href="[^"]*">zensms<\/a>\)/g, "");
     if (
@@ -101,7 +102,7 @@ async function answer(
         failure.retry = "failed";
         failure.retryError = retryError;
         process.stderr.write(
-          `${send.label} shortened reply failed for one update [${failure.id}]: ${retryError}\n`
+          `${send.label} shortened reply failed for one update [${failure.id}]: ${retryError}\n`,
         );
       }
     }
@@ -109,7 +110,7 @@ async function answer(
       await options.onDeliveryError?.(failure);
     } catch (notificationError) {
       process.stderr.write(
-        `Admin notification failed [${failure.id}]: ${notificationError}\n`
+        `Admin notification failed [${failure.id}]: ${notificationError}\n`,
       );
     }
   }
@@ -118,7 +119,7 @@ async function answer(
 export function answerGuestMessage(
   ctx: GuestQueryContext,
   corpus: CompiledCorpus | null,
-  options: AnswerOptions
+  options: AnswerOptions,
 ): Promise<void> {
   const message = ctx.guestMessage;
   if (!message) {
@@ -147,14 +148,14 @@ export function answerGuestMessage(
           },
         }),
     },
-    options
+    options,
   );
 }
 
 export function answerPrivateMessage(
   ctx: PrivateMessageContext,
   corpus: CompiledCorpus | null,
-  options: AnswerOptions
+  options: AnswerOptions,
 ): Promise<void> {
   const intent = extractDirectSms(ctx.message?.text);
   return answer(
@@ -168,6 +169,6 @@ export function answerPrivateMessage(
           link_preview_options: { is_disabled: true },
         }),
     },
-    options
+    options,
   );
 }

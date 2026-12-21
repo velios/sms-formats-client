@@ -1,6 +1,7 @@
 import { createTravels, type Travels } from "travels";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+
 import { config } from "@/config";
 import {
   type ExamplePositions,
@@ -8,6 +9,7 @@ import {
   reconcileExamplePositions,
 } from "@/domain/format";
 import type { BankInfo, FileEntry, RepoRef, SourceRef } from "@/domain/types";
+
 import { isExperimentScope } from "./draft-scope";
 import { DRAFT_STORE_STORAGE_KEY, draftStoreStateStorage } from "./persistence";
 import type { SavedWorkspaceSession } from "./workspace-session";
@@ -68,7 +70,7 @@ interface DraftState {
   workspaceSessionsByScope: Record<string, SavedWorkspaceSession>;
   saveWorkspaceSession: (
     scopeKey: string,
-    saved: SavedWorkspaceSession
+    saved: SavedWorkspaceSession,
   ) => void;
   draftScopeKey: string | null;
   hasHydrated: boolean;
@@ -78,20 +80,20 @@ interface DraftState {
     filePath: string,
     content: string,
     baselineHeadSha: string,
-    headContent: string | null
+    headContent: string | null,
   ) => void;
   applyUserEdit: (
     filePath: string,
     content: string,
     baselineHeadSha: string,
     headContent: string | null,
-    examplePositions?: ExamplePositions
+    examplePositions?: ExamplePositions,
   ) => void;
   setDraft: (
     filePath: string,
     content: string,
     baselineHeadSha: string,
-    headContent: string | null
+    headContent: string | null,
   ) => void;
   getDraft: (filePath: string) => DraftEntry | undefined;
   removeDraft: (filePath: string) => void;
@@ -109,7 +111,7 @@ interface DraftState {
   acknowledgePublished: (
     files: DraftEntry[],
     headSha: string,
-    scopeKey: string | null
+    scopeKey: string | null,
   ) => void;
   clearAll: () => void;
   discardAll: () => void;
@@ -144,7 +146,7 @@ function createDraftEntry(params: {
       reconcileExamplePositions(
         headContent ?? "",
         content,
-        initialExamplePositions(headContent)
+        initialExamplePositions(headContent),
       ),
     timestamp: Date.now(),
   };
@@ -157,7 +159,7 @@ function getDraftHistory(filePath: string) {
 function ensureDraftHistory(
   filePath: string,
   content: string,
-  isDeleted = false
+  isDeleted = false,
 ) {
   const existing = draftHistoryByPath.get(filePath);
   if (existing) {
@@ -171,7 +173,7 @@ function ensureDraftHistory(
         useDraftStore.getState().drafts.get(filePath)?.examplePositions ??
         initialExamplePositions(content),
     },
-    { maxHistory: 200 }
+    { maxHistory: 200 },
   );
   draftHistoryByPath.set(filePath, history);
   return history;
@@ -180,7 +182,7 @@ function ensureDraftHistory(
 function resetDraftHistory(
   filePath: string,
   content: string,
-  isDeleted = false
+  isDeleted = false,
 ) {
   draftHistoryByPath.set(
     filePath,
@@ -192,8 +194,8 @@ function resetDraftHistory(
           useDraftStore.getState().drafts.get(filePath)?.examplePositions ??
           initialExamplePositions(content),
       },
-      { maxHistory: 200 }
-    )
+      { maxHistory: 200 },
+    ),
   );
 }
 
@@ -217,7 +219,7 @@ function hasPersistedDraftChanges(entry: DraftEntry): boolean {
 }
 
 function mapStoredDrafts(
-  entries?: Record<string, DraftEntry>
+  entries?: Record<string, DraftEntry>,
 ): Map<string, DraftEntry> {
   return new Map(
     Object.entries(entries ?? {}).map(([path, entry]) => [
@@ -229,16 +231,16 @@ function mapStoredDrafts(
             examplePositions: reconcileExamplePositions(
               entry.headContent ?? "",
               entry.content,
-              initialExamplePositions(entry.headContent)
+              initialExamplePositions(entry.headContent),
             ),
           },
-    ])
+    ]),
   );
 }
 
 function toStoredDraftRecord(
   drafts: Map<string, DraftEntry>,
-  keepBaseline = false
+  keepBaseline = false,
 ): Record<string, DraftEntry> {
   return Object.fromEntries(
     Array.from(drafts.entries()).filter(
@@ -246,15 +248,15 @@ function toStoredDraftRecord(
         keepBaseline ||
         hasPersistedDraftChanges(entry) ||
         JSON.stringify(entry.examplePositions) !==
-          JSON.stringify(initialExamplePositions(entry.headContent))
-    )
+          JSON.stringify(initialExamplePositions(entry.headContent)),
+    ),
   );
 }
 
 function publishedExamplePositions(
   content: string,
   positions: ExamplePositions,
-  published: DraftEntry
+  published: DraftEntry,
 ): ExamplePositions {
   if (published.isDeleted) {
     return reconcileExamplePositions("", content, []);
@@ -265,7 +267,7 @@ function publishedExamplePositions(
   const inferred = reconcileExamplePositions(
     published.content,
     content,
-    initialExamplePositions(published.content)
+    initialExamplePositions(published.content),
   );
   return positions.map((position, index) => {
     if (position !== null) {
@@ -291,7 +293,7 @@ function rebasePublishedHistory(filePath: string, published: DraftEntry) {
     examplePositions: publishedExamplePositions(
       state.content,
       state.examplePositions,
-      published
+      published,
     ),
   }));
   const nextHistory = createTravels<DraftHistoryState>(states[0]!, {
@@ -308,7 +310,7 @@ function rebasePublishedDrafts(
   drafts: Map<string, DraftEntry>,
   files: DraftEntry[],
   headSha: string,
-  isActiveScope: boolean
+  isActiveScope: boolean,
 ): string[] {
   const removed: string[] = [];
   for (const published of files) {
@@ -323,7 +325,7 @@ function rebasePublishedDrafts(
           baselineHeadSha: headSha,
           headContent: published.isDeleted ? null : published.content,
           isDeleted: published.headContent === null,
-        })
+        }),
       );
       continue;
     }
@@ -346,9 +348,9 @@ function rebasePublishedDrafts(
             current.content,
             current.examplePositions ??
               initialExamplePositions(current.headContent),
-            published
+            published,
           ),
-        })
+        }),
       );
     }
   }
@@ -356,7 +358,7 @@ function rebasePublishedDrafts(
     if (current.baselineHeadSha !== headSha) {
       drafts.set(
         filePath,
-        createDraftEntry({ ...current, baselineHeadSha: headSha })
+        createDraftEntry({ ...current, baselineHeadSha: headSha }),
       );
     }
   }
@@ -377,7 +379,7 @@ export const useDraftStore = create<DraftState>()(
         const nextStoredDraftsByScope = { ...state.storedDraftsByScope };
         const nextStoredDrafts = toStoredDraftRecord(
           nextDrafts,
-          isExperimentScope(scopeKey)
+          isExperimentScope(scopeKey),
         );
         if (Object.keys(nextStoredDrafts).length === 0) {
           delete nextStoredDraftsByScope[scopeKey];
@@ -431,7 +433,7 @@ export const useDraftStore = create<DraftState>()(
               ensureDraftHistory(
                 filePath,
                 existing.content,
-                existing.isDeleted
+                existing.isDeleted,
               );
               return;
             }
@@ -449,7 +451,7 @@ export const useDraftStore = create<DraftState>()(
             ensureDraftHistory(
               filePath,
               nextEntry.content,
-              nextEntry.isDeleted
+              nextEntry.isDeleted,
             );
             return;
           }
@@ -471,7 +473,7 @@ export const useDraftStore = create<DraftState>()(
           content,
           baselineHeadSha,
           headContent,
-          examplePositions
+          examplePositions,
         ) => {
           const state = get();
           const existing: DraftEntry | undefined = state.drafts.get(filePath);
@@ -487,7 +489,7 @@ export const useDraftStore = create<DraftState>()(
           const history = ensureDraftHistory(
             filePath,
             currentEntry.content,
-            currentEntry.isDeleted
+            currentEntry.isDeleted,
           );
           const currentState = history.getState();
           const nextPositions =
@@ -495,7 +497,7 @@ export const useDraftStore = create<DraftState>()(
             reconcileExamplePositions(
               currentState.content,
               content,
-              currentState.examplePositions
+              currentState.examplePositions,
             );
           if (
             currentState.content === content &&
@@ -577,7 +579,7 @@ export const useDraftStore = create<DraftState>()(
             resetDraftHistory(
               newFilePath,
               newEntry.content,
-              newEntry.isDeleted
+              newEntry.isDeleted,
             );
           }
         },
@@ -594,7 +596,7 @@ export const useDraftStore = create<DraftState>()(
           const history = ensureDraftHistory(
             filePath,
             entry.content,
-            entry.isDeleted
+            entry.isDeleted,
           );
           if (
             history.getState().isDeleted &&
@@ -608,7 +610,7 @@ export const useDraftStore = create<DraftState>()(
           ) {
             history.setState((draft) => {
               draft.examplePositions = initialExamplePositions(
-                entry.headContent
+                entry.headContent,
               );
               draft.content = entry.headContent ?? "";
               draft.isDeleted = true;
@@ -684,7 +686,7 @@ export const useDraftStore = create<DraftState>()(
 
         resetBankToRemote: (bankPath) => {
           const filePaths = Array.from(get().drafts.keys()).filter((filePath) =>
-            filePath.startsWith(`${bankPath}/`)
+            filePath.startsWith(`${bankPath}/`),
           );
           for (const filePath of filePaths) {
             get().resetFileToRemote(filePath);
@@ -719,13 +721,13 @@ export const useDraftStore = create<DraftState>()(
           const drafts = isActiveScope
             ? new Map(get().drafts)
             : mapStoredDrafts(
-                scopeKey ? get().storedDraftsByScope[scopeKey] : undefined
+                scopeKey ? get().storedDraftsByScope[scopeKey] : undefined,
               );
           const removed = rebasePublishedDrafts(
             drafts,
             files,
             headSha,
-            isActiveScope
+            isActiveScope,
           );
           if (isActiveScope) {
             for (const path of removed) {
@@ -792,10 +794,10 @@ export const useDraftStore = create<DraftState>()(
                       isDeleted: entry.isDeleted,
                       timestamp: entry.timestamp,
                     },
-                  ])
+                  ]),
                 ),
-              ]
-            )
+              ],
+            ),
           ),
         };
       },
@@ -807,8 +809,8 @@ export const useDraftStore = create<DraftState>()(
         workspaceSessionsByScope: state.workspaceSessionsByScope,
       }),
       storage: draftStoreJsonStorage,
-    }
-  )
+    },
+  ),
 );
 
 export async function waitForDraftStoreHydration(): Promise<void> {
@@ -881,7 +883,7 @@ export const useUIStore = create<UIState>((set) => ({
   setWhitespacePlusMode: (whitespacePlusMode) => {
     localStorage.setItem(
       "sms-formats-whitespace-plus-mode",
-      whitespacePlusMode ? "1" : "0"
+      whitespacePlusMode ? "1" : "0",
     );
     set({ whitespacePlusMode });
   },

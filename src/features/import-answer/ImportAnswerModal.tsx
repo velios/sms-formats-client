@@ -7,12 +7,14 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import type { RepoRef } from "@/domain/types";
+
 import {
   type KindCounts,
   LossNotice,
@@ -23,8 +25,8 @@ import {
   RefusalBanner,
   ResultPanel,
   RowPanel,
-  type Translate,
   toManifestRow,
+  type Translate,
 } from "./AnswerImportViews";
 import {
   type ImportAnswerDraftStore,
@@ -161,7 +163,7 @@ export function ImportAnswerModal({
 
   const rows = useMemo(
     () => importAnswer.rows.map(toManifestRow),
-    [importAnswer.rows]
+    [importAnswer.rows],
   );
   const counts = useMemo(() => {
     const next: KindCounts = {
@@ -208,14 +210,14 @@ export function ImportAnswerModal({
       event.preventDefault();
       const next = Math.min(
         rows.length - 1,
-        Math.max(PROSE_INDEX, selectedIndex + step)
+        Math.max(PROSE_INDEX, selectedIndex + step),
       );
       select(next);
       listRef.current
         ?.querySelector<HTMLButtonElement>(`[data-index="${next}"]`)
         ?.focus();
     },
-    [rows.length, select, selectedIndex]
+    [rows.length, select, selectedIndex],
   );
 
   return (
@@ -349,7 +351,7 @@ export function ImportAnswerModal({
                     disabled={!importAnswer.canImport}
                     onChange={(event) =>
                       importAnswer.setRecalculateIntersections(
-                        event.target.checked
+                        event.target.checked,
                       )
                     }
                     type="checkbox"

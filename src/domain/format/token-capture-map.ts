@@ -13,7 +13,7 @@ function isCapturingGroupOpener(raw: string): boolean {
 }
 
 export function buildTokenToCaptureGroupMap(
-  tokens: RegexPatternToken[]
+  tokens: RegexPatternToken[],
 ): Array<number | null> {
   const result: Array<number | null> = [];
   const groupStack: Array<number | null> = [];
@@ -56,7 +56,7 @@ export function isCapturingGroupOpenerToken(token: RegexPatternToken): boolean {
 
 export function resolveTokenCaptureGroup(
   tokens: RegexPatternToken[],
-  tokenIndex: number
+  tokenIndex: number,
 ): number | null {
   if (tokenIndex < 0 || tokenIndex >= tokens.length) {
     return null;
@@ -68,7 +68,7 @@ export function resolveTokenCaptureGroup(
 // Exclude the quantifier to preserve repetition.
 export function resolveCaptureGroupRange(
   tokens: RegexPatternToken[],
-  groupIndex: number
+  groupIndex: number,
 ): { start: number; end: number } | null {
   if (groupIndex < 1) {
     return null;
@@ -93,7 +93,7 @@ export function resolveCaptureGroupRange(
 
 function findMatchingCloseEnd(
   tokens: RegexPatternToken[],
-  openIndex: number
+  openIndex: number,
 ): number | null {
   let depth = 0;
   for (let i = openIndex; i < tokens.length; i++) {
@@ -113,7 +113,7 @@ function findMatchingCloseEnd(
 export function resolveTokenMatchRange(
   tokenIndex: number,
   captureGroupMap: Array<number | null>,
-  matchResult: RegexMatchResult
+  matchResult: RegexMatchResult,
 ): { start: number; end: number } | null {
   if (tokenIndex < 0 || tokenIndex >= captureGroupMap.length) {
     return null;
@@ -142,7 +142,7 @@ export function resolveTokenMatchRange(
 function resolveGapRange(
   tokenIndex: number,
   captureGroupMap: Array<number | null>,
-  matchResult: RegexMatchResult
+  matchResult: RegexMatchResult,
 ): { start: number; end: number } | null {
   const matchStart = matchResult.matchStart ?? 0;
   const matchEnd = matchResult.matchEnd ?? 0;

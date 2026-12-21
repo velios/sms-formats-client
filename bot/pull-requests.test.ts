@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { listOpenPullRequests } from "./pull-requests";
 
 function jsonResponse(body: unknown, etag = 'W/"e1"'): Response {
@@ -25,7 +26,7 @@ describe("listOpenPullRequests", () => {
     });
 
     expect(requestedUrl).toBe(
-      "https://api.github.com/repos/zenmoney/sms-formats/pulls?state=open&per_page=100"
+      "https://api.github.com/repos/zenmoney/sms-formats/pulls?state=open&per_page=100",
     );
     expect(result).toEqual({
       status: "modified",
@@ -76,7 +77,7 @@ describe("listOpenPullRequests", () => {
       })) as unknown as typeof fetch;
 
     await expect(
-      listOpenPullRequests({ repoSlug: "o/r", fetchImpl })
+      listOpenPullRequests({ repoSlug: "o/r", fetchImpl }),
     ).rejects.toThrow("403");
   });
 });

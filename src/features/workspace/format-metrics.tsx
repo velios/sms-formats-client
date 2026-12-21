@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import { testRegex } from "@/domain/format";
 import { normalizeIntersectionExample } from "@/features/intersections/core";
 import type { LoadedFormat } from "@/features/workspace/bank-snapshot";
@@ -18,7 +19,7 @@ export interface IntersectionExampleItem {
 }
 
 export function getActiveExampleText(
-  context: ActiveFormatSearchContext | null
+  context: ActiveFormatSearchContext | null,
 ): string {
   if (!context) {
     return "";
@@ -81,7 +82,7 @@ export function FormatIntersectionMetric(params: {
     formatIntersectionMetricClassName,
     tone === "success" ? "text-success" : "bg-destructive text-white",
     onClick &&
-      "cursor-pointer appearance-none border-0 transition-[color,background-color,opacity,box-shadow] duration-150 [font:inherit] hover:bg-destructive-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      "cursor-pointer appearance-none border-0 transition-[color,background-color,opacity,box-shadow] duration-150 [font:inherit] hover:bg-destructive-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   );
 
   if (onClick) {

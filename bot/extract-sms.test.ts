@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { extractDirectSms, extractSms } from "./extract-sms";
 import { CONFLICT_HINT, DIRECT_USAGE_HINT, GUEST_USAGE_HINT } from "./render";
 
@@ -8,13 +9,16 @@ const MENTION = { type: "mention", offset: 0, length: 16 };
 describe("extractSms (guest)", () => {
   it("silences a bare mention with no /sms (talking about the bot)", () => {
     expect(
-      extractSms({ text: "@zenmoneysms_bot", entities: [MENTION] })
+      extractSms({ text: "@zenmoneysms_bot", entities: [MENTION] }),
     ).toEqual({ kind: "silent" });
   });
 
   it("silences a mention with chatter but no /sms", () => {
     expect(
-      extractSms({ text: "@zenmoneysms_bot попробуй его", entities: [MENTION] })
+      extractSms({
+        text: "@zenmoneysms_bot попробуй его",
+        entities: [MENTION],
+      }),
     ).toEqual({ kind: "silent" });
   });
 
@@ -24,13 +28,13 @@ describe("extractSms (guest)", () => {
         text: "@zenmoneysms_bot",
         entities: [MENTION],
         replyToText: "Pokupka 1000 RUB",
-      })
+      }),
     ).toEqual({ kind: "silent" });
   });
 
   it("silences /smskaspi — no token boundary", () => {
     expect(
-      extractSms({ text: "@zenmoneysms_bot /smskaspi", entities: [MENTION] })
+      extractSms({ text: "@zenmoneysms_bot /smskaspi", entities: [MENTION] }),
     ).toEqual({ kind: "silent" });
   });
 
@@ -40,7 +44,7 @@ describe("extractSms (guest)", () => {
         text: "@zenmoneysms_bot /sms",
         entities: [MENTION],
         replyToText: "Pokupka 1000 RUB",
-      })
+      }),
     ).toEqual({ kind: "sms", sms: "Pokupka 1000 RUB" });
   });
 
@@ -49,7 +53,7 @@ describe("extractSms (guest)", () => {
       extractSms({
         text: "@zenmoneysms_bot /sms Spisanie 50 RUB",
         entities: [MENTION],
-      })
+      }),
     ).toEqual({ kind: "sms", sms: "Spisanie 50 RUB" });
   });
 
@@ -59,13 +63,13 @@ describe("extractSms (guest)", () => {
         text: "@zenmoneysms_bot /sms Spisanie 50 RUB",
         entities: [MENTION],
         replyToText: "Pokupka 1000 RUB",
-      })
+      }),
     ).toEqual({ kind: "hint", text: CONFLICT_HINT });
   });
 
   it("returns the guest usage hint for /sms with neither reply nor payload", () => {
     expect(
-      extractSms({ text: "@zenmoneysms_bot /sms", entities: [MENTION] })
+      extractSms({ text: "@zenmoneysms_bot /sms", entities: [MENTION] }),
     ).toEqual({ kind: "hint", text: GUEST_USAGE_HINT });
   });
 
@@ -76,7 +80,7 @@ describe("extractSms (guest)", () => {
         entities: [MENTION],
         replyToText: "шум: Pokupka 1000 RUB",
         quoteText: "Pokupka 1000 RUB",
-      })
+      }),
     ).toEqual({ kind: "sms", sms: "Pokupka 1000 RUB" });
   });
 
@@ -86,7 +90,7 @@ describe("extractSms (guest)", () => {
         text: "@zenmoneysms_bot /SMS",
         entities: [MENTION],
         replyToText: "Pokupka 1000 RUB\nDostupno 5000",
-      })
+      }),
     ).toEqual({ kind: "sms", sms: "Pokupka 1000 RUB\nDostupno 5000" });
   });
 });
@@ -166,7 +170,7 @@ it("preserves significant spaces and newlines in guest and direct SMS payloads",
     extractSms({
       text: `/sms @zenmoneysms_bot ${sms}`,
       entities: [{ type: "mention", offset: 5, length: 16 }],
-    })
+    }),
   ).toEqual({ kind: "sms", sms });
   expect(extractDirectSms(sms)).toEqual({ kind: "sms", sms });
 });

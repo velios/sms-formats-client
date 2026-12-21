@@ -1,4 +1,5 @@
 import { type CompiledRegex, recognizeWithCompiled } from "@/domain/format";
+
 import type { CorpusFormat, Source } from "./corpus";
 
 export interface RecognizedFormat {
@@ -15,7 +16,7 @@ export interface CompiledCorpus {
 
 export function recognize(
   sms: string,
-  corpus: CompiledCorpus
+  corpus: CompiledCorpus,
 ): RecognizedFormat[] {
   const results = recognizeWithCompiled(corpus.compiled, sms);
   const recognized: RecognizedFormat[] = [];

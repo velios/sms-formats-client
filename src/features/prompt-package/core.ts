@@ -127,7 +127,7 @@ function renderDocuments(documents: PromptPackageDocument[]): string {
   return documents
     .map(
       (document) =>
-        `<document name="${document.name}">\n${document.content}\n</document>`
+        `<document name="${document.name}">\n${document.content}\n</document>`,
     )
     .join("\n");
 }
@@ -141,7 +141,7 @@ function renderFile(file: PromptPackageFile): string {
 
 function renderLayer(
   layer: PromptPackageLayer,
-  files: PromptPackageFile[]
+  files: PromptPackageFile[],
 ): string | null {
   if (files.length === 0) {
     return null;
@@ -150,7 +150,7 @@ function renderLayer(
 }
 
 function resolveEffectiveFormats(
-  input: PromptPackageInput
+  input: PromptPackageInput,
 ): Array<{ filePath: string; regex: string; examples: string[] }> {
   const effective = new Map<string, string>();
   for (const layer of LAYER_ORDER) {
@@ -207,7 +207,7 @@ function renderOwnMisses(stats: FormatIntersectionStat[]): string {
 function renderIntersections(input: PromptPackageInput): string {
   const stats = [
     ...calculateFormatIntersectionStats(
-      resolveEffectiveFormats(input)
+      resolveEffectiveFormats(input),
     ).values(),
   ];
   return [
@@ -258,7 +258,7 @@ export function buildPromptPackage(input: PromptPackageInput): PromptPackage {
       documents: input.documents.map((document) => document.name),
       fileCount: layerSummaries.reduce(
         (total, summary) => total + summary.fileCount,
-        0
+        0,
       ),
       bytes,
       estimatedTokens: Math.round(bytes / BYTES_PER_TOKEN),

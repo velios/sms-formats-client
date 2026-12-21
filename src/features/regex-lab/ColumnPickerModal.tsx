@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,7 +76,7 @@ export function ColumnPickerModal({
                 "ui-panel-inset flex w-full items-center gap-2 border-border border-b bg-card py-2 text-left last:border-b-0",
                 isCurrent && "bg-primary-soft",
                 !isDisabled && "hover:bg-accent",
-                isDisabled && "cursor-not-allowed opacity-55"
+                isDisabled && "cursor-not-allowed opacity-55",
               )}
               disabled={isDisabled}
               key={column.name}
@@ -83,7 +84,7 @@ export function ColumnPickerModal({
                 onSelectColumn(
                   column.parameterized
                     ? `${column.name}#${column.paramHint ?? ""}`
-                    : column.name
+                    : column.name,
                 )
               }
               type="button"

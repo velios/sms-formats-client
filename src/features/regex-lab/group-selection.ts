@@ -18,7 +18,7 @@ export const initialGroupSelectionState: GroupSelectionState = {
 
 export function reduceGroupSelection(
   state: GroupSelectionState,
-  event: GroupSelectionEvent
+  event: GroupSelectionEvent,
 ): GroupSelectionState {
   switch (event.type) {
     case "toggle":

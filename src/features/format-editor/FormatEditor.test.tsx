@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
+
 import { setTestGlobal } from "@/test-globals";
 
 const fixture = (() => {
@@ -61,7 +63,7 @@ function editRaw(
   start: number,
   end: number,
   inserted: string,
-  inputType = "insertFromPaste"
+  inputType = "insertFromPaste",
 ) {
   const value = textarea.value;
   textarea.setSelectionRange(start, end);
@@ -71,7 +73,7 @@ function editRaw(
       bubbles: true,
       inputType,
       data: inserted,
-    })
+    }),
   );
   fireEvent.change(textarea, {
     target: { value: value.slice(0, start) + inserted + value.slice(end) },
@@ -98,7 +100,7 @@ describe("one document across editor views", () => {
         filePath={path}
         mode="structured"
         sourceComparison={comparison}
-      />
+      />,
     );
     expect(fixture.props?.changeMarkers).toEqual({
       regex: "source",
@@ -116,14 +118,14 @@ describe("one document across editor views", () => {
     act(() =>
       useSourceStore
         .getState()
-        .setSource({ type: "main", name: "main", sha: "head" })
+        .setSource({ type: "main", name: "main", sha: "head" }),
     );
     view.rerender(
       <FormatEditor
         filePath={path}
         mode="structured"
         sourceComparison={comparison}
-      />
+      />,
     );
     expect(fixture.props?.changeMarkers).toEqual({
       regex: null,
@@ -138,7 +140,7 @@ describe("one document across editor views", () => {
         filePath={path}
         mode="structured"
         sourceComparison={{ baseSha: "base", status: "changed" }}
-      />
+      />,
     );
     expect(fixture.props?.changeMarkers).toEqual({
       regex: null,
@@ -155,27 +157,27 @@ describe("one document across editor views", () => {
       const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
       const markers = Array.from(
         textarea.value.matchAll(/^-----EXAMPLE-----$/gm),
-        (match) => match.index
+        (match) => match.index,
       );
       editRaw(
         textarea,
         markers[boundary]!,
         markers[boundary]!,
-        "-----EXAMPLE-----\nB\n\n"
+        "-----EXAMPLE-----\nB\n\n",
       );
       const expected = boundary === 1 ? [1, null, 2, 3] : [1, 2, null, 3];
       expect(useDraftStore.getState().getDraft(path)?.examplePositions).toEqual(
-        expected
+        expected,
       );
       act(() => useDraftStore.getState().undo(path));
       expect(useDraftStore.getState().getDraft(path)?.examplePositions).toEqual(
-        [1, 2, 3]
+        [1, 2, 3],
       );
       act(() => useDraftStore.getState().redo(path));
       expect(useDraftStore.getState().getDraft(path)?.examplePositions).toEqual(
-        expected
+        expected,
       );
-    }
+    },
   );
   it.each([1, 2])(
     "uses native selected deletion to distinguish duplicate section %s",
@@ -190,25 +192,25 @@ describe("one document across editor views", () => {
             serializeFormat("^(.*)$", ["comment"], ["A", "B", "B", "C"]),
             "head",
             fixture.content,
-            [1, 2, null, 3]
-          )
+            [1, 2, null, 3],
+          ),
       );
       const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
       const markers = Array.from(
         textarea.value.matchAll(/^-----EXAMPLE-----$/gm),
-        (match) => match.index
+        (match) => match.index,
       );
       editRaw(
         textarea,
         markers[removed]!,
         markers[removed + 1]!,
         "",
-        "deleteContentBackward"
+        "deleteContentBackward",
       );
       expect(useDraftStore.getState().getDraft(path)?.examplePositions).toEqual(
-        removed === 1 ? [1, null, 3] : [1, 2, 3]
+        removed === 1 ? [1, null, 3] : [1, 2, 3],
       );
-    }
+    },
   );
   it.each(["\r\n", "\r"])(
     "preserves untouched original %j line endings when raw regex changes",
@@ -216,18 +218,18 @@ describe("one document across editor views", () => {
       fixture.content = serializeFormat(
         "^(.*)$",
         ["comment"],
-        ["SMS\rA", "SMS B"]
+        ["SMS\rA", "SMS B"],
       ).replaceAll("\n", newline === "\r" ? "\n" : newline);
       render(<FormatEditor filePath={path} mode="raw" />);
       const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
       editRaw(textarea, 0, 6, "^(.+)$", "insertText");
       expect(useDraftStore.getState().getDraft(path)?.content).toBe(
-        `^(.+)$${fixture.content.slice(6)}`
+        `^(.+)$${fixture.content.slice(6)}`,
       );
       expect(useDraftStore.getState().getDraft(path)?.examplePositions).toEqual(
-        [1, 2]
+        [1, 2],
       );
-    }
+    },
   );
   it("preserves raw text edits becoming duplicates and native collapsed deletion", () => {
     fixture.content = serializeFormat("^(.*)$", ["comment"], ["A", "B", "C"]);
@@ -244,7 +246,7 @@ describe("one document across editor views", () => {
       new textarea.ownerDocument.defaultView!.InputEvent("beforeinput", {
         bubbles: true,
         inputType: "deleteContentBackward",
-      })
+      }),
     );
     fireEvent.change(textarea, {
       target: {
@@ -260,14 +262,14 @@ describe("one document across editor views", () => {
     fixture.content = serializeFormat(
       "^(.*)$",
       ["comment"],
-      ["SMS\rA", "SMS B"]
+      ["SMS\rA", "SMS B"],
     ).replaceAll("\n", "\r\n");
     render(<FormatEditor filePath={path} mode="raw" />);
     const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
     const offset = textarea.value.indexOf("SMS B") + 4;
     editRaw(textarea, offset, offset + 1, "A", "insertText");
     expect(useDraftStore.getState().getDraft(path)?.content).toBe(
-      fixture.content.replace("SMS B", "SMS A")
+      fixture.content.replace("SMS B", "SMS A"),
     );
     expect(useDraftStore.getState().getDraft(path)?.examplePositions).toEqual([
       1, 2,
@@ -283,7 +285,7 @@ describe("one document across editor views", () => {
         bubbles: true,
         inputType: "insertText",
         data: "X",
-      })
+      }),
     );
     fixture.content = serializeFormat("NEXT", ["comment"], ["new document"]);
     const nextPath = "src/Bank/formats/next.txt";
@@ -292,7 +294,7 @@ describe("one document across editor views", () => {
       target: { value: "obsolete document" },
     });
     expect(useDraftStore.getState().getDraft(nextPath)?.content).toBe(
-      fixture.content
+      fixture.content,
     );
   });
   it("accepts the inline execution flag without rewriting the document", () => {
@@ -301,7 +303,7 @@ describe("one document across editor views", () => {
     expect(screen.queryByText("editor.invalidRegex")).not.toBeInTheDocument();
     expect(fixture.props?.regex).toBe("(?i)^(код)$");
     expect(
-      useDraftStore.getState().getDraft(path)?.content ?? fixture.content
+      useDraftStore.getState().getDraft(path)?.content ?? fixture.content,
     ).toBe(fixture.content);
   });
   it("shares raw and structured edits in one undo/redo history", () => {
@@ -329,7 +331,7 @@ describe("one document across editor views", () => {
     view.rerender(<FormatEditor filePath={path} mode="structured" />);
     expect(screen.queryByTestId("structured")).not.toBeInTheDocument();
     expect(
-      screen.getByText("editor.structuredUnavailable")
+      screen.getByText("editor.structuredUnavailable"),
     ).toBeInTheDocument();
     expect(useDraftStore.getState().getDraft(path)?.content).toBe("unfinished");
   });
@@ -363,22 +365,22 @@ describe("one document across editor views", () => {
       });
       expect(useDraftStore.getState().getDraft(path)?.content).toBe(before);
       view.rerender(
-        <FormatEditor filePath={path} mode="structured" readOnly />
+        <FormatEditor filePath={path} mode="structured" readOnly />,
       );
       act(() => (redo ? fixture.props?.onRedo() : fixture.props?.onUndo()));
       expect(useDraftStore.getState().getDraft(path)?.content).toBe(before);
-    }
+    },
   );
   it("preserves the published baseline when a late draft is rerendered against the old source", () => {
     const committed = serializeFormat(
       "^(COMMITTED)$",
       ["comment"],
-      ["COMMITTED"]
+      ["COMMITTED"],
     );
     const later = serializeFormat("^(LATER)$", ["comment"], ["LATER"]);
     const view = render(<FormatEditor filePath={path} mode="raw" />);
     act(() =>
-      useDraftStore.getState().setDraft(path, later, "published", committed)
+      useDraftStore.getState().setDraft(path, later, "published", committed),
     );
     view.rerender(<FormatEditor filePath={path} mode="raw" readOnly />);
     expect(useDraftStore.getState().getDraft(path)).toMatchObject({
@@ -397,7 +399,7 @@ it("applies source anchors after restored raw edits, and never restores a delete
   const edited = serializeFormat(
     "^(.*)$",
     ["comment"],
-    ["A", "local", "edited B", "C"]
+    ["A", "local", "edited B", "C"],
   );
   useDraftStore
     .getState()
@@ -407,7 +409,7 @@ it("applies source anchors after restored raw edits, and never restores a delete
       filePath={path}
       mode="structured"
       navigation={{ key: "first", hash: "#show-example=2" }}
-    />
+    />,
   );
   expect(fixture.props).toMatchObject({ activeExampleIndex: 2 });
   act(() =>
@@ -418,15 +420,15 @@ it("applies source anchors after restored raw edits, and never restores a delete
         serializeFormat("^(.*)$", ["comment"], ["A", "local", "C"]),
         "head",
         fixture.content,
-        [1, null, 3]
-      )
+        [1, null, 3],
+      ),
   );
   view.rerender(
     <FormatEditor
       filePath={path}
       mode="structured"
       navigation={{ key: "deleted", hash: "#show-example=2" }}
-    />
+    />,
   );
   expect(fixture.props).toMatchObject({ activeExampleIndex: 0 });
   expect(screen.getByText("editor.exampleDeleted")).toBeInTheDocument();
@@ -440,8 +442,8 @@ it("imports exact SMS once per entry, allows reimport after edits, and follows p
   const sms = " \nКод 😀\r\n ";
   const payload = btoa(
     Array.from(new TextEncoder().encode(sms), (byte) =>
-      String.fromCharCode(byte)
-    ).join("")
+      String.fromCharCode(byte),
+    ).join(""),
   )
     .replaceAll("+", "-")
     .replaceAll("/", "_")
@@ -483,7 +485,7 @@ it("reports malformed anchors, falls back to first Example and keeps an empty li
         key: "invalid",
         hash: "#show-example=2&add-sms=_w",
       }}
-    />
+    />,
   );
   expect(fixture.props).toMatchObject({ activeExampleIndex: 1 });
   expect(screen.getByText("editor.invalidSmsPayload")).toBeInTheDocument();
@@ -493,7 +495,7 @@ it("reports malformed anchors, falls back to first Example and keeps an empty li
         filePath={path}
         mode="structured"
         navigation={{ key: value, hash: `#show-example=${value}` }}
-      />
+      />,
     );
     expect(fixture.props).toMatchObject({ activeExampleIndex: 0 });
     expect(screen.getByText("editor.invalidExampleNumber")).toBeInTheDocument();
@@ -505,15 +507,15 @@ it("reports malformed anchors, falls back to first Example and keeps an empty li
         path,
         serializeFormat("^(.*)$", ["comment"], []),
         "head",
-        fixture.content
-      )
+        fixture.content,
+      ),
   );
   view.rerender(
     <FormatEditor
       filePath={path}
       mode="structured"
       navigation={{ key: "empty", hash: "" }}
-    />
+    />,
   );
   expect(fixture.props?.examples).toEqual([]);
   expect(fixture.props).toMatchObject({ activeExampleIndex: -1 });
@@ -532,7 +534,7 @@ it("waits for the target file and protects an existing PR document from imports"
         hash: "#add-sms=TkVX",
         targetFile: "other.txt",
       }}
-    />
+    />,
   );
   expect(fixture.props?.examples).toEqual(["A", "B"]);
   view.rerender(
@@ -545,7 +547,7 @@ it("waits for the target file and protects an existing PR document from imports"
         targetFile: path,
       }}
       readOnly
-    />
+    />,
   );
   expect(fixture.props?.examples).toEqual(["A", "B"]);
   expect(screen.getByText("editor.importReadOnly")).toBeInTheDocument();
@@ -563,7 +565,7 @@ it("waits for PR session readiness before importing into a temporarily protected
       mode="structured"
       navigation={navigation}
       readOnly
-    />
+    />,
   );
   expect(fixture.props?.examples).toEqual(["A"]);
   view.rerender(
@@ -572,7 +574,7 @@ it("waits for PR session readiness before importing into a temporarily protected
       filePath={path}
       mode="structured"
       navigation={navigation}
-    />
+    />,
   );
   expect(fixture.props?.examples).toEqual(["A", "NEW"]);
   expect(fixture.props).toMatchObject({ activeExampleIndex: 1 });
@@ -589,7 +591,7 @@ it("selects the imported Example on the first StrictMode mount without duplicati
         mode="structured"
         navigation={{ key: "first", hash: "#add-sms=TkVX" }}
       />
-    </StrictMode>
+    </StrictMode>,
   );
   expect(fixture.props?.examples).toEqual(["A", "B", "C", "NEW"]);
   expect(fixture.props).toMatchObject({ activeExampleIndex: 3 });
@@ -606,7 +608,7 @@ it("rejects reserved SMS lines without changing restored document, positions or 
       serializeFormat("^(.*)$", ["comment"], ["A", "local", "edited B"]),
       "head",
       fixture.content,
-      [1, null, 2]
+      [1, null, 2],
     );
   const before = useDraftStore.getState().getDraft(path);
   const sms = "hello\r\n \t-----EXAMPLE----- \t\r\nworld";
@@ -615,7 +617,7 @@ it("rejects reserved SMS lines without changing restored document, positions or 
     hash: `#add-sms=${encodeSmsPayload(sms)}&show-example=2`,
   };
   const view = render(
-    <FormatEditor filePath={path} mode="structured" navigation={navigation} />
+    <FormatEditor filePath={path} mode="structured" navigation={navigation} />,
   );
   expect(screen.getByText("editor.reservedSmsDelimiter")).toBeInTheDocument();
   expect(fixture.props).toMatchObject({ activeExampleIndex: 2 });
@@ -626,7 +628,7 @@ it("rejects reserved SMS lines without changing restored document, positions or 
       filePath={path}
       mode="structured"
       navigation={{ ...navigation, key: "reopened" }}
-    />
+    />,
   );
   expect(fixture.props?.examples).toEqual(["A", "local", "edited B"]);
   expect(useDraftStore.getState().getDraft(path)).toBe(before);
@@ -651,11 +653,11 @@ it.each(["", "#show-example=2"])(
       >
         <FormatEditor filePath={path} mode="structured" />
         <EditorLocation />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
     expect(fixture.props).toMatchObject({ activeExampleIndex: hash ? 1 : 0 });
     expect(
-      screen.queryByRole("button", { name: "editor.copyLink" })
+      screen.queryByRole("button", { name: "editor.copyLink" }),
     ).toBeNull();
     act(() => fixture.props?.onActiveExampleChange(hash ? 0 : 1));
     expect(fixture.props).toMatchObject({ activeExampleIndex: hash ? 0 : 1 });
@@ -664,5 +666,5 @@ it.each(["", "#show-example=2"])(
     expect(fixture.props).toMatchObject({ activeExampleIndex: 2 });
     expect(fixture.props?.examples).toEqual(["A", "B", ""]);
     expect(screen.getByTestId("location").textContent).toBe(hash);
-  }
+  },
 );

@@ -1,10 +1,12 @@
 import { expect, it } from "bun:test";
+
 import { encodeSmsPayload } from "@/domain/format";
+
 import { resolveFormatAnchor } from "./format-anchor";
 
 it("accepts decimal positions with leading zeros and reports any larger position as missing", () => {
   expect(
-    resolveFormatAnchor("#show-example=02", ["A", "B"], [1, 2], 2, false)
+    resolveFormatAnchor("#show-example=02", ["A", "B"], [1, 2], 2, false),
   ).toMatchObject({ index: 1, notices: [] });
   expect(
     resolveFormatAnchor(
@@ -12,8 +14,8 @@ it("accepts decimal positions with leading zeros and reports any larger position
       ["A"],
       [1],
       1,
-      false
-    )
+      false,
+    ),
   ).toMatchObject({
     index: 0,
     notices: [
@@ -32,8 +34,8 @@ it("imports the empty SMS and falls back for invalid payloads", () => {
       ["A", "B"],
       [1, 2],
       2,
-      false
-    )
+      false,
+    ),
   ).toMatchObject({ index: 1, notices: [{ key: "editor.invalidSmsPayload" }] });
 });
 
@@ -48,7 +50,7 @@ it.each([
     ["A", "B"],
     [1, 2],
     2,
-    false
+    false,
   );
   expect(result).toEqual({
     index: 1,
@@ -64,8 +66,8 @@ it("imports an inline delimiter without changing SMS bytes", () => {
       ["A"],
       [1],
       1,
-      false
-    )
+      false,
+    ),
   ).toEqual({ index: 1, notices: [], append: sms });
 });
 
@@ -79,11 +81,11 @@ it.each([false, true])(
         ["A", sms],
         [1, null],
         1,
-        readOnly
-      )
+        readOnly,
+      ),
     ).toEqual({
       index: 1,
       notices: [{ key: "editor.smsAlreadyExists", number: 2 }],
     });
-  }
+  },
 );

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { buildRegex101Url } from "./regex101";
 
 describe("buildRegex101Url", () => {
@@ -12,7 +13,7 @@ describe("buildRegex101Url", () => {
     expect(parsed.pathname).toBe("/");
     expect(parsed.searchParams.get("regex")).toBe(regex);
     expect(parsed.searchParams.get("testString")).toBe(
-      "100 руб. Магазин 200 руб. Аптека"
+      "100 руб. Магазин 200 руб. Аптека",
     );
     expect(parsed.searchParams.get("flavor")).toBe("javascript");
     expect(parsed.searchParams.has("flags")).toBe(false);

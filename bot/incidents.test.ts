@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+
 import { Api, GrammyError, InputFile } from "grammy";
 import type { Chat, Message } from "grammy/types";
+
 import type { DeliveryFailure } from "./answer";
 import { notifyAdmin } from "./incidents";
 
@@ -42,7 +44,7 @@ const failure: DeliveryFailure = {
       description: "Bad Request: ENTITIES_TOO_LONG",
     },
     "answerGuestQuery",
-    { sensitivePayload: "must not be included" }
+    { sensitivePayload: "must not be included" },
   ),
   retry: "sent",
   responseBytes: 13_263,
@@ -102,7 +104,7 @@ describe("notifyAdmin", () => {
         parameters: { retry_after: 20 },
       },
       "answerGuestQuery",
-      {}
+      {},
     );
 
     await notifyAdmin(
@@ -110,7 +112,7 @@ describe("notifyAdmin", () => {
       "-10042",
       context,
       { ...failure, retry: "failed", retryError },
-      undefined
+      undefined,
     );
 
     expect(sendMessage.mock.calls[0]?.[1]).toContain('"retry_after": 20');
@@ -143,7 +145,7 @@ describe("notifyAdmin", () => {
       "-10042",
       context,
       { ...failure, sms },
-      "corpus-sha"
+      "corpus-sha",
     );
 
     expect(sendMessage).not.toHaveBeenCalled();

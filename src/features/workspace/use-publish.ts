@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import type { BankInfo, RepoRef } from "@/domain/types";
 import { resolvePublishPreflightState } from "@/features/publish-panel/preflight";
 import type { CommitMessageInput } from "@/features/publish-panel/UpdatePullRequestDialog";
@@ -10,6 +11,7 @@ import {
 } from "@/infrastructure/github";
 import { useDraftStore } from "@/store";
 import { waitForDraftPersistence } from "@/store/persistence";
+
 import type {
   PublicationTicket,
   WorkspaceSessionController,
@@ -41,7 +43,7 @@ function publishErrorMessage(error: unknown, fallback: string): string {
 }
 
 function buildCommitMessage(
-  commit: CommitMessageInput | null
+  commit: CommitMessageInput | null,
 ): string | undefined {
   if (!commit) {
     return undefined;
@@ -58,7 +60,7 @@ function isDraftSnapshotCurrent(
   files: ReturnType<
     ReturnType<typeof useDraftStore.getState>["getChangedFiles"]
   >,
-  scopeKey: string | null
+  scopeKey: string | null,
 ): boolean {
   // Draft identity detects edits during validation.
   const current = useDraftStore.getState();
@@ -111,10 +113,10 @@ export function useBankPublishAction(params: {
       sessionHeadSha: headSha,
       writable: resolution.writable,
       localChangesCount: files.filter((file) =>
-        file.filePath.startsWith(`${bankPath}/`)
+        file.filePath.startsWith(`${bankPath}/`),
       ).length,
       hasInvalidScopeChanges: files.some(
-        (file) => !file.filePath.startsWith(`${bankPath}/`)
+        (file) => !file.filePath.startsWith(`${bankPath}/`),
       ),
       validationErrorsCount: 0,
     });
@@ -167,7 +169,7 @@ export function useBankPublishAction(params: {
   };
 
   const submitUpdate = async (
-    commit: CommitMessageInput | null
+    commit: CommitMessageInput | null,
   ): Promise<void> => {
     const ticket = controller.beginPublication();
     if (!ticket) {
@@ -191,7 +193,7 @@ export function useBankPublishAction(params: {
           delete: file.isDeleted,
         })),
         session.repository,
-        buildCommitMessage(commit)
+        buildCommitMessage(commit),
       );
       committed = true;
       controller.recordPublication(ticket, headSha);
@@ -205,7 +207,7 @@ export function useBankPublishAction(params: {
         setPublishError(
           committed
             ? null
-            : publishErrorMessage(error, t("publish.updateError"))
+            : publishErrorMessage(error, t("publish.updateError")),
         );
       }
     } finally {

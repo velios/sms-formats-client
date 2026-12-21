@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it, mock } from "bun:test";
+
 import { render } from "@testing-library/react";
 import { createRef } from "react";
+
 import {
   RegexPatternEditor,
   type RegexPatternEditorHandle,
@@ -9,7 +11,7 @@ import {
 function editor(
   regex: string,
   onRegexChange: (v: string) => void,
-  whitespacePlusMode: boolean
+  whitespacePlusMode: boolean,
 ) {
   return (
     <RegexPatternEditor

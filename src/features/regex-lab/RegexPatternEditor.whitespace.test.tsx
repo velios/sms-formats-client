@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it, mock } from "bun:test";
+
 import { cursorCharLeft, deleteCharBackward } from "@codemirror/commands";
 import { EditorView } from "@codemirror/view";
 import { render } from "@testing-library/react";
 import { createRef } from "react";
+
 import type { PatternHighlightPlan } from "@/domain/format";
 import {
   analyzeRegexPattern,
@@ -11,6 +13,7 @@ import {
   recognitionProgress,
   testRegex,
 } from "@/domain/format";
+
 import {
   RegexPatternEditor,
   type RegexPatternEditorHandle,
@@ -32,7 +35,7 @@ function setup(
   regex: string,
   whitespacePlusMode = true,
   withTokens = false,
-  plan: PatternHighlightPlan = { lit: [], colorGroups: [] }
+  plan: PatternHighlightPlan = { lit: [], colorGroups: [] },
 ) {
   const ref = createRef<RegexPatternEditorHandle>();
   const tokens = withTokens
@@ -49,7 +52,7 @@ function setup(
       regex={regex}
       tokens={tokens}
       whitespacePlusMode={whitespacePlusMode}
-    />
+    />,
   );
   const content = container.querySelector(".cm-content");
   if (!content) {
@@ -151,7 +154,7 @@ describe("режим `\\s+`: заливка виджета (фикс белог�
     const { content } = setup("(\\d+)\\s+(\\d+)", true, true, plan);
 
     const widget = [...content.querySelectorAll("span")].find(
-      (s) => s.textContent === " " && s.style.backgroundColor !== ""
+      (s) => s.textContent === " " && s.style.backgroundColor !== "",
     );
     expect(widget).toBeDefined();
     expect(widget?.style.backgroundColor).toContain("--c-group-");

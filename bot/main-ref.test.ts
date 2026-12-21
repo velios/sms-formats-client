@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { checkMainRef } from "./main-ref";
 
 describe("checkMainRef", () => {
@@ -19,7 +20,7 @@ describe("checkMainRef", () => {
     });
 
     expect(requestedUrl).toBe(
-      "https://api.github.com/repos/zenmoney/sms-formats/git/ref/heads/main"
+      "https://api.github.com/repos/zenmoney/sms-formats/git/ref/heads/main",
     );
     expect(result).toEqual({
       status: "modified",

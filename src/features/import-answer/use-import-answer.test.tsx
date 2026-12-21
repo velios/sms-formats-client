@@ -1,6 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { act, renderHook, waitFor } from "@testing-library/react";
+
 import { setTestGlobal } from "@/test-globals";
+
 import type { UseImportAnswerParams } from "./use-import-answer";
 
 // The real draft store, not a fake: undo and reset-to-remote after an import
@@ -43,7 +46,7 @@ function block(tag: "file" | "delete", path: string, body: string): string {
 function setup(overrides: Partial<UseImportAnswerParams> = {}) {
   const calculateIntersections = mock(() => Promise.resolve(true));
   const loadBodies = mock(({ paths }: { paths: string[] }) =>
-    Promise.resolve(new Map(paths.map((path) => [path, `head of ${path}`])))
+    Promise.resolve(new Map(paths.map((path) => [path, `head of ${path}`]))),
   );
   const rendered = renderHook(() =>
     useImportAnswer({
@@ -57,20 +60,20 @@ function setup(overrides: Partial<UseImportAnswerParams> = {}) {
       calculateIntersections,
       loadBodies,
       ...overrides,
-    })
+    }),
   );
   return { ...rendered, calculateIntersections, loadBodies };
 }
 
 async function paste(
   rendered: ReturnType<typeof setup>,
-  text: string
+  text: string,
 ): Promise<void> {
   act(() => {
     rendered.result.current.setText(text);
   });
   await waitFor(() =>
-    expect(rendered.result.current.isLoadingBodies).toBe(false)
+    expect(rendered.result.current.isLoadingBodies).toBe(false),
   );
 }
 
@@ -104,7 +107,7 @@ describe("useImportAnswer: bodies in force", () => {
         block("file", FORMAT_A, "новое A"),
         block("file", NEW_FORMAT, "совсем новый"),
         block("file", FORMAT_B, "новое B"),
-      ].join("\n")
+      ].join("\n"),
     );
 
     // The draft carries its head-ref body, the new file has none — only B goes
@@ -124,8 +127,8 @@ describe("useImportAnswer: bodies in force", () => {
   });
 
   it("shows nothing and refuses the import when a body fails to load", async () => {
-    const loadBodies = mock(
-      (): Promise<Map<string, string>> => Promise.reject(new Error("503"))
+    const loadBodies = mock((): Promise<Map<string, string>> =>
+      Promise.reject(new Error("503")),
     );
     const rendered = setup({ loadBodies });
 
@@ -135,7 +138,7 @@ describe("useImportAnswer: bodies in force", () => {
     expect(rendered.result.current.canImport).toBe(false);
 
     loadBodies.mockImplementation(() =>
-      Promise.resolve(new Map([[FORMAT_A, "head of A"]]))
+      Promise.resolve(new Map([[FORMAT_A, "head of A"]])),
     );
     act(() => {
       rendered.result.current.retry();
@@ -159,11 +162,11 @@ describe("useImportAnswer: bodies in force", () => {
       [
         block("file", FORMAT_A, "новое A"),
         block("file", FORMAT_B, "новое B"),
-      ].join("\n")
+      ].join("\n"),
     );
 
     expect(
-      rendered.result.current.rows.map((row) => row.overwritesManualEdit)
+      rendered.result.current.rows.map((row) => row.overwritesManualEdit),
     ).toEqual([true, false]);
     expect(rendered.result.current.overwriteCount).toBe(1);
   });
@@ -179,11 +182,11 @@ describe("useImportAnswer: the boundary refuses the whole answer", () => {
         block("file", `${BANK_PATH}/README.md`, "обзор"),
         block("file", "src/Halyk Bank-kz_15/formats/Формат_1.txt", "чужой"),
         block("file", FORMAT_A, "новое A"),
-      ].join("\n")
+      ].join("\n"),
     );
 
     expect(
-      rendered.result.current.violatedRows.map((row) => row.violation)
+      rendered.result.current.violatedRows.map((row) => row.violation),
     ).toEqual(["bank-root", "other-bank"]);
     expect(rendered.result.current.canImport).toBe(false);
     expect(rendered.loadBodies).not.toHaveBeenCalled();
@@ -205,7 +208,7 @@ describe("useImportAnswer: writing", () => {
         block("file", FORMAT_A, "первое"),
         block("file", FORMAT_B, "тело B"),
         block("file", FORMAT_A, "второе"),
-      ].join("\n")
+      ].join("\n"),
     );
     await act(async () => {
       await rendered.result.current.write();
@@ -229,7 +232,7 @@ describe("useImportAnswer: writing", () => {
       [
         block("delete", FORMAT_A, "дубль существующего"),
         block("delete", NEW_FORMAT, "не пригодился"),
-      ].join("\n")
+      ].join("\n"),
     );
     await act(async () => {
       await rendered.result.current.write();
@@ -261,14 +264,14 @@ describe("useImportAnswer: writing", () => {
       drafts.undo(FORMAT_A);
     });
     expect(useDraftStore.getState().getDraft(FORMAT_A)?.content).toBe(
-      "правка руками"
+      "правка руками",
     );
 
     act(() => {
       useDraftStore.getState().resetFileToRemote(FORMAT_A);
     });
     expect(useDraftStore.getState().getDraft(FORMAT_A)?.content).toBe(
-      "head of A"
+      "head of A",
     );
   });
 
@@ -286,7 +289,7 @@ describe("useImportAnswer: writing", () => {
 
     expect(rendered.calculateIntersections).not.toHaveBeenCalled();
     expect(rendered.result.current.summary?.intersectionsRecalculated).toBe(
-      false
+      false,
     );
   });
 
@@ -300,7 +303,7 @@ describe("useImportAnswer: writing", () => {
 
     expect(rendered.calculateIntersections).toHaveBeenCalledTimes(1);
     expect(rendered.result.current.summary?.intersectionsRecalculated).toBe(
-      true
+      true,
     );
   });
 

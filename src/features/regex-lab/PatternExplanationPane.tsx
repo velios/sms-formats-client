@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+
 import type { RegexPatternAnalysis } from "@/domain/format";
 import { QuickReference } from "@/features/quick-reference/QuickReference";
 import { SnippetsPanel } from "@/features/snippet-library/SnippetsPanel";
@@ -124,7 +125,7 @@ function ExplanationPanel({
                 "ui-card flex cursor-pointer items-start gap-2 transition-colors",
                 getPatternBlockToneClass(token.type),
                 index === activePatternTokenIndex &&
-                  "outline outline-2 outline-primary outline-offset-[-1px]"
+                  "outline outline-2 outline-primary outline-offset-[-1px]",
               )}
               key={`${token.start}-${token.end}-${index}`}
               onBlur={() => onPatternTokenHover(null)}

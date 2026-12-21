@@ -1,8 +1,10 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+
 import { serve } from "bun";
 import { Bot, type Context, webhookCallback } from "grammy";
 import type { UserFromGetMe } from "grammy/types";
+
 import {
   answerGuestMessage,
   answerPrivateMessage,
@@ -34,12 +36,12 @@ const store = new CorpusStore({
       process.stderr.write(`Skipping PR #${pr.number} in corpus: ${error}\n`),
     onFreshnessError: (error) =>
       process.stderr.write(
-        `Freshness check failed, building from on-disk corpus: ${error}\n`
+        `Freshness check failed, building from on-disk corpus: ${error}\n`,
       ),
   }),
   onError: (error) =>
     process.stderr.write(
-      `Corpus refresh failed, serving last good snapshot: ${error}\n`
+      `Corpus refresh failed, serving last good snapshot: ${error}\n`,
     ),
 });
 
@@ -128,5 +130,5 @@ process.stdout.write(
       : " — cold start: first request clones then builds") +
     `; freshness is demand-driven (TTL ${env.freshnessTtlMs}ms)` +
     (env.dryRun ? " (dry-run: replies printed, not sent)" : "") +
-    "\n"
+    "\n",
 );

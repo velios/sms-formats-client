@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+
 import { ModalDialog } from "@/components/ModalDialog";
 import { FORMAT_RULES_HTML } from "@/content/reference.generated";
 

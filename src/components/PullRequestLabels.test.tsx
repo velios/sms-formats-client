@@ -1,5 +1,7 @@
 import { describe, expect, it, mock } from "bun:test";
+
 import { fireEvent, render, screen } from "@testing-library/react";
+
 import { PullRequestLabels } from "@/components/PullRequestLabels";
 
 describe("PullRequestLabels", () => {
@@ -11,7 +13,7 @@ describe("PullRequestLabels", () => {
           { name: "needs review", color: "fbca04" },
           { name: "validator", color: "d73a4a" },
         ]}
-      />
+      />,
     );
 
     expect(screen.getByRole("button", { name: "bank" })).toBeInTheDocument();
@@ -23,7 +25,7 @@ describe("PullRequestLabels", () => {
     expect(screen.getByText("needs review")).toBeInTheDocument();
     expect(screen.getByText("validator")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "+2" })
+      screen.queryByRole("button", { name: "+2" }),
     ).not.toBeInTheDocument();
   });
 
@@ -38,7 +40,7 @@ describe("PullRequestLabels", () => {
             { name: "validator", color: "d73a4a" },
           ]}
         />
-      </div>
+      </div>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "bank" }));
@@ -52,7 +54,7 @@ describe("PullRequestLabels", () => {
       <PullRequestLabels
         labels={[]}
         neutralLabels={["T-Банк-ru_4902", "✓ 2"]}
-      />
+      />,
     );
 
     expect(screen.getByText("T-Банк-ru_4902")).toBeInTheDocument();

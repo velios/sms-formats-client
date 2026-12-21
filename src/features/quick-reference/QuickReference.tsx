@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -169,7 +170,7 @@ export function QuickReference() {
     return activeCategory.items.filter(
       (it) =>
         it.token.toLowerCase().includes(q) ||
-        (it.desc[lang] ?? it.desc.en).toLowerCase().includes(q)
+        (it.desc[lang] ?? it.desc.en).toLowerCase().includes(q),
     );
   }, [activeCategory, search, lang]);
 
@@ -192,7 +193,7 @@ export function QuickReference() {
                 "block w-full border-0 border-border border-b bg-transparent px-2.5 py-1.5 text-left text-xs transition-colors",
                 activeCat === cat.id
                   ? "bg-muted font-semibold text-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
               key={cat.id}
               onClick={() => {

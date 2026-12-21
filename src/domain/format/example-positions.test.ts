@@ -1,4 +1,5 @@
 import { expect, it } from "bun:test";
+
 import {
   initialExamplePositions,
   reconcileExamplePositions,
@@ -12,8 +13,8 @@ it("retains the edited original when raw paste also inserts a section before it"
     reconcileExamplePositions(
       format(["A", "B", "C"]),
       format(["A", "X", "edited B", "C"]),
-      [1, 2, 3]
-    )
+      [1, 2, 3],
+    ),
   ).toEqual([1, null, 2, 3]);
 });
 it("keeps a duplicate inserted before an original local", () => {
@@ -21,8 +22,8 @@ it("keeps a duplicate inserted before an original local", () => {
     reconcileExamplePositions(
       format(["A", "B", "C"]),
       format(["A", "B", "B", "C"]),
-      [1, 2, 3]
-    )
+      [1, 2, 3],
+    ),
   ).toEqual([1, null, 2, 3]);
 });
 it("keeps edits between their original neighbours when another section is appended", () => {
@@ -30,15 +31,15 @@ it("keeps edits between their original neighbours when another section is append
     reconcileExamplePositions(
       format(["A", "B", "C"]),
       format(["A", "edited B", "C", "X"]),
-      [1, 2, 3]
-    )
+      [1, 2, 3],
+    ),
   ).toEqual([1, 2, 3, null]);
   expect(
     reconcileExamplePositions(
       format(["A", "B", "C"]),
       format(["edited A", "C"]),
-      [1, 2, 3]
-    )
+      [1, 2, 3],
+    ),
   ).toEqual([1, 3]);
 });
 it("retains source positions through raw insertion, text edit, deletion, and empty list", () => {
@@ -65,7 +66,7 @@ it("does not turn a local duplicate into a source Example during its edit", () =
     reconcileExamplePositions(format(["A", "A"]), format(["A", "edited"]), [
       1,
       null,
-    ])
+    ]),
   ).toEqual([1, null]);
 });
 it("keeps the position of a text edit even when it becomes another Example's exact text", () => {
@@ -73,8 +74,8 @@ it("keeps the position of a text edit even when it becomes another Example's exa
     reconcileExamplePositions(
       format(["A", "B", "C"]),
       format(["B", "B", "C"]),
-      [1, 2, 3]
-    )
+      [1, 2, 3],
+    ),
   ).toEqual([1, 2, 3]);
 });
 
@@ -84,7 +85,7 @@ it.each([1, 2])(
     const previous = format(["A", "B", "C"]);
     const markers = Array.from(
       previous.matchAll(/^-----EXAMPLE-----$/gm),
-      (match) => match.index
+      (match) => match.index,
     );
     const start = markers[boundary]!;
     const next =
@@ -95,20 +96,20 @@ it.each([1, 2])(
       reconcileExamplePositions(previous, next, [1, 2, 3], {
         start,
         end: start,
-      })
+      }),
     ).toEqual(boundary === 1 ? [1, null, 2, 3] : [1, 2, null, 3]);
-  }
+  },
 );
 it.each([1, 2])("distinguishes deletion of duplicate section %s", (removed) => {
   const previous = format(["A", "B", "B", "C"]);
   const markers = Array.from(
     previous.matchAll(/^-----EXAMPLE-----$/gm),
-    (match) => match.index
+    (match) => match.index,
   );
   const range = { start: markers[removed]!, end: markers[removed + 1]! };
   const next = previous.slice(0, range.start) + previous.slice(range.end);
   expect(
-    reconcileExamplePositions(previous, next, [1, 2, null, 3], range)
+    reconcileExamplePositions(previous, next, [1, 2, null, 3], range),
   ).toEqual(removed === 1 ? [1, null, 3] : [1, 2, 3]);
 });
 it("retains identity when a text edit makes an original match a neighbour", () => {
@@ -119,7 +120,7 @@ it("retains identity when a text edit makes an original match a neighbour", () =
     reconcileExamplePositions(previous, next, [1, 2, 3], {
       start,
       end: start + 1,
-    })
+    }),
   ).toEqual([1, 2, 3]);
 });
 it("keeps the whole-replacement alignment fallback for combined insertion and edit", () => {
@@ -129,7 +130,7 @@ it("keeps the whole-replacement alignment fallback for combined insertion and ed
       previous,
       format(["A", "X", "edited B", "C"]),
       [1, 2, 3],
-      { start: 0, end: previous.length }
-    )
+      { start: 0, end: previous.length },
+    ),
   ).toEqual([1, null, 2, 3]);
 });

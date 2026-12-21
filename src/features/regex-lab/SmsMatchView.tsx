@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RecognitionProgress, RegexMatchResult } from "@/domain/format";
@@ -52,9 +53,9 @@ export function MatchOverlayTextarea({
         hoveredGroup,
         activeMatchRange,
         progress,
-        waitingLabel
+        waitingLabel,
       ),
-    [text, result, hoveredGroup, activeMatchRange, progress, waitingLabel]
+    [text, result, hoveredGroup, activeMatchRange, progress, waitingLabel],
   );
 
   const handleScroll = useCallback((top: number, left: number) => {
@@ -97,7 +98,7 @@ function buildMatchClass(hoveredGroup: number | null): string {
 function isSegmentInActiveRange(
   segStart: number,
   segEnd: number,
-  activeRange: { start: number; end: number } | null
+  activeRange: { start: number; end: number } | null,
 ): boolean {
   if (!activeRange) {
     return false;
@@ -107,7 +108,7 @@ function isSegmentInActiveRange(
 
 function resolveMatchBounds(
   text: string,
-  result: RegexMatchResult
+  result: RegexMatchResult,
 ): { start: number; end: number } | null {
   if (!(result.matched && result.fullMatch)) {
     return null;
@@ -123,7 +124,7 @@ function resolveMatchBounds(
   const boundedStart = Math.max(0, Math.min(fullMatchStart, text.length));
   const boundedEnd = Math.max(
     boundedStart,
-    Math.min(fullMatchEnd, text.length)
+    Math.min(fullMatchEnd, text.length),
   );
   return { start: boundedStart, end: boundedEnd };
 }
@@ -131,7 +132,7 @@ function resolveMatchBounds(
 function normalizeGroupsForBounds(
   groups: RegexMatchResult["groups"],
   start: number,
-  end: number
+  end: number,
 ): RegexMatchResult["groups"] {
   return [...groups]
     .filter((group) => group.end > group.start)
@@ -149,7 +150,7 @@ function buildMatchSegments(
   hoveredGroup: number | null,
   activeMatchRange: { start: number; end: number } | null,
   progress: RecognitionProgress | null,
-  waitingLabel: string
+  waitingLabel: string,
 ): HighlightSegment[] {
   if (!text) {
     return [{ text: "\u200b" }];
@@ -168,7 +169,7 @@ function buildMatchSegments(
     bounds,
     result,
     hoveredGroup,
-    activeMatchRange
+    activeMatchRange,
   );
 }
 
@@ -177,7 +178,7 @@ function buildFullMatchSegments(
   bounds: { start: number; end: number },
   result: RegexMatchResult,
   hoveredGroup: number | null,
-  activeMatchRange: { start: number; end: number } | null
+  activeMatchRange: { start: number; end: number } | null,
 ): HighlightSegment[] {
   const boundedFullMatchStart = bounds.start;
   const boundedFullMatchEnd = bounds.end;
@@ -192,7 +193,7 @@ function buildFullMatchSegments(
   const sortedGroups = normalizeGroupsForBounds(
     result.groups,
     boundedFullMatchStart,
-    boundedFullMatchEnd
+    boundedFullMatchEnd,
   );
   const hovered = sortedGroups.find((group) => group.index === hoveredGroup);
   // NFC can map distinct captures to the same original cluster; give the hovered capture priority.
@@ -204,10 +205,10 @@ function buildFullMatchSegments(
             : [
                 { ...group, end: Math.min(group.end, hovered.start) },
                 { ...group, start: Math.max(group.start, hovered.end) },
-              ]
+              ],
         ),
         boundedFullMatchStart,
-        boundedFullMatchEnd
+        boundedFullMatchEnd,
       )
     : sortedGroups;
 
@@ -222,7 +223,7 @@ function buildFullMatchSegments(
       const gapActive = isSegmentInActiveRange(
         cursor,
         groupStart,
-        activeMatchRange
+        activeMatchRange,
       );
       segments.push({
         text: text.slice(cursor, groupStart),
@@ -234,7 +235,7 @@ function buildFullMatchSegments(
     const groupActive = isSegmentInActiveRange(
       groupStart,
       groupEnd,
-      activeMatchRange
+      activeMatchRange,
     );
     segments.push({
       text: text.slice(groupStart, groupEnd),
@@ -249,7 +250,7 @@ function buildFullMatchSegments(
     const tailActive = isSegmentInActiveRange(
       cursor,
       boundedFullMatchEnd,
-      activeMatchRange
+      activeMatchRange,
     );
     segments.push({
       text: text.slice(cursor, boundedFullMatchEnd),
@@ -268,12 +269,12 @@ function buildFullMatchSegments(
 function buildProgressSegments(
   text: string,
   progress: RecognitionProgress,
-  waitingLabel: string
+  waitingLabel: string,
 ): HighlightSegment[] {
   const prefixStart = Math.max(0, Math.min(progress.prefixStart, text.length));
   const prefixEnd = Math.max(
     prefixStart,
-    Math.min(progress.prefixEnd, text.length)
+    Math.min(progress.prefixEnd, text.length),
   );
   const segments: HighlightSegment[] = [];
 
@@ -284,7 +285,7 @@ function buildProgressSegments(
   const groups = normalizeGroupsForBounds(
     progress.groups,
     prefixStart,
-    prefixEnd
+    prefixEnd,
   );
   let cursor = prefixStart;
   for (const group of groups) {
@@ -417,7 +418,7 @@ export function MatchInfoPanel({
             <div
               className={cn(
                 "flex items-center gap-2 rounded-md border border-transparent px-2 py-1",
-                hoveredGroup === 0 && "bg-primary-soft"
+                hoveredGroup === 0 && "bg-primary-soft",
               )}
               onMouseEnter={() => onGroupHover(0)}
               onMouseLeave={() => onGroupHover(null)}
@@ -466,7 +467,7 @@ export function MatchInfoPanel({
                       ? currentValue.split("#").slice(1).join("#")
                       : "";
                     const columnDef = ALLOWED_COLUMNS.find(
-                      (col) => col.name === baseName
+                      (col) => col.name === baseName,
                     );
 
                     return (
@@ -475,7 +476,7 @@ export function MatchInfoPanel({
                           "rounded-md",
                           hoveredGroup === g.index && "bg-primary-soft",
                           activeCaptureGroup === g.index &&
-                            "outline outline-2 outline-primary outline-offset-[-1px]"
+                            "outline outline-2 outline-primary outline-offset-[-1px]",
                         )}
                         key={g.index}
                         onMouseEnter={() => onGroupHover(g.index)}
@@ -539,7 +540,7 @@ export function MatchInfoPanel({
                             aria-pressed={selectedGroupIndex === g.index}
                             className={cn(
                               "px-1.5 py-0.5 text-sm",
-                              selectedGroupIndex === g.index && "text-primary"
+                              selectedGroupIndex === g.index && "text-primary",
                             )}
                             disabled={!groupSelectionEnabled}
                             onClick={() => onSelectGroup(g.index)}

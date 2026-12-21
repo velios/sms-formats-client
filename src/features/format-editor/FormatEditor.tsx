@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInRouterContext, useLocation } from "react-router-dom";
+
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,8 +19,8 @@ import { RegexLab } from "@/features/regex-lab/RegexLab";
 import { useWorkspaceFileContent } from "@/hooks/useWorkspaceFileContent";
 import { getGitHubAuthChangeVersion } from "@/infrastructure/github";
 import { useDraftStore, useSourceStore } from "@/store";
-import { getFormatChangeMarkers } from "./change-markers";
 
+import { getFormatChangeMarkers } from "./change-markers";
 import { resolveFormatAnchor } from "./format-anchor";
 
 type EditorMode = "structured" | "raw";
@@ -113,7 +114,7 @@ function FormatEditorCore({
   const isMutationBlocked = readOnly || isDeleted;
   const parsed = useMemo(
     () => parseFormatFile(currentContent, filePath),
-    [currentContent, filePath]
+    [currentContent, filePath],
   );
   const { regex, columns } = parsed;
   const examples = parsed.examples;
@@ -122,7 +123,7 @@ function FormatEditorCore({
     reconcileExamplePositions(
       remoteBaseline ?? "",
       currentContent,
-      initialExamplePositions(remoteBaseline)
+      initialExamplePositions(remoteBaseline),
     );
   const compareSource = sourceRef?.type === "pr" && sourceComparison;
   const { data: sourceContent, error: sourceContentError } =
@@ -142,17 +143,17 @@ function FormatEditorCore({
     currentContent,
     remoteBaseline,
     sourceBaseline,
-    positions
+    positions,
   );
   const structuralIssues = parsed.parseIssues.map((issue) =>
-    t(`validation.issue.${issue.code}`, issue.params)
+    t(`validation.issue.${issue.code}`, issue.params),
   );
   const parseErrors = [
     ...structuralIssues,
     ...(regex && !tryCompile(regex).regex ? [t("editor.invalidRegex")] : []),
   ];
   const canEditStructured = !parsed.parseIssues.some(
-    (issue) => issue.code === "MISSING_COLUMNS"
+    (issue) => issue.code === "MISSING_COLUMNS",
   );
   const [activeExampleIndex, setActiveExampleIndex] = useState(0);
   const hasPendingRegexBlurRef = useRef(false);
@@ -214,11 +215,11 @@ function FormatEditorCore({
     nextRegex: string,
     nextColumns: string[],
     nextExamples: string[],
-    nextPositions = positions
+    nextPositions = positions,
   ) =>
     writeDocument(
       serializeFormat(nextRegex, nextColumns, nextExamples),
-      nextPositions
+      nextPositions,
     );
   const handleRawChange = (value: string) => {
     const input = rawInput.current;
@@ -233,7 +234,12 @@ function FormatEditorCore({
     const content = edit?.content ?? value;
     writeDocument(
       content,
-      reconcileExamplePositions(currentContent, content, positions, edit?.range)
+      reconcileExamplePositions(
+        currentContent,
+        content,
+        positions,
+        edit?.range,
+      ),
     );
   };
   const handleRegexChange = (value: string) => {
@@ -247,7 +253,7 @@ function FormatEditorCore({
     hasPendingRegexBlurRef.current = false;
     const latest = parseFormatFile(
       useDraftStore.getState().getDraft(filePath)?.content ?? currentContent,
-      filePath
+      filePath,
     );
     onRegexBlurAfterEdit?.({
       filePath,
@@ -261,14 +267,14 @@ function FormatEditorCore({
     syncStructuredDraft(
       regex,
       columns,
-      examples.map((example, i) => (i === index ? value : example))
+      examples.map((example, i) => (i === index ? value : example)),
     );
   const handleAddExample = () => {
     syncStructuredDraft(
       regex,
       columns,
       [...examples, ""],
-      [...positions, null]
+      [...positions, null],
     );
     selectExample(examples.length);
   };
@@ -277,10 +283,10 @@ function FormatEditorCore({
       regex,
       columns,
       examples.filter((_, i) => i !== index),
-      positions.filter((_, i) => i !== index)
+      positions.filter((_, i) => i !== index),
     );
     setActiveExampleIndex((active) =>
-      active > index ? active - 1 : Math.min(active, examples.length - 2)
+      active > index ? active - 1 : Math.min(active, examples.length - 2),
     );
   };
   const [anchorNotice, setAnchorNotice] = useState<string | null>(null);
@@ -302,19 +308,19 @@ function FormatEditorCore({
       examples,
       positions,
       initialExamplePositions(remoteBaseline).length,
-      isMutationBlocked
+      isMutationBlocked,
     );
     if (result.append !== undefined) {
       writeDocument(
         serializeFormat(regex, columns, [...examples, result.append]),
-        [...positions, null]
+        [...positions, null],
       );
     }
     setActiveExampleIndex(result.index);
     setAnchorNotice(
       result.notices.length
         ? result.notices.map(({ key, number }) => t(key, { number })).join(" ")
-        : null
+        : null,
     );
   }, [
     anchorKey,
@@ -477,7 +483,7 @@ function rawOffset(content: string, domOffset: number): number {
 
 function rawDocumentEdit(
   input: RawInputSnapshot,
-  next: string
+  next: string,
 ): { content: string; range: RawEditRange } | null {
   if (input.content.replace(/\r\n?/g, "\n") !== input.value) {
     return null;

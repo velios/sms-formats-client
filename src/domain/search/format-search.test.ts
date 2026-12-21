@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import {
   type FormatSearchDoc,
   matchAndScore,
@@ -8,7 +9,7 @@ import {
 
 function buildDoc(
   path: string,
-  params: Pick<FormatSearchDoc, "name" | "exampleText">
+  params: Pick<FormatSearchDoc, "name" | "exampleText">,
 ): FormatSearchDoc {
   return {
     path,
@@ -85,7 +86,7 @@ describe("format-search", () => {
     const score = matchAndScore(doc, "  spisanie 252.50p  ");
 
     expect(normalizeSearchText("  Spisanie    252.50P ")).toBe(
-      "spisanie 252.50p"
+      "spisanie 252.50p",
     );
     expect(score).not.toBeNull();
   });

@@ -17,7 +17,7 @@ export interface LoadedFormat {
 
 export interface DraftStoreLike {
   getDraft: (
-    filePath: string
+    filePath: string,
   ) => { content: string; isDeleted?: boolean } | undefined;
 }
 
@@ -32,7 +32,7 @@ export async function loadBankSnapshot(params: {
   const { filePaths, draftStore, sourceRefName, repository } = params;
   // Capture drafts before awaiting remote files.
   const drafts = new Map(
-    filePaths.map((path) => [path, draftStore.getDraft(path)])
+    filePaths.map((path) => [path, draftStore.getDraft(path)]),
   );
   const remote = await loadFileContents({
     repository,
@@ -58,7 +58,7 @@ export async function loadBankSnapshot(params: {
       content,
       regex: parsed.regex,
       examples: parsed.examples.filter(
-        (example) => normalizeSmsText(example) !== ""
+        (example) => normalizeSmsText(example) !== "",
       ),
       source: drafts.get(filePath) ? "draft" : "remote",
     };

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
+
 import type { PullRequestWorkspaceResolution } from "@/domain/pull-request-workspace";
 import { setTestGlobal } from "@/test-globals";
 
@@ -109,7 +111,7 @@ describe("publish a validated document snapshot", () => {
           filePaths.map((path) => [
             path,
             serializeFormat("^(B)$", ["comment"], ["B"]),
-          ])
+          ]),
         ),
         cachedCount: 0,
         remoteFetchedCount: filePaths.length,

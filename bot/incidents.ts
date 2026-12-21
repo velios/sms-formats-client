@@ -1,4 +1,5 @@
 import { type Api, type Context, GrammyError, InputFile } from "grammy";
+
 import type { DeliveryFailure } from "./answer";
 
 function describeError(error: unknown): unknown {
@@ -21,7 +22,7 @@ export async function notifyAdmin(
   chatId: string,
   ctx: Pick<Context, "update" | "chat" | "msg" | "from">,
   failure: DeliveryFailure,
-  mainSha: string | undefined
+  mainSha: string | undefined,
 ): Promise<void> {
   const report = JSON.stringify(
     {
@@ -42,7 +43,7 @@ export async function notifyAdmin(
       host: process.env.HOSTNAME,
     },
     null,
-    2
+    2,
   );
   const text = `Ошибка SMS-бота\n${report}`;
   if (text.length <= 4096) {
@@ -55,7 +56,7 @@ export async function notifyAdmin(
       new InputFile(Buffer.from(report), `sms-bot-incident-${failure.id}.json`),
       {
         caption: `Ошибка SMS-бота. Инцидент ${failure.id}. Полный отчёт со SMS и ошибкой — в файле.`,
-      }
+      },
     );
   }
 }

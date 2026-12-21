@@ -26,13 +26,13 @@ export function addRecentFile(bankPath: string, filePath: string) {
 export function replaceRecentFile(
   bankPath: string,
   oldPath: string,
-  newPath: string
+  newPath: string,
 ) {
   try {
     const data = JSON.parse(localStorage.getItem(RECENT_FILES_KEY) ?? "{}");
     const list: string[] = data[bankPath] ?? [];
     const replaced = list.map((path: string) =>
-      path === oldPath ? newPath : path
+      path === oldPath ? newPath : path,
     );
     const deduped = Array.from(new Set(replaced));
     data[bankPath] = deduped.slice(0, MAX_RECENT_FILES);

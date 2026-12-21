@@ -14,6 +14,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
+
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { config } from "@/config";
@@ -28,6 +29,10 @@ import {
 } from "@/features/quick-check/QuickCheckPanel";
 import { ResizablePanels } from "@/features/resizable-panels/ResizablePanels";
 import { ValidationPanel } from "@/features/validation/ValidationPanel";
+import {
+  type WorkspaceEditorMode,
+  WorkspaceHeaderBar,
+} from "@/features/workspace-header/WorkspaceHeaderBar";
 import {
   buildSearchIndexingMeta,
   useAutoSelectFormat,
@@ -60,26 +65,23 @@ import {
 } from "@/features/workspace/WorkspacePanels";
 import { WorkspaceSessionNotice } from "@/features/workspace/WorkspaceSessionNotice";
 import {
-  type WorkspaceEditorMode,
-  WorkspaceHeaderBar,
-} from "@/features/workspace-header/WorkspaceHeaderBar";
-import {
   getGitHubAuthChangeVersion,
   getGitHubUserToken,
   subscribeGitHubAuthChange,
 } from "@/infrastructure/github";
 import { useDraftStore, useSourceStore } from "@/store";
+
 import { SourceWorkspace } from "./SourceWorkspace";
 
 const ImportAnswerModal = lazy(() =>
   import("@/features/import-answer/ImportAnswerModal").then((module) => ({
     default: module.ImportAnswerModal,
-  }))
+  })),
 );
 const PromptPackageModal = lazy(() =>
   import("@/features/prompt-package/PromptPackageModal").then((module) => ({
     default: module.PromptPackageModal,
-  }))
+  })),
 );
 const NO_PULL_REQUEST_CHANGES: PullRequestChangedFile[] = [];
 
@@ -92,7 +94,7 @@ export function PullRequestBankWorkspace() {
   const [searchParams] = useSearchParams();
   const requestedFile = useMemo(
     () => decodeRequestedFileValue(searchParams),
-    [searchParams]
+    [searchParams],
   );
   const routeInit = useWorkspaceSession({
     locationPathname: location.pathname,
@@ -109,7 +111,7 @@ export function PullRequestBankWorkspace() {
 
   const bank = useMemo(
     () => banks.find((b) => b.folderPath === bankPath),
-    [banks, bankPath]
+    [banks, bankPath],
   );
   const activeSession = routeInitState.session;
   const workspaceReadOnly =
@@ -130,11 +132,11 @@ export function PullRequestBankWorkspace() {
         tree
           .filter(
             (entry) =>
-              entry.type === "blob" && entry.path.startsWith(`${bankPath}/`)
+              entry.type === "blob" && entry.path.startsWith(`${bankPath}/`),
           )
-          .map((entry) => entry.path)
+          .map((entry) => entry.path),
       ),
-    [bankPath, tree]
+    [bankPath, tree],
   );
   const [quickCheckMode, setQuickCheckMode] =
     useState<QuickCheckMode>("template-by-sms");
@@ -163,7 +165,7 @@ export function PullRequestBankWorkspace() {
           isDeleted: entry.isDeleted,
           baseSha: entry.baselineHeadSha,
         })),
-    [bankPath, draftStore, draftStore.drafts]
+    [bankPath, draftStore, draftStore.drafts],
   );
   const inventory = useBankInventory({
     bankPath,
@@ -176,7 +178,7 @@ export function PullRequestBankWorkspace() {
   useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const hasGitHubUserToken = Boolean(getGitHubUserToken()?.trim());
 
@@ -195,7 +197,7 @@ export function PullRequestBankWorkspace() {
           ? "intersections"
           : current === "intersections"
             ? "all"
-            : current
+            : current,
       ),
   });
   const calculateIntersectionsError =
@@ -204,7 +206,7 @@ export function PullRequestBankWorkspace() {
       : t(
           intersections.error === "no-source"
             ? "quickCheck.noSource"
-            : "quickCheck.intersectionsUnexpectedError"
+            : "quickCheck.intersectionsUnexpectedError",
         );
   useEffect(() => {
     setPendingFocusedFilePath(null);
@@ -216,7 +218,7 @@ export function PullRequestBankWorkspace() {
       const nextPath = `${location.pathname}${search}`;
       navigate(nextPath, { replace });
     },
-    [location.pathname, navigate, searchParams]
+    [location.pathname, navigate, searchParams],
   );
 
   const showSenders = requestedFile === sendersPath;
@@ -235,13 +237,13 @@ export function PullRequestBankWorkspace() {
       sendersPath,
       bankPathsAtHeadRef,
       draftStore,
-    ]
+    ],
   );
   const selectedFileRemoved = Boolean(
     requestedFile &&
-      !selectedFile &&
-      requestedFile !== sendersPath &&
-      inventory.recordsByPath.get(requestedFile)?.source === "deleted"
+    !selectedFile &&
+    requestedFile !== sendersPath &&
+    inventory.recordsByPath.get(requestedFile)?.source === "deleted",
   );
   const selectedFileIntersectionExamples = useMemo(() => {
     const activeRegex =
@@ -285,7 +287,7 @@ export function PullRequestBankWorkspace() {
   const recentFiles = useMemo(() => {
     const recent = getRecentFiles(bankPath);
     return recent.filter(
-      (path) => path === sendersPath || inventory.formatFiles.includes(path)
+      (path) => path === sendersPath || inventory.formatFiles.includes(path),
     );
   }, [inventory.formatFiles, bankPath, sendersPath]);
 
@@ -296,7 +298,7 @@ export function PullRequestBankWorkspace() {
       }
       addRecentFile(bankPath, f);
     },
-    [bankPath, navigateToRequestedFile, requestedFile]
+    [bankPath, navigateToRequestedFile, requestedFile],
   );
 
   const handleOpenFileInApp = useCallback(
@@ -306,7 +308,7 @@ export function PullRequestBankWorkspace() {
       setPendingFocusedFilePath(filePath);
       handleSelectFile(filePath);
     },
-    [handleSelectFile]
+    [handleSelectFile],
   );
 
   const handleSelectSenders = useCallback(() => {
@@ -356,7 +358,7 @@ export function PullRequestBankWorkspace() {
       navigateToRequestedFile,
       requestedFile,
       setBanks,
-    ]
+    ],
   );
 
   const sendersMissing =
@@ -371,17 +373,17 @@ export function PullRequestBankWorkspace() {
 
     const hasRemoteBank = tree.some(
       (entry) =>
-        entry.path === bankPath || entry.path.startsWith(`${bankPath}/`)
+        entry.path === bankPath || entry.path.startsWith(`${bankPath}/`),
     );
     if (!hasRemoteBank) {
       const hasRemainingDrafts = Array.from(
-        useDraftStore.getState().drafts.keys()
+        useDraftStore.getState().drafts.keys(),
       ).some((path) => path.startsWith(`${bankPath}/`));
       if (!hasRemainingDrafts) {
         setBanks(
           useSourceStore
             .getState()
-            .banks.filter((item) => item.folderPath !== bankPath)
+            .banks.filter((item) => item.folderPath !== bankPath),
         );
         if (requestedFile) {
           navigateToRequestedFile(null, true);
@@ -445,7 +447,7 @@ export function PullRequestBankWorkspace() {
       return;
     }
     setActiveFormatSearchContext((prev) =>
-      prev?.filePath === selectedFile ? prev : null
+      prev?.filePath === selectedFile ? prev : null,
     );
   }, [selectedFile, showSenders]);
 
@@ -605,7 +607,7 @@ export function PullRequestBankWorkspace() {
             intersectionScopeFiles={intersections.scopeFiles}
             onFocusedFilePathHandled={(filePath) =>
               setPendingFocusedFilePath((current) =>
-                current === filePath ? null : current
+                current === filePath ? null : current,
               )
             }
             onScopeIntersections={intersections.scopeTo}
@@ -751,7 +753,7 @@ export function BankWorkspace() {
   useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const params = useParams();
   return getGitHubUserToken() && params.prNumber ? (

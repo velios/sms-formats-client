@@ -7,22 +7,22 @@
       "source": {
         "useSortedKeys": "off",
         "useSortedInterfaceMembers": "off",
-        "useSortedProperties": "off"
-      }
-    }
+        "useSortedProperties": "off",
+      },
+    },
   },
   "files": {
     "includes": [
       "!src/content/*.generated.ts",
       "!.claude/worktrees",
-      "!.scratch"
-    ]
+      "!.scratch",
+    ],
   },
   "javascript": {
     "formatter": {
-      "quoteStyle": "double"
+      "quoteStyle": "double",
     },
-    "globals": ["Bun"]
+    "globals": ["Bun"],
   },
   "linter": {
     "rules": {
@@ -37,17 +37,17 @@
         "useConsistentMethodSignatures": "off",
         "useDestructuring": "off",
         "useErrorCause": "off",
-        "useFilenamingConvention": "off"
+        "useFilenamingConvention": "off",
       },
       "complexity": {
         "noForEach": "off",
         "noUselessUndefined": "off",
-        "noVoid": "off"
+        "noVoid": "off",
       },
       "correctness": {
         "noUnusedInstantiation": "off",
         "noUnusedFunctionParameters": "off",
-        "useExhaustiveDependencies": "off"
+        "useExhaustiveDependencies": "off",
       },
       "suspicious": {
         "noAlert": "off",
@@ -61,14 +61,14 @@
         "noTemplateCurlyInString": "off",
         "noUnnecessaryConditions": "off",
         "useAwait": "off",
-        "useIterableCallbackReturn": "off"
+        "useIterableCallbackReturn": "off",
       },
       "performance": {
         "noAwaitInLoops": "off",
         "noJsxPropsBind": "off",
         "useTopLevelRegex": "off",
         "noBarrelFile": "off",
-        "noNamespaceImport": "off"
+        "noNamespaceImport": "off",
       },
       "a11y": {
         "noLabelWithoutControl": "off",
@@ -76,24 +76,24 @@
         "noStaticElementInteractions": "off",
         "useButtonType": "off",
         "useKeyWithClickEvents": "off",
-        "useSemanticElements": "off"
-      }
-    }
+        "useSemanticElements": "off",
+      },
+    },
   },
   "overrides": [
     {
       "includes": [
         ".codex/skills/**/*.js",
         ".codex/skills/**/*.mjs",
-        ".codex/skills/**/*.ts"
+        ".codex/skills/**/*.ts",
       ],
       "linter": {
         "rules": {
           "complexity": {
-            "noExcessiveCognitiveComplexity": "off"
-          }
-        }
-      }
-    }
-  ]
+            "noExcessiveCognitiveComplexity": "off",
+          },
+        },
+      },
+    },
+  ],
 }

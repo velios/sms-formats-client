@@ -4,6 +4,7 @@ import type {
   MouseEvent as ReactMouseEvent,
 } from "react";
 import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { PullRequestLabel } from "@/domain/types";
@@ -37,8 +38,7 @@ function buildLabelStyle(color: string): CSSProperties {
 
 function stopEvent(
   event:
-    | ReactKeyboardEvent<HTMLButtonElement>
-    | ReactMouseEvent<HTMLButtonElement>
+    ReactKeyboardEvent<HTMLButtonElement> | ReactMouseEvent<HTMLButtonElement>,
 ) {
   event.stopPropagation();
 }

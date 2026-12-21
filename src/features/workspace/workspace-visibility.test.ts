@@ -1,5 +1,7 @@
 import { expect, it, mock } from "bun:test";
+
 import { setTestGlobal } from "@/test-globals";
+
 import { watchWorkspaceVisibility } from "./workspace-visibility";
 
 it("counts visible time, checks only real returns and cleans up", () => {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+
 import { compileRegexes, decodeSmsPayload } from "@/domain/format";
+
 import type { CorpusFormat } from "./corpus";
 import type { CompiledCorpus } from "./recognize";
 import { INITIALIZING_MESSAGE } from "./render";
@@ -44,7 +46,7 @@ describe("respond", () => {
   it("recognizes an sms intent and renders the formats linked to their files", () => {
     const response = respond({ kind: "sms", sms: DEMO_SMS }, corpus);
     expect(response).toContain(
-      `main:\n- <a href="${SBER_URL}">sberbank/12</a> (`
+      `main:\n- <a href="${SBER_URL}">sberbank/12</a> (`,
     );
     const payload = response.match(/#add-sms=([A-Za-z0-9_-]*)/)?.[1];
     expect(decodeSmsPayload(payload ?? "invalid!")).toBe(DEMO_SMS);
@@ -52,13 +54,13 @@ describe("respond", () => {
 
   it("renders the no-match message for an unrecognized sms", () => {
     expect(respond({ kind: "sms", sms: "Random unmatched text" }, corpus)).toBe(
-      "Ни один формат не распознаёт этот SMS — ни на main, ни в 0 открытых PR. Похоже, нужен новый формат."
+      "Ни один формат не распознаёт этот SMS — ни на main, ни в 0 открытых PR. Похоже, нужен новый формат.",
     );
   });
 
   it("answers the cold-start stub for an sms intent when the corpus is not ready", () => {
     expect(respond({ kind: "sms", sms: DEMO_SMS }, null)).toBe(
-      INITIALIZING_MESSAGE
+      INITIALIZING_MESSAGE,
     );
   });
 

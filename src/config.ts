@@ -42,13 +42,13 @@ const parsedEnv = envSchema.parse({
 
 const sourceRepoSlug = repoSlugSchema.parse(parsedEnv.sourceRepo);
 const defaultSourceRepoSlug = repoSlugSchema.parse(
-  parsedEnv.defaultSourceRepo || parsedEnv.sourceRepo
+  parsedEnv.defaultSourceRepo || parsedEnv.sourceRepo,
 );
 const { owner: sourceOwner, repo: sourceRepo } = splitRepoSlug(
-  repoSlugSchema.parse(sourceRepoSlug)
+  repoSlugSchema.parse(sourceRepoSlug),
 );
 const { owner: defaultSourceOwner, repo: defaultSourceRepo } = splitRepoSlug(
-  repoSlugSchema.parse(defaultSourceRepoSlug)
+  repoSlugSchema.parse(defaultSourceRepoSlug),
 );
 
 export interface AppConfig {

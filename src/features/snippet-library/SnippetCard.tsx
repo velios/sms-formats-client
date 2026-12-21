@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { cn } from "@/lib/utils";
+
 import type { RegexSnippet } from "./schema";
 
 export function SnippetCard({

@@ -2,6 +2,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
+
 import { buildPullRequestWorkspacePath } from "@/domain/bank-route";
 import {
   useAvailableSourceRepos,
@@ -38,7 +39,7 @@ const sourceNavOptionClassName = (isActive: boolean) =>
     "ui-panel-inset flex w-full items-center gap-2 bg-transparent py-2 text-left transition-colors",
     isActive
       ? "bg-accent text-primary"
-      : "outline-none hover:bg-accent data-highlighted:bg-accent"
+      : "outline-none hover:bg-accent data-highlighted:bg-accent",
   );
 
 const sourceNavLabelClassName =
@@ -65,7 +66,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
   useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const hasToken = Boolean(getGitHubUserToken());
   const location = useLocation();
@@ -80,7 +81,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
   const { data: availableRepos = [], isFetching: isReposFetching } =
     useAvailableSourceRepos(openMenu === "repo" && allowRepoSwitch && hasToken);
   const { data: openPRs = [], isFetching: isPRsFetching } = useOpenPRs(
-    openMenu === "source" && !isHome && hasToken
+    openMenu === "source" && !isHome && hasToken,
   );
 
   const sortedPRs = useMemo(() => sortPRs(openPRs), [openPRs]);
@@ -153,7 +154,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
                     <DropdownMenu.Item asChild key={repoSlug}>
                       <button
                         className={sourceNavOptionClassName(
-                          repoSlug === currentRepositorySlug
+                          repoSlug === currentRepositorySlug,
                         )}
                         onClick={() => {
                           void switchRepository(repoRef).then(() => {
@@ -213,7 +214,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
                     onClick={() => {
                       closeMenu();
                       navigate(
-                        `/repo/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.repo)}/main${location.search}`
+                        `/repo/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.repo)}/main${location.search}`,
                       );
                     }}
                     type="button"
@@ -231,7 +232,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
                     <DropdownMenu.Item asChild key={pullRequest.number}>
                       <button
                         className={sourceNavOptionClassName(
-                          pullRequest.number === activePrNumber
+                          pullRequest.number === activePrNumber,
                         )}
                         onClick={() => {
                           closeMenu();
@@ -239,7 +240,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
                             buildPullRequestWorkspacePath({
                               repository,
                               prNumber: pullRequest.number,
-                            })
+                            }),
                           );
                         }}
                         type="button"

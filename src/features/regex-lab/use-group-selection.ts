@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer } from "react";
+
 import type { RegexPatternToken } from "@/domain/format";
 import { resolveCaptureGroupRange } from "@/domain/format";
+
 import {
   initialGroupSelectionState,
   reduceGroupSelection,
@@ -22,12 +24,12 @@ export interface UseGroupSelectionResult {
 }
 
 export function useGroupSelection(
-  params: UseGroupSelectionParams
+  params: UseGroupSelectionParams,
 ): UseGroupSelectionResult {
   const { tokens, highlightMode, regex, activeExample } = params;
   const [state, dispatch] = useReducer(
     reduceGroupSelection,
-    initialGroupSelectionState
+    initialGroupSelectionState,
   );
   const { selectedIndex } = state;
 
@@ -36,7 +38,7 @@ export function useGroupSelection(
       selectedIndex == null
         ? null
         : resolveCaptureGroupRange(tokens, selectedIndex),
-    [selectedIndex, tokens]
+    [selectedIndex, tokens],
   );
 
   useEffect(() => {

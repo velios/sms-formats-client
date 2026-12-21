@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+
 import { StatusBadge } from "@/components/ui/status-badge";
+
 import type { ChangeMarker } from "./change-markers";
 
 export function ChangeIndicator({ marker }: { marker?: ChangeMarker }) {
@@ -8,7 +10,7 @@ export function ChangeIndicator({ marker }: { marker?: ChangeMarker }) {
     return null;
   }
   const label = t(
-    marker === "local" ? "editor.localChange" : "editor.sourceChange"
+    marker === "local" ? "editor.localChange" : "editor.sourceChange",
   );
   return (
     <StatusBadge

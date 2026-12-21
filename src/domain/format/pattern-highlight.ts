@@ -12,7 +12,7 @@ export function buildPatternHighlightPlan(
   tokens: RegexPatternToken[],
   tokenCaptureGroupMap: Array<number | null>,
   matchResult: RegexMatchResult,
-  progress: RecognitionProgress | null
+  progress: RecognitionProgress | null,
 ): PatternHighlightPlan {
   const litPatternEnd = matchResult.matched
     ? Number.POSITIVE_INFINITY
@@ -22,7 +22,7 @@ export function buildPatternHighlightPlan(
     ? matchResult.groups
     : (progress?.groups ?? []);
   const capturedGroupIndices = new Set(
-    sourceGroups.filter((group) => group.end > group.start).map((g) => g.index)
+    sourceGroups.filter((group) => group.end > group.start).map((g) => g.index),
   );
 
   const lit: boolean[] = [];
@@ -34,7 +34,7 @@ export function buildPatternHighlightPlan(
     colorGroups.push(
       groupIndex != null && capturedGroupIndices.has(groupIndex)
         ? groupIndex
-        : 0
+        : 0,
     );
   });
 

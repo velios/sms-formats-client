@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+
 import type { PullRequestSource, RepoRef } from "@/domain/types";
+
 import { isSameDraftScope, makeDraftSourceKey } from "./draft-scope";
 
 describe("draft-scope", () => {
@@ -9,13 +11,13 @@ describe("draft-scope", () => {
     expect(
       makeDraftSourceKey(
         { type: "pr", prNumber: 123, name: "feature/x" },
-        repository
-      )
+        repository,
+      ),
     ).toBe(
       makeDraftSourceKey(
         { type: "pr", prNumber: 123, name: "feature/y" },
-        repository
-      )
+        repository,
+      ),
     );
   });
 
@@ -32,7 +34,7 @@ describe("draft-scope", () => {
         type: "pr",
         name: "feature/pr-124",
         prNumber: 124,
-      })
+      }),
     ).toBe(false);
   });
 
@@ -40,8 +42,8 @@ describe("draft-scope", () => {
     expect(() =>
       makeDraftSourceKey(
         { type: "branch", name: "main" } as unknown as PullRequestSource,
-        repository
-      )
+        repository,
+      ),
     ).toThrow(/legacy|unsupported/i);
   });
 });

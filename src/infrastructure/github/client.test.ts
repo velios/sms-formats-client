@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import type { RepoRef } from "@/domain/types";
 import { restoreTestGlobals, setTestGlobal } from "@/test-globals";
 
@@ -10,7 +11,7 @@ const octokitMocks = (() => {
   const getRepository = mock();
   const compareCommitsWithBasehead = mock();
   const getAuthenticated = mock(() =>
-    Promise.resolve({ data: { login: "current-user" } })
+    Promise.resolve({ data: { login: "current-user" } }),
   );
   const paginate = mock<
     (...args: unknown[]) => Promise<
@@ -64,9 +65,8 @@ mock.module("@octokit/rest", () => ({
 }));
 
 const { indexBanksFromTree } = await import("@/domain/bank-index");
-const { resolvePullRequestWorkspaceSnapshot } = await import(
-  "@/domain/pull-request-workspace"
-);
+const { resolvePullRequestWorkspaceSnapshot } =
+  await import("@/domain/pull-request-workspace");
 const {
   approvePullRequest,
   classifyPullRequestResolverError,
@@ -162,7 +162,7 @@ describe("pull request approval permission cache", () => {
       getCachedPullRequestApprovalPermission({
         owner: "zenmoney",
         repo: "other-repo",
-      })
+      }),
     ).toBe(false);
   });
 
@@ -175,7 +175,7 @@ describe("pull request approval permission cache", () => {
     expect(await refreshPullRequestApprovalPermission(repo)).toBe(true);
     expect(octokitMocks.getRepository).not.toHaveBeenCalled();
     expect(
-      await refreshPullRequestApprovalPermission(repo, { forceFresh: true })
+      await refreshPullRequestApprovalPermission(repo, { forceFresh: true }),
     ).toBe(false);
     expect(octokitMocks.getRepository).toHaveBeenCalledTimes(1);
   });
@@ -240,7 +240,7 @@ describe("pull request approvals", () => {
     ]);
 
     await expect(
-      fetchPullRequestApprovalByCurrentUser(123, repo)
+      fetchPullRequestApprovalByCurrentUser(123, repo),
     ).resolves.toBe(true);
   });
 });
@@ -289,8 +289,8 @@ describe("updatePullRequestHead", () => {
           },
         ],
         repository,
-        "Fix available balance\n\nUse av_balance for the captured value."
-      )
+        "Fix available balance\n\nUse av_balance for the captured value.",
+      ),
     ).resolves.toEqual({
       url: "https://github.com/zenmoney/sms-formats/pull/123",
       title: "Fix bank format",
@@ -320,7 +320,7 @@ describe("updatePullRequestHead", () => {
             deletions: [{ path: "src/TestBank_1/formats/deleted.txt" }],
           },
         },
-      }
+      },
     );
   });
 
@@ -331,8 +331,8 @@ describe("updatePullRequestHead", () => {
         123,
         "validated-earlier-head",
         [],
-        repository
-      )
+        repository,
+      ),
     ).rejects.toThrow("head changed");
     expect(octokitMocks.graphql).not.toHaveBeenCalled();
   });
@@ -343,7 +343,7 @@ describe("updatePullRequestHead", () => {
       123,
       "old-head-sha",
       [{ path: "src/TestBank_1/senders.txt", content: "TEST\n" }],
-      repository
+      repository,
     );
 
     expect(octokitMocks.graphql).toHaveBeenCalledWith(
@@ -352,7 +352,7 @@ describe("updatePullRequestHead", () => {
         input: expect.objectContaining({
           message: { headline: "Fix bank format" },
         }),
-      })
+      }),
     );
   });
 });
@@ -363,7 +363,7 @@ describe("resolveCommitAuthorLabel", () => {
       resolveCommitAuthorLabel({
         author: { login: "zenmoney-ai[bot]" },
         commit: { author: { name: "Zenmoney AI" } },
-      })
+      }),
     ).toBe("zenmoney-ai[bot]");
   });
 
@@ -373,7 +373,7 @@ describe("resolveCommitAuthorLabel", () => {
         author: null,
         committer: null,
         commit: { author: { name: "Zenmoney AI" } },
-      })
+      }),
     ).toBe("Zenmoney AI");
   });
 });
@@ -401,7 +401,7 @@ describe("resolvePullRequestWorkspaceSnapshot", () => {
             oldPath: "src/TBank_123/formats/legacy.txt",
           },
         ],
-      })
+      }),
     ).toEqual({
       status: "supported",
       repository,
@@ -438,7 +438,7 @@ describe("resolvePullRequestWorkspaceSnapshot", () => {
           { kind: "modify", path: "src/TBank_123/formats/one.txt" },
           { kind: "modify", path: "docs/readme.md" },
         ],
-      })
+      }),
     ).toEqual({
       status: "unsupported",
       reason: "outside-bank-scope",
@@ -460,7 +460,7 @@ describe("resolvePullRequestWorkspaceSnapshot", () => {
         changedFiles: [
           { kind: "modify", path: "src/TBank_123/formats/one.txt" },
         ],
-      })
+      }),
     ).toEqual({
       status: "unavailable",
       reason: "closed",
@@ -473,7 +473,7 @@ describe("classifyPullRequestResolverError", () => {
     expect(
       classifyPullRequestResolverError({
         status: 404,
-      })
+      }),
     ).toEqual({
       status: "unavailable",
       reason: "not-found",
@@ -484,7 +484,7 @@ describe("classifyPullRequestResolverError", () => {
     expect(
       classifyPullRequestResolverError({
         status: 429,
-      })
+      }),
     ).toEqual({
       status: "transient-error",
       reason: "rate-limit",
@@ -517,8 +517,8 @@ describe("fetchBlobsByRef", () => {
       fetchBlobsByRef(
         "main",
         ["a.txt", "gone.txt", "logo.png", "huge.txt"],
-        repo
-      )
+        repo,
+      ),
     ).resolves.toEqual([
       { path: "a.txt", status: "loaded", text: "regex\n" },
       { path: "gone.txt", status: "missing" },
@@ -568,7 +568,7 @@ describe("fetchBlobsByRef", () => {
     expect(octokitMocks.graphql).toHaveBeenCalledTimes(3);
     const batchSizes = octokitMocks.graphql.mock.calls.map(
       ([, variables]) =>
-        Object.keys(variables).filter((key) => key.startsWith("e")).length
+        Object.keys(variables).filter((key) => key.startsWith("e")).length,
     );
     expect(batchSizes).toEqual([50, 50, 20]);
     expect(results).toHaveLength(120);
@@ -588,7 +588,7 @@ describe("fetchBlobsByRef", () => {
     octokitMocks.graphql.mockResolvedValue({ repository: null });
 
     await expect(fetchBlobsByRef("main", ["a.txt"], repo)).rejects.toThrow(
-      "zenmoney/sms-formats"
+      "zenmoney/sms-formats",
     );
   });
 });
@@ -599,13 +599,13 @@ describe("describeGraphqlBlobError", () => {
       describeGraphqlBlobError({
         message: "Request failed",
         errors: [{ message: "Could not resolve to a Repository" }],
-      })
+      }),
     ).toBe("Could not resolve to a Repository");
   });
 
   it("falls back to the plain error message", () => {
     expect(describeGraphqlBlobError(new Error("network down"))).toBe(
-      "network down"
+      "network down",
     );
     expect(describeGraphqlBlobError(null)).toBe("Unknown GraphQL error");
   });
@@ -626,9 +626,9 @@ describe("revision REST reads", () => {
         data: { content, encoding: "base64" },
       });
       await expect(fetchFileContent("broken.txt", "head")).rejects.toThrow(
-        "Unexpected content format"
+        "Unexpected content format",
       );
-    }
+    },
   );
 
   it("pins the sparse PR layer to the merge base", async () => {
@@ -679,7 +679,7 @@ describe("source head REST contract and request budget", () => {
       data: { commit: { sha: "commit-main" } },
     });
     expect(
-      (await fetchSourceHead({ type: "main" }, repository)).sourceRef.sha
+      (await fetchSourceHead({ type: "main" }, repository)).sourceRef.sha,
     ).toBe("commit-main");
     for (const merged of [false, true]) {
       octokitMocks.getPullRequest.mockResolvedValue({
@@ -691,7 +691,7 @@ describe("source head REST contract and request budget", () => {
       });
       const head = await fetchSourceHead(
         { type: "pr", prNumber: 59 },
-        repository
+        repository,
       );
       expect(head.sourceRef).toEqual({
         type: "pr",
@@ -717,7 +717,7 @@ describe("source head REST contract and request budget", () => {
     await fetchSourceHead({ type: "main" }, repository);
     const before = octokitMocks.getContent.mock.calls.length;
     await expect(
-      fetchFileContent("file", "head", repository)
+      fetchFileContent("file", "head", repository),
     ).rejects.toBeInstanceOf(GitHubRateLimitError);
     expect(octokitMocks.getContent.mock.calls.length).toBe(before);
   });
@@ -730,11 +730,11 @@ describe("source head REST contract and request budget", () => {
       response: { headers: { "retry-after": "180" } },
     });
     await expect(
-      fetchSourceHead({ type: "main" }, repository)
+      fetchSourceHead({ type: "main" }, repository),
     ).rejects.toBeInstanceOf(GitHubRateLimitError);
     const before = octokitMocks.getBranch.mock.calls.length;
     await expect(
-      fetchSourceHead({ type: "main" }, repository)
+      fetchSourceHead({ type: "main" }, repository),
     ).rejects.toBeInstanceOf(GitHubRateLimitError);
     expect(octokitMocks.getBranch.mock.calls.length).toBe(before);
     setGitHubUserToken(null);
@@ -751,7 +751,7 @@ it("reads freshness with only one uncached PR request", async () => {
     data: { head: { sha: "new" }, state: "closed", merged: true },
   });
   expect(
-    await fetchPullRequestFreshness(46, { owner: "owner", repo: "repo" })
+    await fetchPullRequestFreshness(46, { owner: "owner", repo: "repo" }),
   ).toEqual({ headSha: "new", closed: true, merged: true });
   expect(octokitMocks.getPullRequest).toHaveBeenCalledTimes(1);
   expect(octokitMocks.getPullRequest.mock.calls[0]?.[0]).toMatchObject({

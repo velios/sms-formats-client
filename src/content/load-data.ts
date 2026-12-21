@@ -1,8 +1,8 @@
 export async function loadData<T = Record<string, unknown>>(
-  name: string
+  name: string,
 ): Promise<T> {
   const manifest = JSON.parse(
-    document.getElementById("app-data")!.textContent!
+    document.getElementById("app-data")!.textContent!,
   ) as Record<string, string>;
   const response = await fetch(manifest[name]!);
   if (!response.ok) {

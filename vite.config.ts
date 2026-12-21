@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
@@ -48,7 +49,7 @@ function externalData(): Plugin {
               Object.entries(dataFiles).map(([name, path]) => [
                 name,
                 `${base}${path}`,
-              ])
+              ]),
             )
           : urls;
         return [
@@ -148,13 +149,13 @@ export default defineConfig(({ mode }) => {
                   const path = id.replace(/\\/g, "/");
                   return (
                     /\/src\/(?:domain|hooks|lib|infrastructure|store|i18n)\//.test(
-                      path
+                      path,
                     ) ||
                     path.endsWith("/src/config.ts") ||
                     path.endsWith("/src/content/load-data.ts") ||
                     /\/src\/components\/(?!AppHeader)/.test(path) ||
                     /\/src\/features\/(?:resizable-panels|source-selector)\//.test(
-                      path
+                      path,
                     ) ||
                     path.includes("vite/preload-helper")
                   );

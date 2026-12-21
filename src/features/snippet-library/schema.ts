@@ -32,7 +32,7 @@ export interface RegexSnippet extends ParsedSnippet {
 
 export function filterSnippets(
   snippets: RegexSnippet[],
-  query: string
+  query: string,
 ): RegexSnippet[] {
   const q = query.trim().toLowerCase();
   if (!q) {
@@ -43,12 +43,12 @@ export function filterSnippets(
       snippet.pattern.toLowerCase().includes(q) ||
       snippet.desc.toLowerCase().includes(q) ||
       snippet.group.toLowerCase().includes(q) ||
-      (snippet.trigger?.toLowerCase().includes(q) ?? false)
+      (snippet.trigger?.toLowerCase().includes(q) ?? false),
   );
 }
 
 export function groupSnippets(
-  snippets: RegexSnippet[]
+  snippets: RegexSnippet[],
 ): Array<{ group: SnippetGroup; snippets: RegexSnippet[] }> {
   const order = new Map<SnippetGroup, RegexSnippet[]>();
   for (const snippet of snippets) {

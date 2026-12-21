@@ -1,2 +1,11 @@
 [test]
 preload = ["./src/test-setup.ts"]
+
+[fmt]
+sortImports = true
+ignorePatterns = [
+  "AGENTS.md",
+  "src/content/*.md",
+  ".claude/worktrees",
+  ".scratch",
+]

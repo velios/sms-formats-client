@@ -17,6 +17,7 @@ import {
   waitForDraftStoreHydration,
 } from "@/store";
 import { experimentScope } from "@/store/draft-scope";
+
 import { resolveSourceHead } from "./source-file";
 
 export interface ExperimentState {
@@ -87,7 +88,7 @@ export class SourceExperimentController {
   }
   private async content(
     head: CheckedSourceHead,
-    filePath: string
+    filePath: string,
   ): Promise<string | null> {
     try {
       return await loadFileContent({
@@ -283,7 +284,7 @@ export class SourceExperimentController {
     try {
       const latest = await fetchPullRequestFreshness(
         this.source.prNumber,
-        this.repository
+        this.repository,
       );
       if (!this.current(generation, auth)) {
         return;
@@ -330,7 +331,7 @@ export class SourceExperimentController {
       const changed =
         head.sourceRef.sha !== this.state.head?.sourceRef.sha ||
         [...useDraftStore.getState().drafts.values()].some(
-          (draft) => draft.baselineHeadSha !== head.sourceRef.sha
+          (draft) => draft.baselineHeadSha !== head.sourceRef.sha,
         );
       this.update({
         nextHead: changed ? head : null,

@@ -1,4 +1,5 @@
 import { type CompiledRegex, compileRegexes } from "@/domain/format";
+
 import { type CorpusFormat, openPrCount } from "./corpus";
 
 export interface Snapshot {
@@ -10,7 +11,7 @@ export interface Snapshot {
 
 export function buildSnapshot(
   formats: CorpusFormat[],
-  mainSha: string
+  mainSha: string,
 ): Snapshot {
   return {
     formats,

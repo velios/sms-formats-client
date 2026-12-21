@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
+
 import { CorpusStore, type Snapshot } from "./corpus-store";
 
 function snapshot(mainSha: string): Snapshot {
@@ -62,7 +63,7 @@ describe("CorpusStore freshness gate", () => {
   it("keeps at most one sync in flight", async () => {
     let release!: (s: Snapshot) => void;
     const sync = mock().mockReturnValue(
-      new Promise<Snapshot>((r) => (release = r))
+      new Promise<Snapshot>((r) => (release = r)),
     );
     let now = 0;
     const store = new CorpusStore({ ttlMs: 1000, sync, now: () => now });

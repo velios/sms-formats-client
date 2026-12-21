@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
+
 import type { RepoRef } from "@/domain/types";
 import {
   fetchOpenPRs,
@@ -35,7 +36,7 @@ export function useOpenPRs(enabled = true) {
   const authVersion = useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const metadata = useQuery({
     queryKey: [
@@ -52,8 +53,8 @@ export function useOpenPRs(enabled = true) {
           ...(await Promise.all(
             prs
               .slice(start, start + 4)
-              .map((pr) => fetchPullRequestMetadata(pr, repository))
-          ))
+              .map((pr) => fetchPullRequestMetadata(pr, repository)),
+          )),
         );
       }
       return result;

@@ -1,4 +1,5 @@
 import { afterEach, mock } from "bun:test";
+
 import { restoreTestGlobals } from "./test-globals";
 
 mock.module("./content/load-data", () => ({

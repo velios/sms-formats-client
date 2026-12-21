@@ -60,7 +60,7 @@ describe("loadBankSnapshot", () => {
     };
 
     fetchFileContentMock.mockResolvedValue(
-      "^(PAY .*)$\n\n-----COLUMNS-----\ncomment\n\n-----EXAMPLE-----\nPAY 100"
+      "^(PAY .*)$\n\n-----COLUMNS-----\ncomment\n\n-----EXAMPLE-----\nPAY 100",
     );
 
     const result = await loadBankSnapshot({
@@ -80,7 +80,7 @@ describe("loadBankSnapshot", () => {
     expect(fetchFileContentMock).toHaveBeenCalledWith(
       "src/Bank/formats/active.txt",
       "main",
-      { owner: "zenmoney", repo: "sms-formats" }
+      { owner: "zenmoney", repo: "sms-formats" },
     );
   });
 });

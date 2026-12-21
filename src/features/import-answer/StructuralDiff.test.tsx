@@ -1,4 +1,5 @@
 import { expect, it, mock } from "bun:test";
+
 import { render } from "@testing-library/react";
 
 mock.module("react-i18next", () => ({
@@ -15,12 +16,12 @@ it("shows changes to the original Unicode spelling despite equivalent NFC matche
       kind="changed"
       path="src/Bank/formats/a.txt"
       reason={null}
-    />
+    />,
   );
   expect(container.textContent).toContain("− lu\u0301c");
   expect(container.textContent).toContain("+ lúc");
   expect(container.textContent).not.toContain(
-    "importAnswer.diff.examplesUnchanged"
+    "importAnswer.diff.examplesUnchanged",
   );
 });
 
@@ -32,7 +33,7 @@ it("shows a significant change in internal SMS whitespace", () => {
       kind="changed"
       path="src/Bank/formats/a.txt"
       reason={null}
-    />
+    />,
   );
   expect(container.textContent).toContain("− Pay  10");
   expect(container.textContent).toContain("+ Pay 10");

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
+
 import { fireEvent, render, screen } from "@testing-library/react";
 
 const mocks = (() => ({
@@ -73,7 +74,7 @@ mock.module("@/store", () => ({
 const { WorkspaceHeaderBar } = await import("./WorkspaceHeaderBar");
 
 function renderHeaderBar(
-  overrides: Partial<Parameters<typeof WorkspaceHeaderBar>[0]> = {}
+  overrides: Partial<Parameters<typeof WorkspaceHeaderBar>[0]> = {},
 ) {
   return render(
     <WorkspaceHeaderBar
@@ -88,7 +89,7 @@ function renderHeaderBar(
       sendersPath="src/TBank_123/senders.txt"
       showSenders={false}
       {...overrides}
-    />
+    />,
   );
 }
 
@@ -113,10 +114,10 @@ describe("WorkspaceHeaderBar", () => {
       if (!readOnly) {
         fireEvent.click(reset);
         expect(mocks.draftStore.resetFileToRemote).toHaveBeenCalledWith(
-          "src/TBank_123/formats/current.txt"
+          "src/TBank_123/formats/current.txt",
         );
       }
-    }
+    },
   );
   beforeEach(() => {
     mocks.draftStore.canRedo.mockReset();
@@ -145,10 +146,10 @@ describe("WorkspaceHeaderBar", () => {
     });
     const view = renderHeaderBar();
     expect(
-      screen.getByRole("button", { name: "editor.deleteFormat" })
+      screen.getByRole("button", { name: "editor.deleteFormat" }),
     ).toBeEnabled();
     expect(
-      screen.getByRole("button", { name: "editor.renameFormat" })
+      screen.getByRole("button", { name: "editor.renameFormat" }),
     ).toBeDisabled();
     view.unmount();
     mocks.draftStore.getDraft.mockReturnValue({
@@ -160,11 +161,11 @@ describe("WorkspaceHeaderBar", () => {
     const onRenameFile = mock(() => true);
     renderHeaderBar({ onRenameFile });
     fireEvent.click(
-      screen.getByRole("button", { name: "editor.renameFormat" })
+      screen.getByRole("button", { name: "editor.renameFormat" }),
     );
     expect(onRenameFile).toHaveBeenCalledWith(
       "src/TBank_123/formats/current.txt",
-      "src/TBank_123/formats/renamed.txt"
+      "src/TBank_123/formats/renamed.txt",
     );
     prompt.mockRestore();
   });
@@ -173,10 +174,10 @@ describe("WorkspaceHeaderBar", () => {
     renderHeaderBar();
 
     expect(
-      screen.getByRole("button", { name: "editor.structured" })
+      screen.getByRole("button", { name: "editor.structured" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "editor.raw" })
+      screen.getByRole("button", { name: "editor.raw" }),
     ).toBeInTheDocument();
   });
 
@@ -193,19 +194,19 @@ describe("WorkspaceHeaderBar", () => {
     expect(screen.getByText("senders.txt")).toBeInTheDocument();
     expect(screen.getByText("editor.modified")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "editor.structured" })
+      screen.queryByRole("button", { name: "editor.structured" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "editor.raw" })
+      screen.queryByRole("button", { name: "editor.raw" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "editor.renameFormat" })
+      screen.queryByRole("button", { name: "editor.renameFormat" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "editor.deleteFormat" })
+      screen.queryByRole("button", { name: "editor.deleteFormat" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "editor.resetFileToSource" })
+      screen.getByRole("button", { name: "editor.resetFileToSource" }),
     ).toBeInTheDocument();
   });
 });

@@ -1,8 +1,5 @@
 export type FormatSearchDocSource =
-  | "draft"
-  | "remote"
-  | "remote-error"
-  | "none";
+  "draft" | "remote" | "remote-error" | "none";
 
 export interface FormatSearchDoc {
   path: string;
@@ -106,7 +103,7 @@ function scoreExactContains(text: string, normalizedQuery: string): number {
 function scoreTokenCoverage(
   tokens: string[],
   normalizedName: string,
-  normalizedExample: string
+  normalizedExample: string,
 ): number {
   if (tokens.length === 0) {
     return 0;
@@ -123,7 +120,7 @@ function scoreTokenCoverage(
 
 export function matchAndScore(
   doc: FormatSearchDoc,
-  query: string
+  query: string,
 ): FormatMatchScore | null {
   const normalizedQuery = normalizeSearchText(query);
   if (!normalizedQuery) {
@@ -141,7 +138,7 @@ export function matchAndScore(
   const tokenCoverage = scoreTokenCoverage(
     queryTokens,
     normalizedName,
-    normalizedExample
+    normalizedExample,
   );
 
   const matchedInName = nameExact > 0 || nameFuzzy > 0;

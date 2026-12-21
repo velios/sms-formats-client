@@ -13,6 +13,7 @@ import {
   EditorView,
   WidgetType,
 } from "@codemirror/view";
+
 import type {
   HighlightMode,
   PatternHighlightPlan,
@@ -90,7 +91,7 @@ class LiteralSpaceWidget extends WidgetType {
 const whitespacePlusAtomicMarker = Decoration.replace({});
 
 function whitespacePlusPairRanges(
-  tokens: RegexPatternToken[]
+  tokens: RegexPatternToken[],
 ): { from: number; to: number; tokenIndex: number }[] {
   const ranges: { from: number; to: number; tokenIndex: number }[] = [];
   for (let i = 0; i < tokens.length - 1; i++) {
@@ -183,7 +184,7 @@ const tokenDecoField = StateField.define<TokenDecoState>({
 function buildDecorations(
   decoState: TokenDecoState,
   docLength: number,
-  docText: string
+  docText: string,
 ): DecorationSet {
   const { tokens, activeIndex, mode, plan, selectedGroupRange } = decoState;
   if (tokens.length === 0) {
@@ -215,8 +216,8 @@ function buildDecorations(
       decorations.push(
         Decoration.mark({ class: getGroupBandClass(group) }).range(
           token.start,
-          tokens[last]!.end
-        )
+          tokens[last]!.end,
+        ),
       );
       i = last + 1;
     }
@@ -228,8 +229,8 @@ function buildDecorations(
       decorations.push(
         Decoration.mark({ class: getRegexTokenClass(token.type) }).range(
           token.start,
-          token.end
-        )
+          token.end,
+        ),
       );
     });
   }
@@ -238,7 +239,7 @@ function buildDecorations(
     tokens,
     activeIndex,
     selectedGroupRange,
-    docLength
+    docLength,
   );
   if (overlay) {
     decorations.push(overlay);
@@ -251,7 +252,7 @@ function buildDecorations(
       docLength,
       docText,
       mode,
-      plan
+      plan,
     );
   }
 
@@ -271,7 +272,7 @@ function pushWhitespacePlusDecorations(
   docLength: number,
   docText: string,
   mode: HighlightMode,
-  plan: PatternHighlightPlan
+  plan: PatternHighlightPlan,
 ): void {
   for (const r of whitespacePlusPairRanges(tokens)) {
     if (r.to <= docLength) {
@@ -282,8 +283,8 @@ function pushWhitespacePlusDecorations(
       decorations.push(
         Decoration.replace({ widget: new WhitespacePlusWidget(fill) }).range(
           r.from,
-          r.to
-        )
+          r.to,
+        ),
       );
     }
   }
@@ -299,8 +300,8 @@ function pushWhitespacePlusDecorations(
     decorations.push(
       Decoration.replace({ widget: new LiteralSpaceWidget(fill) }).range(
         p,
-        p + 1
-      )
+        p + 1,
+      ),
     );
   }
 }
@@ -309,7 +310,7 @@ function buildOverlayDecoration(
   tokens: RegexPatternToken[],
   activeIndex: number | null,
   selectedGroupRange: GroupRange | null,
-  docLength: number
+  docLength: number,
 ): Range<Decoration> | null {
   if (
     selectedGroupRange &&
@@ -318,7 +319,7 @@ function buildOverlayDecoration(
   ) {
     return Decoration.mark({ class: selectedGroupFontClass }).range(
       selectedGroupRange.start,
-      selectedGroupRange.end
+      selectedGroupRange.end,
     );
   }
   if (activeIndex != null) {
@@ -326,7 +327,7 @@ function buildOverlayDecoration(
     if (token && token.start < token.end && token.end <= docLength) {
       return Decoration.mark({ class: activeTokenOutlineClass }).range(
         token.start,
-        token.end
+        token.end,
       );
     }
   }
@@ -339,8 +340,8 @@ const tokenDecorations = EditorView.decorations.compute(
     buildDecorations(
       state.field(tokenDecoField),
       state.doc.length,
-      state.doc.toString()
-    )
+      state.doc.toString(),
+    ),
 );
 
 const whitespacePlusAtomicRanges = EditorView.atomicRanges.of((view) => {
@@ -458,7 +459,7 @@ const whitespacePlusInputFilter: Extension = EditorState.transactionFilter.of(
       }
       const transformed = transformInsertedSpaces(
         text,
-        charClassStateAt(oldDoc, fromA)
+        charClassStateAt(oldDoc, fromA),
       );
       if (transformed !== text) {
         touched = true;
@@ -472,7 +473,7 @@ const whitespacePlusInputFilter: Extension = EditorState.transactionFilter.of(
     return specs.length === 1 && lastInsertEnd != null
       ? { changes: specs, selection: { anchor: lastInsertEnd } }
       : { changes: specs };
-  }
+  },
 );
 
 export type { GroupRange, TokenDecoState };

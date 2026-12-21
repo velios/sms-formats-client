@@ -7,6 +7,7 @@ import {
   mock,
   spyOn,
 } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -93,7 +94,7 @@ const mocks = (() => {
 
   const useSourceStore = (<T,>(selector: (state: typeof sourceState) => T) =>
     selector(sourceState)) as ((
-    selector: (state: typeof sourceState) => unknown
+    selector: (state: typeof sourceState) => unknown,
   ) => unknown) & { getState: () => typeof sourceState };
   useSourceStore.getState = () => sourceState;
 
@@ -367,13 +368,12 @@ mock.module("@/infrastructure/github", () => {
   };
 });
 
-const { PullRequestBankWorkspace: BankWorkspace } = await import(
-  "./BankWorkspace"
-);
+const { PullRequestBankWorkspace: BankWorkspace } =
+  await import("./BankWorkspace");
 
 function QueryWrapper({ children }: { children: ReactNode }) {
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
@@ -538,12 +538,12 @@ describe("BankWorkspace intersections behavior", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "quickCheck.calculateIntersections" })
+      screen.getByRole("button", { name: "quickCheck.calculateIntersections" }),
     );
 
     await waitFor(() =>
@@ -553,20 +553,20 @@ describe("BankWorkspace intersections behavior", () => {
             "src/TBank_123/formats/current.txt",
             "src/TBank_123/formats/another.txt",
           ]),
-        })
-      )
+        }),
+      ),
     );
     expect(mocks.loadBankSnapshot.mock.calls[0]?.[0]?.filePaths).toHaveLength(
-      2
+      2,
     );
     await waitFor(() =>
-      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 1")
+      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 1"),
     );
     expect(
-      screen.getByTestId("format-editor-intersection-examples")
+      screen.getByTestId("format-editor-intersection-examples"),
     ).toHaveTextContent("PAY 300");
     expect(getFormatRow("deleted.txt")).not.toHaveTextContent(
-      /\d+\s*\/\s*\d+\s*\/\s*\d+/
+      /\d+\s*\/\s*\d+\s*\/\s*\d+/,
     );
 
     mocks.draftState.drafts = new Map([
@@ -595,21 +595,21 @@ describe("BankWorkspace intersections behavior", () => {
     rerender(<BankWorkspace />);
 
     await waitFor(() =>
-      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 0")
+      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 0"),
     );
     expect(getFormatRow("another.txt")).not.toHaveTextContent(
-      /\d+\s*\/\s*\d+\s*\/\s*\d+/
+      /\d+\s*\/\s*\d+\s*\/\s*\d+/,
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "regex-blur-after-edit" })
+      screen.getByRole("button", { name: "regex-blur-after-edit" }),
     );
 
     await waitFor(() =>
-      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 0 / 0")
+      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 0 / 0"),
     );
     expect(
-      screen.getByTestId("format-editor-intersection-examples")
+      screen.getByTestId("format-editor-intersection-examples"),
     ).toBeEmptyDOMElement();
   });
 
@@ -644,28 +644,28 @@ describe("BankWorkspace intersections behavior", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "quickCheck.calculateIntersections" })
+      screen.getByRole("button", { name: "quickCheck.calculateIntersections" }),
     );
 
     await waitFor(() =>
-      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 1")
+      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 1"),
     );
 
     const confirmSpy = spyOn(window, "confirm").mockReturnValue(true);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "quickCheck.calculateIntersections" })
+      screen.getByRole("button", { name: "quickCheck.calculateIntersections" }),
     );
 
     await waitFor(() =>
       expect(
-        screen.getByText("quickCheck.intersectionsUnexpectedError")
-      ).toBeInTheDocument()
+        screen.getByText("quickCheck.intersectionsUnexpectedError"),
+      ).toBeInTheDocument(),
     );
     expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 1");
 
@@ -678,15 +678,15 @@ describe("BankWorkspace intersections behavior", () => {
       JSON.stringify({
         src: ["src/TBank_123/formats/current.txt"],
         "src/TBank_123": ["src/TBank_123/formats/current.txt"],
-      })
+      }),
     );
 
     render(<BankWorkspace />);
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "bank.recentFiles" }));
@@ -694,30 +694,30 @@ describe("BankWorkspace intersections behavior", () => {
       target: { value: "current" },
     });
     fireEvent.click(
-      screen.getByRole("button", { name: "quickCheck.calculateIntersections" })
+      screen.getByRole("button", { name: "quickCheck.calculateIntersections" }),
     );
 
     await waitFor(() =>
       expect(
-        screen.getByTestId("format-editor-intersection-examples")
-      ).toHaveTextContent("PAY 300")
+        screen.getByTestId("format-editor-intersection-examples"),
+      ).toHaveTextContent("PAY 300"),
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "open-intersection-file-in-app" })
+      screen.getByRole("button", { name: "open-intersection-file-in-app" }),
     );
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/another.txt"
-      )
+        "src/TBank_123/formats/another.txt",
+      ),
     );
 
     expect(
-      screen.getByRole("textbox", { name: "bank.searchFile" })
+      screen.getByRole("textbox", { name: "bank.searchFile" }),
     ).toHaveValue("");
     expect(
-      screen.getByRole("button", { name: "bank.allFiles" })
+      screen.getByRole("button", { name: "bank.allFiles" }),
     ).toHaveAttribute("data-active", "true");
     expect(getFormatRow("another.txt").className).toContain("text-primary");
     expect(scrollIntoViewMock).toHaveBeenCalled();
@@ -729,15 +729,15 @@ describe("BankWorkspace intersections behavior", () => {
       JSON.stringify({
         src: ["src/TBank_123/formats/current.txt"],
         "src/TBank_123": ["src/TBank_123/formats/current.txt"],
-      })
+      }),
     );
 
     render(<BankWorkspace />);
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "bank.recentFiles" }));
@@ -745,23 +745,23 @@ describe("BankWorkspace intersections behavior", () => {
       target: { value: "current" },
     });
     fireEvent.click(
-      screen.getByRole("button", { name: "quickCheck.openSmsByTemplate" })
+      screen.getByRole("button", { name: "quickCheck.openSmsByTemplate" }),
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "quick-check-open-in-app" })
+      screen.getByRole("button", { name: "quick-check-open-in-app" }),
     );
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/another.txt"
-      )
+        "src/TBank_123/formats/another.txt",
+      ),
     );
 
     expect(
-      screen.getByRole("textbox", { name: "bank.searchFile" })
+      screen.getByRole("textbox", { name: "bank.searchFile" }),
     ).toHaveValue("");
     expect(
-      screen.getByRole("button", { name: "bank.allFiles" })
+      screen.getByRole("button", { name: "bank.allFiles" }),
     ).toHaveAttribute("data-active", "true");
     expect(getFormatRow("another.txt").className).toContain("text-primary");
     expect(scrollIntoViewMock).toHaveBeenCalled();
@@ -772,24 +772,24 @@ describe("BankWorkspace intersections behavior", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     expect(
-      screen.queryByRole("button", { name: "bank.intersectionsTab" })
+      screen.queryByRole("button", { name: "bank.intersectionsTab" }),
     ).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "quickCheck.calculateIntersections" })
+      screen.getByRole("button", { name: "quickCheck.calculateIntersections" }),
     );
 
     await waitFor(() =>
-      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 1")
+      expect(getFormatRow("current.txt")).toHaveTextContent("2 / 2 / 1"),
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "bank.scopeIntersections" })
+      screen.getByRole("button", { name: "bank.scopeIntersections" }),
     );
 
     const intersectionsTab = await screen.findByRole("button", {
@@ -801,7 +801,7 @@ describe("BankWorkspace intersections behavior", () => {
     expect(getFormatRow("another.txt")).toBeInTheDocument();
 
     expect(screen.getByTestId("format-editor")).toHaveTextContent(
-      "src/TBank_123/formats/current.txt"
+      "src/TBank_123/formats/current.txt",
     );
   });
 });

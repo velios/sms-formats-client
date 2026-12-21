@@ -1,4 +1,5 @@
 import { afterAll, afterEach, expect } from "bun:test";
+
 import { JSDOM } from "jsdom";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
@@ -30,9 +31,8 @@ for (const key of ["Event", "CustomEvent", "EventTarget"]) {
 }
 
 // Matchers also import Testing Library; load them only after installing the DOM.
-const { default: _default, ...matchers } = await import(
-  "@testing-library/jest-dom/matchers"
-);
+const { default: _default, ...matchers } =
+  await import("@testing-library/jest-dom/matchers");
 expect.extend(matchers);
 const { cleanup } = await import("@testing-library/react/pure");
 
