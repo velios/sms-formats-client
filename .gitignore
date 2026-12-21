@@ -40,3 +40,6 @@ openspec/
 .codex-runtime/
 skills-lock.json
 docs/superpowers
+
+# local agent scratch files
+.scratch/
