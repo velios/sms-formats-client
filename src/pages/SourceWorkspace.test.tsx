@@ -80,7 +80,7 @@ it("hides the bank header until a file is chosen without a GitHub token", async 
         <Routes>
           <Route element={<SourceWorkspace />} path="/repo/:owner/:repo/main" />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
     await screen.findByText("experiment.chooseFile");
     expect(screen.queryByRole("heading")).toBeNull();
