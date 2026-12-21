@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { createCorpusSync } from "./corpus-sync";
 
 const GIT_ENV = {
@@ -119,7 +120,9 @@ describe("createCorpusSync", () => {
       branch: "main",
       dir: checkoutDir,
       onSkip: (pr, error) => {
-        throw new Error(`unexpected skip of PR #${pr.number}: ${error}`);
+        throw new Error(
+          `unexpected skip of PR #${pr.number}: ${String(error)}`,
+        );
       },
       fetchImpl: fakeFetch(state),
     });
@@ -194,7 +197,7 @@ describe("createCorpusSync", () => {
     writeRepoFile(
       remote,
       "src/alfabank/formats/9.txt",
-      formatFile("^Alfa V2$")
+      formatFile("^Alfa V2$"),
     );
     commitAll(remote, "new head");
     const newHead = publishPrHead(remote, 7, "pr7");
@@ -207,7 +210,7 @@ describe("createCorpusSync", () => {
     git(checkoutDir, ["remote", "set-url", "origin", remote]);
     const recovered = await sync();
     const alfa = recovered?.formats.find(
-      (format) => format.bank === "alfabank"
+      (format) => format.bank === "alfabank",
     );
     expect(alfa?.regex).toBe("^Alfa V2$");
     expect(alfa?.fileUrl).toContain(newHead);
@@ -235,7 +238,7 @@ describe("createCorpusSync", () => {
     writeRepoFile(
       remote,
       "src/alfabank/formats/9.txt",
-      formatFile("^Alfa V2$")
+      formatFile("^Alfa V2$"),
     );
     git(remote, ["commit", "-q", "--amend", "-m", "pr7 rebased", "-a"]);
     const newHead = publishPrHead(remote, 7, "pr7");

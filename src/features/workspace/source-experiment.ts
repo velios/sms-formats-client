@@ -17,6 +17,7 @@ import {
   waitForDraftStoreHydration,
 } from "@/store";
 import { experimentScope } from "@/store/draft-scope";
+
 import { resolveSourceHead } from "./source-file";
 
 export interface ExperimentState {
@@ -87,7 +88,7 @@ export class SourceExperimentController {
   }
   private async content(
     head: CheckedSourceHead,
-    filePath: string
+    filePath: string,
   ): Promise<string | null> {
     try {
       return await loadFileContent({
@@ -102,7 +103,6 @@ export class SourceExperimentController {
       throw error;
     }
   }
-  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Restoring and preparing must guard every asynchronous boundary.
   open = async (filePath: string | null): Promise<void> => {
     this.selectedFile = filePath;
     const generation = ++this.generation;
@@ -148,7 +148,7 @@ export class SourceExperimentController {
           ? useDraftStore.getState().getDraft(selected)
           : undefined;
         body =
-          selected && (!draft || draft.baselineHeadSha !== head.sourceRef.sha)
+          selected && draft?.baselineHeadSha !== head.sourceRef.sha
             ? await this.content(head, selected)
             : (draft?.headContent ?? null);
         if (!this.current(generation, auth)) {
@@ -228,7 +228,7 @@ export class SourceExperimentController {
     try {
       const draft = useDraftStore.getState().getDraft(filePath);
       const body =
-        draft && draft.baselineHeadSha === this.state.head.sourceRef.sha
+        draft?.baselineHeadSha === this.state.head.sourceRef.sha
           ? draft.headContent
           : await this.content(this.state.head, filePath);
       if (
@@ -283,7 +283,7 @@ export class SourceExperimentController {
     try {
       const latest = await fetchPullRequestFreshness(
         this.source.prNumber,
-        this.repository
+        this.repository,
       );
       if (!this.current(generation, auth)) {
         return;
@@ -330,7 +330,7 @@ export class SourceExperimentController {
       const changed =
         head.sourceRef.sha !== this.state.head?.sourceRef.sha ||
         [...useDraftStore.getState().drafts.values()].some(
-          (draft) => draft.baselineHeadSha !== head.sourceRef.sha
+          (draft) => draft.baselineHeadSha !== head.sourceRef.sha,
         );
       this.update({
         nextHead: changed ? head : null,

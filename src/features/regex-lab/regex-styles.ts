@@ -65,7 +65,7 @@ const PROGRESS_WAITING_GLYPH = "▏";
 function getRegexTokenClass(type: string): string {
   return cn(
     "regex-token",
-    regexTokenToneClassMap[type] ?? regexTokenToneClassMap.literal!
+    regexTokenToneClassMap[type] ?? regexTokenToneClassMap.literal!,
   );
 }
 

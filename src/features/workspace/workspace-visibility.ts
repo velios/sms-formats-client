@@ -1,7 +1,7 @@
 const INTERVAL = 10 * 60_000;
 
 export function watchWorkspaceVisibility(
-  check: () => Promise<void>
+  check: () => Promise<void>,
 ): () => void {
   let remaining = INTERVAL;
   let started = Date.now();

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+
 import { REGEX_SNIPPETS } from "@/content/reference.generated";
+
 import {
   filterSnippets,
   groupSnippets,
@@ -65,14 +67,14 @@ describe("snippetSchema", () => {
 
   it("rejects a missing pattern", () => {
     expect(snippetSchema.safeParse({ group: "mcc", desc: "MCC" }).success).toBe(
-      false
+      false,
     );
   });
 
   it("rejects an unknown group", () => {
     expect(
       snippetSchema.safeParse({ group: "nope", pattern: "x", desc: "y" })
-        .success
+        .success,
     ).toBe(false);
   });
 
@@ -83,7 +85,7 @@ describe("snippetSchema", () => {
         pattern: "x",
         desc: "y",
         kind: "legacy",
-      }).success
+      }).success,
     ).toBe(false);
   });
 });
@@ -112,7 +114,7 @@ describe("generated catalog", () => {
       }
       defaultsByGroup.set(
         snippet.group,
-        (defaultsByGroup.get(snippet.group) ?? 0) + 1
+        (defaultsByGroup.get(snippet.group) ?? 0) + 1,
       );
     }
     for (const [group, count] of defaultsByGroup) {

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { restoreTestGlobals, setTestGlobal } from "@/test-globals";
 
 mock.module("@/store", () => ({}));
@@ -32,7 +33,7 @@ describe("resolvePublishPreflightState", () => {
         localChangesCount: 3,
         hasInvalidScopeChanges: false,
         validationErrorsCount: 0,
-      })
+      }),
     ).toBe("stale");
   });
 
@@ -45,7 +46,7 @@ describe("resolvePublishPreflightState", () => {
         localChangesCount: 2,
         hasInvalidScopeChanges: false,
         validationErrorsCount: 0,
-      })
+      }),
     ).toBe("can-publish");
   });
 
@@ -58,7 +59,7 @@ describe("resolvePublishPreflightState", () => {
         localChangesCount: 1,
         hasInvalidScopeChanges: true,
         validationErrorsCount: 0,
-      })
+      }),
     ).toBe("invalid-scope");
     expect(
       resolvePublishPreflightState({
@@ -68,7 +69,7 @@ describe("resolvePublishPreflightState", () => {
         localChangesCount: 1,
         hasInvalidScopeChanges: false,
         validationErrorsCount: 2,
-      })
+      }),
     ).toBe("validation-failed");
   });
 });

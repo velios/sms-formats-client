@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, mock, spyOn } from "bun:test";
+
 import { GrammyError } from "grammy";
+
 import { compileRegexes } from "@/domain/format";
+
 import {
   answerGuestMessage,
   answerPrivateMessage,
@@ -50,7 +53,7 @@ class ExpiredQueryError extends Error {
   readonly error_code = 400;
   constructor() {
     super(
-      "Call to 'answerGuestQuery' failed! (400: Bad Request: query is too old and response timeout expired or query ID is invalid)"
+      "Call to 'answerGuestQuery' failed! (400: Bad Request: query is too old and response timeout expired or query ID is invalid)",
     );
   }
 }
@@ -64,7 +67,7 @@ class TooManyRequestsError extends Error {
 
 function guestMessageText(
   answerGuestQuery: ReturnType<typeof mock>,
-  callIndex = 0
+  callIndex = 0,
 ): string {
   const result = answerGuestQuery.mock.calls[callIndex]?.[0] as {
     input_message_content: { message_text: string };
@@ -81,7 +84,7 @@ function entitiesTooLongError(method: string): GrammyError {
       description: "Bad Request: ENTITIES_TOO_LONG",
     },
     method,
-    {}
+    {},
   );
 }
 
@@ -162,10 +165,10 @@ describe("answerGuestMessage", () => {
 
     expect(answerGuestQuery).toHaveBeenCalledTimes(2);
     expect(
-      guestMessageText(answerGuestQuery).match(/>zensms<\/a>/g)
+      guestMessageText(answerGuestQuery).match(/>zensms<\/a>/g),
     ).toHaveLength(2);
     expect(guestMessageText(answerGuestQuery, 1)).toBe(
-      `main:\n- <a href="${SBER_URL}">sberbank/12</a>\nPR #45 «Fix &lt;&amp;&gt;»\n- <a href="${prUrl}">other/2</a>`
+      `main:\n- <a href="${SBER_URL}">sberbank/12</a>\nPR #45 «Fix &lt;&amp;&gt;»\n- <a href="${prUrl}">other/2</a>`,
     );
     expect(answerGuestQuery.mock.calls[1]?.[0]).toMatchObject({
       input_message_content: {
@@ -177,27 +180,27 @@ describe("answerGuestMessage", () => {
 
   it("acknowledges and logs a failed shortened retry without a third attempt", async () => {
     const answerGuestQuery = mock().mockRejectedValue(
-      entitiesTooLongError("answerGuestQuery")
+      entitiesTooLongError("answerGuestQuery"),
     );
     const errWrite = spyOn(process.stderr, "write").mockImplementation(
-      () => true
+      () => true,
     );
 
     await expect(
       answerGuestMessage({ guestMessage, answerGuestQuery }, corpus, {
         dryRun: false,
-      })
+      }),
     ).resolves.toBeUndefined();
 
     expect(answerGuestQuery).toHaveBeenCalledTimes(2);
     expect(errWrite).toHaveBeenCalledWith(
-      expect.stringContaining("answerGuestQuery shortened reply failed")
+      expect.stringContaining("answerGuestQuery shortened reply failed"),
     );
   });
 
   it("does not retry ENTITIES_TOO_LONG when the response has no zensms links", async () => {
     const answerGuestQuery = mock().mockRejectedValue(
-      entitiesTooLongError("answerGuestQuery")
+      entitiesTooLongError("answerGuestQuery"),
     );
     spyOn(process.stderr, "write").mockImplementation(() => true);
 
@@ -218,8 +221,8 @@ describe("answerGuestMessage", () => {
           description: "Bad Request: can't parse entities",
         },
         "answerGuestQuery",
-        {}
-      )
+        {},
+      ),
     );
     spyOn(process.stderr, "write").mockImplementation(() => true);
 
@@ -297,24 +300,24 @@ describe("answerGuestMessage", () => {
   it("does not rethrow when answerGuestQuery rejects, so the webhook can still ack 200", async () => {
     const answerGuestQuery = mock().mockRejectedValue(new ExpiredQueryError());
     const errWrite = spyOn(process.stderr, "write").mockImplementation(
-      () => true
+      () => true,
     );
     const ctx: GuestQueryContext = { guestMessage, answerGuestQuery };
 
     await expect(
-      answerGuestMessage(ctx, corpus, { dryRun: false })
+      answerGuestMessage(ctx, corpus, { dryRun: false }),
     ).resolves.toBeUndefined();
 
     expect(answerGuestQuery).toHaveBeenCalledTimes(1);
     expect(errWrite).toHaveBeenCalledWith(
-      expect.stringContaining("answerGuestQuery failed")
+      expect.stringContaining("answerGuestQuery failed"),
     );
   });
 
   it("prints the reply instead of sending it in dry-run", async () => {
     const answerGuestQuery = mock().mockResolvedValue({});
     const outWrite = spyOn(process.stdout, "write").mockImplementation(
-      () => true
+      () => true,
     );
     const ctx: GuestQueryContext = { guestMessage, answerGuestQuery };
 
@@ -349,22 +352,22 @@ describe("answerPrivateMessage", () => {
   it("acknowledges an admin notification failure without recursively reporting it", async () => {
     const reply = mock().mockRejectedValue(new TooManyRequestsError());
     const onDeliveryError = mock().mockRejectedValue(
-      new Error("admin blocked bot")
+      new Error("admin blocked bot"),
     );
     const errWrite = spyOn(process.stderr, "write").mockImplementation(
-      () => true
+      () => true,
     );
 
     await expect(
       answerPrivateMessage({ message: { text: DEMO_SMS }, reply }, corpus, {
         dryRun: false,
         onDeliveryError,
-      })
+      }),
     ).resolves.toBeUndefined();
 
     expect(onDeliveryError).toHaveBeenCalledTimes(1);
     expect(errWrite).toHaveBeenCalledWith(
-      expect.stringContaining("Admin notification failed")
+      expect.stringContaining("Admin notification failed"),
     );
   });
 
@@ -468,24 +471,24 @@ describe("answerPrivateMessage", () => {
   it("does not rethrow when reply rejects, so the webhook can still ack 200", async () => {
     const reply = mock().mockRejectedValue(new TooManyRequestsError());
     const errWrite = spyOn(process.stderr, "write").mockImplementation(
-      () => true
+      () => true,
     );
     const ctx: PrivateMessageContext = { message: { text: DEMO_SMS }, reply };
 
     await expect(
-      answerPrivateMessage(ctx, corpus, { dryRun: false })
+      answerPrivateMessage(ctx, corpus, { dryRun: false }),
     ).resolves.toBeUndefined();
 
     expect(reply).toHaveBeenCalledTimes(1);
     expect(errWrite).toHaveBeenCalledWith(
-      expect.stringContaining("reply failed")
+      expect.stringContaining("reply failed"),
     );
   });
 
   it("prints the reply instead of sending it in dry-run", async () => {
     const reply = mock().mockResolvedValue({});
     const outWrite = spyOn(process.stdout, "write").mockImplementation(
-      () => true
+      () => true,
     );
     const ctx: PrivateMessageContext = { message: { text: DEMO_SMS }, reply };
 

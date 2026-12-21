@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { QueryObserver } from "@tanstack/react-query";
 
 const fetchFileContentMock = mock();
@@ -7,9 +8,8 @@ mock.module("@/infrastructure/github", () => ({
 }));
 
 const { queryClient } = await import("@/lib/query-client");
-const { fileContentOptions, getFileContent, loadFileContent } = await import(
-  "./file-content"
-);
+const { fileContentOptions, getFileContent, loadFileContent } =
+  await import("./file-content");
 const revision = {
   repository: { owner: "zenmoney", repo: "sms-formats" },
   filePath: "src/Bank/formats/a.txt",
@@ -25,7 +25,7 @@ describe("file revision cache", () => {
   it("shares an in-flight request and caches the resolved revision", async () => {
     fetchFileContentMock.mockResolvedValue("HEAD");
     expect(
-      await Promise.all([loadFileContent(revision), loadFileContent(revision)])
+      await Promise.all([loadFileContent(revision), loadFileContent(revision)]),
     ).toEqual(["HEAD", "HEAD"]);
     await loadFileContent(revision);
     expect(fetchFileContentMock).toHaveBeenCalledTimes(1);
@@ -33,7 +33,7 @@ describe("file revision cache", () => {
 
   it("keeps base and head contents separate even when they resolve concurrently", async () => {
     fetchFileContentMock.mockImplementation((_path, ref) =>
-      Promise.resolve(ref)
+      Promise.resolve(ref),
     );
     const base = { ...revision, commitSha: "base-sha" };
     await Promise.all([loadFileContent(base), loadFileContent(revision)]);
@@ -56,7 +56,7 @@ describe("file revision cache", () => {
     await expect(loadFileContent(revision)).rejects.toThrow("missing");
     const observer = new QueryObserver(
       queryClient,
-      fileContentOptions(revision)
+      fileContentOptions(revision),
     );
     const unsubscribe = observer.subscribe(() => undefined);
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -75,7 +75,7 @@ it("shares cached and in-flight contents with the GraphQL package loader", async
   fetchFileContentMock.mockResolvedValue("EDITOR");
   const { loadRevisionBlobs } = await import("./file-content");
   const fetchBlobs = mock(async (_ref: string, paths: string[]) =>
-    paths.map((path) => ({ path, status: "loaded" as const, text: "PACKAGE" }))
+    paths.map((path) => ({ path, status: "loaded" as const, text: "PACKAGE" })),
   );
   const editor = loadFileContent(revision);
   const extraPath = "src/Bank/formats/b.txt";
@@ -83,19 +83,19 @@ it("shares cached and in-flight contents with the GraphQL package loader", async
     revision.commitSha,
     [revision.filePath, extraPath],
     revision.repository,
-    fetchBlobs
+    fetchBlobs,
   );
   expect(await editor).toBe("EDITOR");
   expect(
-    blobs.map((blob) => (blob.status === "loaded" ? blob.text : null))
+    blobs.map((blob) => (blob.status === "loaded" ? blob.text : null)),
   ).toEqual(["EDITOR", "PACKAGE"]);
   expect(fetchBlobs).toHaveBeenCalledWith(
     revision.commitSha,
     [extraPath],
-    revision.repository
+    revision.repository,
   );
   expect(await loadFileContent({ ...revision, filePath: extraPath })).toBe(
-    "PACKAGE"
+    "PACKAGE",
   );
   expect(fetchFileContentMock).toHaveBeenCalledTimes(1);
 });

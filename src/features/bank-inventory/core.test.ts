@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import {
   type BankInventoryInput,
   buildBankInventory,
@@ -48,7 +49,7 @@ describe("buildBankInventory records", () => {
     expect(inventory.unsupportedFiles).toEqual(["banks/pumb/notes.md"]);
     expect(inventory.changedFormatFiles.size).toBe(0);
     expect(
-      inventory.recordsByPath.get("banks/pumb/formats/a.txt")
+      inventory.recordsByPath.get("banks/pumb/formats/a.txt"),
     ).toMatchObject({
       local: "unchanged",
       source: "unchanged",
@@ -67,7 +68,7 @@ describe("buildBankInventory records", () => {
       Array.from(inventory.recordsByPath.values()).map((record) => [
         record.path,
         record.fileClass,
-      ])
+      ]),
     ).toEqual([
       ["banks/pumb/notes.md", "unsupported"],
       [SENDERS_PATH, "senders"],
@@ -87,7 +88,7 @@ describe("buildBankInventory records", () => {
     });
 
     expect(
-      inventory.recordsByPath.get("banks/pumb/formats/new.txt")?.local
+      inventory.recordsByPath.get("banks/pumb/formats/new.txt")?.local,
     ).toBe("created");
   });
 
@@ -108,7 +109,7 @@ describe("buildBankInventory records", () => {
 
     expect(
       inventory.recordsByPath.get("banks/pumb/formats/from-fallback.txt")
-        ?.source
+        ?.source,
     ).toBe("changed");
   });
 
@@ -153,7 +154,7 @@ describe("buildBankInventory deleted-file visibility", () => {
     });
     expect(
       sourceDeleted.recordsByPath.get("banks/pumb/formats/deleted-in-pr.txt")
-        ?.isVisibleDeleted
+        ?.isVisibleDeleted,
     ).toBe(true);
     expect(Array.from(sourceDeleted.visibleDeletedFormatFiles)).toEqual([
       "banks/pumb/formats/deleted-in-pr.txt",
@@ -172,8 +173,8 @@ describe("buildBankInventory deleted-file visibility", () => {
     });
     expect(
       locallyOverridden.recordsByPath.get(
-        "banks/pumb/formats/deleted-in-pr.txt"
-      )?.isVisibleDeleted
+        "banks/pumb/formats/deleted-in-pr.txt",
+      )?.isVisibleDeleted,
     ).toBe(false);
     expect(Array.from(locallyOverridden.visibleDeletedFormatFiles)).toEqual([]);
   });
@@ -271,7 +272,10 @@ describe("buildBankInventory selections", () => {
     });
 
     expect(inventory.changedFormatFiles).toEqual(
-      new Set(["banks/pumb/formats/local.txt", "banks/pumb/formats/source.txt"])
+      new Set([
+        "banks/pumb/formats/local.txt",
+        "banks/pumb/formats/source.txt",
+      ]),
     );
     expect([...inventory.changedFormatPaths].sort()).toEqual([
       "banks/pumb/formats/local.txt",
@@ -313,7 +317,7 @@ describe("buildBankInventory selections", () => {
     expect(buildInventory().mainLayerPaths).toEqual([SENDERS_PATH]);
     expect(
       buildInventory({ sourceChanges: [{ path: SENDERS_PATH, kind: "add" }] })
-        .mainLayerPaths
+        .mainLayerPaths,
     ).toEqual([]);
   });
 
@@ -403,12 +407,12 @@ describe("buildBankInventory selections", () => {
     expect(
       buildInventory({
         localChanges: [localChange({ filePath: "banks/other/formats/x.txt" })],
-      }).hasLocalChangesInBank
+      }).hasLocalChangesInBank,
     ).toBe(false);
     expect(
       buildInventory({
         localChanges: [localChange({ filePath: SENDERS_PATH })],
-      }).hasLocalChangesInBank
+      }).hasLocalChangesInBank,
     ).toBe(true);
   });
 });

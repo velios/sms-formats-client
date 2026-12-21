@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { conditionalGet } from "./conditional-get";
 
 describe("conditionalGet", () => {
@@ -42,7 +43,7 @@ describe("conditionalGet", () => {
 
     const result = await conditionalGet<{ hello: string }>(
       "https://api.github.com/x",
-      { fetchImpl }
+      { fetchImpl },
     );
 
     expect(result).toEqual({
@@ -60,7 +61,7 @@ describe("conditionalGet", () => {
       })) as unknown as typeof fetch;
 
     await expect(
-      conditionalGet("https://api.github.com/x", { fetchImpl })
+      conditionalGet("https://api.github.com/x", { fetchImpl }),
     ).rejects.toThrow("403");
   });
 });

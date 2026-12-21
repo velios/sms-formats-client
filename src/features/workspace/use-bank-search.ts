@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 import { parseFormatFile } from "@/domain/format";
 import { type FormatSearchDoc, searchFormatPaths } from "@/domain/search";
 import { loadFileContent } from "@/infrastructure/file-content";
@@ -16,7 +17,7 @@ function extractExamplesForSearch(content: string, filePath: string): string {
 
 function shouldStartExampleIndexing(
   query: string,
-  formatTab: "all" | "recent" | "intersections"
+  formatTab: "all" | "recent" | "intersections",
 ): boolean {
   if (formatTab !== "all") {
     return false;
@@ -27,7 +28,7 @@ function shouldStartExampleIndexing(
 function upsertRemoteSearchDoc(
   prev: Map<string, FormatSearchDoc>,
   path: string,
-  exampleText: string
+  exampleText: string,
 ): Map<string, FormatSearchDoc> {
   const next = new Map(prev);
   const previous = next.get(path);
@@ -43,7 +44,7 @@ function upsertRemoteSearchDoc(
 
 function upsertRemoteErrorDoc(
   prev: Map<string, FormatSearchDoc>,
-  path: string
+  path: string,
 ): Map<string, FormatSearchDoc> {
   const next = new Map(prev);
   const previous = next.get(path);
@@ -62,7 +63,7 @@ function syncSearchDocs(params: {
   formatPaths: string[];
   draftStore: {
     getDraft: (
-      filePath: string
+      filePath: string,
     ) => { content: string; headContent: string | null } | undefined;
   };
 }): Map<string, FormatSearchDoc> {
@@ -105,7 +106,7 @@ function syncSearchDocs(params: {
 interface SearchDraftStore {
   drafts: Map<string, { content: string; headContent: string | null }>;
   getDraft: (
-    filePath: string
+    filePath: string,
   ) => { content: string; headContent: string | null } | undefined;
 }
 
@@ -141,7 +142,7 @@ export function useBankFormatSearch(params: {
       searchIndex.sessionId === searchSessionId
         ? searchIndex.docs
         : new Map<string, FormatSearchDoc>(),
-    [searchIndex, searchSessionId]
+    [searchIndex, searchSessionId],
   );
   const [indexingInFlight, setIndexingInFlight] = useState(0);
   const [indexingErrors, setIndexingErrors] = useState(0);
@@ -160,7 +161,9 @@ export function useBankFormatSearch(params: {
       sessionId: searchSessionId,
       docs: syncSearchDocs({
         previousDocs:
-          prev.sessionId === searchSessionId ? prev.docs : new Map(),
+          prev.sessionId === searchSessionId
+            ? prev.docs
+            : new Map<string, FormatSearchDoc>(),
         formatPaths: allFormatFiles,
         draftStore,
       }),
@@ -170,7 +173,7 @@ export function useBankFormatSearch(params: {
   const activeSearchScope = allFormatFiles;
   const shouldIndexExamples = shouldStartExampleIndexing(
     formatSearch,
-    formatTab
+    formatTab,
   );
 
   const loadRemoteSearchDoc = useCallback(
@@ -195,7 +198,7 @@ export function useBankFormatSearch(params: {
                 ...prev,
                 docs: upsertRemoteSearchDoc(prev.docs, path, exampleText),
               }
-            : prev
+            : prev,
         );
       } catch {
         if (indexingSessionRef.current !== sessionId) {
@@ -205,7 +208,7 @@ export function useBankFormatSearch(params: {
           prev.sessionId === sessionId &&
           prev.docs.get(path)?.source !== "draft"
             ? { ...prev, docs: upsertRemoteErrorDoc(prev.docs, path) }
-            : prev
+            : prev,
         );
         setIndexingErrors((prev) => prev + 1);
       } finally {
@@ -215,7 +218,7 @@ export function useBankFormatSearch(params: {
         }
       }
     },
-    [prNumber, repository, sourceHeadSha]
+    [prNumber, repository, sourceHeadSha],
   );
 
   useEffect(() => {
@@ -287,7 +290,7 @@ export function useBankFormatSearch(params: {
         docsByPath: searchDocsByPath,
         changedFormatFiles,
       }),
-    [allFormatFiles, changedFormatFiles, formatSearch, searchDocsByPath]
+    [allFormatFiles, changedFormatFiles, formatSearch, searchDocsByPath],
   );
 
   return {

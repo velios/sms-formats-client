@@ -46,8 +46,7 @@ const CLOSE = /^<\/(file|delete|rename)>\s*$/;
 const LOOKS_LIKE_OPEN = /^<(file|delete|rename)\b/;
 
 type OpenTag =
-  | { tag: "file" | "delete"; path: string }
-  | { tag: "rename"; excerpt: string };
+  { tag: "file" | "delete"; path: string } | { tag: "rename"; excerpt: string };
 
 function matchOpen(line: string): OpenTag | null {
   const file = OPEN_FILE.exec(line);
@@ -141,11 +140,11 @@ export function parseAnswer(text: string): ParsedAnswer {
 function readBody(
   lines: string[],
   start: number,
-  tag: string
+  tag: string,
 ): { text: string; nextIndex: number } | null {
   for (let index = start; index < lines.length; index += 1) {
     const close = CLOSE.exec(lines[index] ?? "");
-    if (close && close[1] === tag) {
+    if (close?.[1] === tag) {
       return {
         text: lines.slice(start, index).join("\n"),
         nextIndex: index + 1,
@@ -158,7 +157,7 @@ function readBody(
 function pushChange(
   changes: AnswerChange[],
   problems: AnswerProblem[],
-  change: AnswerChange
+  change: AnswerChange,
 ): void {
   if (change.path.trim() === "") {
     problems.push({
@@ -173,7 +172,7 @@ function pushChange(
 
 function reportPathConflicts(
   changes: AnswerChange[],
-  problems: AnswerProblem[]
+  problems: AnswerProblem[],
 ): void {
   const seen = new Map<string, AnswerChange>();
   for (const change of changes) {
@@ -191,10 +190,7 @@ function reportPathConflicts(
 }
 
 export type PathViolation =
-  | "other-bank"
-  | "bank-root"
-  | "outside"
-  | "invalid-path";
+  "other-bank" | "bank-root" | "outside" | "invalid-path";
 
 const FORMAT_FILE_NAME = /^[\p{L}\p{N} _]+\.txt$/u;
 
@@ -208,7 +204,7 @@ export function isImportablePath(path: string, bankPath: string): boolean {
 
 export function classifyPathViolation(
   path: string,
-  bankPath: string
+  bankPath: string,
 ): PathViolation {
   if (path.split("/").includes("..")) {
     return "outside";

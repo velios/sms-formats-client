@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, mock } from "bun:test";
+
 import { fireEvent, render, screen } from "@testing-library/react";
 import * as React from "react";
 
@@ -67,7 +68,7 @@ mock.module("@/features/regex-lab/RegexPatternEditor", () => ({
 }));
 
 mock.module("@/lib/utils", () => ({
-  cn: (...values: Array<string | false | null | undefined>) =>
+  cn: (...values: (string | false | null | undefined)[]) =>
     values.filter(Boolean).join(" "),
 }));
 
@@ -111,7 +112,7 @@ function RegexLabHarness() {
       onColumnsChange={() => undefined}
       onExampleChange={(index, value) =>
         setExamples((prev) =>
-          prev.map((item, itemIndex) => (itemIndex === index ? value : item))
+          prev.map((item, itemIndex) => (itemIndex === index ? value : item)),
         )
       }
       onOpenIntersectionFileInApp={handleOpenIntersectionFileInApp}
@@ -133,17 +134,17 @@ describe("RegexLab intersection example toggle", () => {
     const textarea = screen.getByDisplayValue("PAY 100");
 
     expect(
-      screen.getByRole("button", { name: "editor.showIntersections" })
+      screen.getByRole("button", { name: "editor.showIntersections" }),
     ).toBeInTheDocument();
     expect(textarea).toHaveValue("PAY 100");
     expect(textarea).not.toHaveAttribute("readonly");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "editor.showIntersections" })
+      screen.getByRole("button", { name: "editor.showIntersections" }),
     );
 
     expect(
-      screen.getByRole("button", { name: "editor.showExamples" })
+      screen.getByRole("button", { name: "editor.showExamples" }),
     ).toBeInTheDocument();
     expect(textarea).toHaveValue("PAY 300");
     expect(textarea).toHaveAttribute("readonly");
@@ -153,7 +154,7 @@ describe("RegexLab intersection example toggle", () => {
     expect(textarea).toHaveValue("PAY 400");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "editor.showExamples" })
+      screen.getByRole("button", { name: "editor.showExamples" }),
     );
 
     expect(textarea).toHaveValue("PAY 100");
@@ -183,20 +184,20 @@ describe("RegexLab intersection example toggle", () => {
         onRegexChange={() => undefined}
         onRemoveExample={() => undefined}
         regex="^PAY (\\d+)$"
-      />
+      />,
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "editor.showIntersections" })
+      screen.getByRole("button", { name: "editor.showIntersections" }),
     );
     fireEvent.click(
       screen.getByRole("button", {
         name: "quickCheck.openInApp: another.txt",
-      })
+      }),
     );
 
     expect(handleOpenIntersectionFileInApp).toHaveBeenCalledWith(
-      "banks/pumb/formats/another.txt"
+      "banks/pumb/formats/another.txt",
     );
   });
 });

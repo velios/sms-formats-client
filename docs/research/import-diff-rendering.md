@@ -25,17 +25,17 @@
 
 Скрипт считал, на сколько изменённых кусков каждый кандидат режет ту же пару файлов целиком. Меньше кусков при сохранении смысла = читаемее; «конфетти» из двух десятков кусков в 90-символьном регэкспе не читается.
 
-| Кандидат / режим | изменённых кусков на файл |
-|---|---|
-| `@codemirror/merge` → `presentableDiff` | **8** |
-| `@codemirror/merge` → `diff` (сырой) | 15 |
-| `jsdiff` → `diffChars` | 22 |
-| `jsdiff` → `diffWordsWithSpace` | 22 |
-| `jsdiff` → `diffLines` | 3 (но это и есть бесполезный построчный) |
-| `diff-match-patch` → сырой `diff_main` | 22 |
-| `diff-match-patch` → `diff_cleanupSemantic` | 3 |
-| `diff-match-patch` → `diff_cleanupEfficiency` | 16 |
-| `fast-diff` | 22 |
+| Кандидат / режим                              | изменённых кусков на файл                |
+| --------------------------------------------- | ---------------------------------------- |
+| `@codemirror/merge` → `presentableDiff`       | **8**                                    |
+| `@codemirror/merge` → `diff` (сырой)          | 15                                       |
+| `jsdiff` → `diffChars`                        | 22                                       |
+| `jsdiff` → `diffWordsWithSpace`               | 22                                       |
+| `jsdiff` → `diffLines`                        | 3 (но это и есть бесполезный построчный) |
+| `diff-match-patch` → сырой `diff_main`        | 22                                       |
+| `diff-match-patch` → `diff_cleanupSemantic`   | 3                                        |
+| `diff-match-patch` → `diff_cleanupEfficiency` | 16                                       |
+| `fast-diff`                                   | 22                                       |
 
 Числа «3» обманчивы. `diff_cleanupSemantic` на этой паре схлопывает всё в «удалили весь старый regex, вставили весь новый» — ровно тот исход, ради ухода от которого затевалась задача: семантическая чистка diff-match-patch настроена на прозу, а не на регэксп. `diffLines` — определение построчного diff.
 
@@ -88,14 +88,14 @@
 
 Мерилось так: собирался бандл-эталон с ровно теми импортами CodeMirror, которые приложение уже делает, и второй такой же плюс `@codemirror/merge`; разница и есть настоящая цена. Команда — `esbuild <entry>.js --bundle --minify --format=esm` + `gzip -9`; версии брались из `bun.lock` (`@codemirror/state@6.6.0`, `@codemirror/view@6.39.14`, `@codemirror/commands@6.10.3`).
 
-| Кандидат | min, байт | min+gzip, байт | новых npm-пакетов | TS-типы |
-|---|---|---|---|---|
-| `@codemirror/merge@6.12.2` (прирост к текущему бандлу) | +36 758 | **+11 740** | **0** | свои (`index.d.ts`) |
-| `diff@9.0.0`, весь namespace | 23 071 | 8 339 | 0 | свои |
-| `diff@9.0.0`, только `diffChars` + `diffWordsWithSpace` (tree-shaken) | 6 412 | **2 483** | 0 | свои |
-| `diff-match-patch@1.0.5` | 19 670 | 6 535 | 0 | **нет**, нужен `@types/diff-match-patch` |
-| `fast-diff@1.3.0` | 8 257 | 3 305 | 0 | свои (`diff.d.ts`) |
-| «ничего не берём» | 0 | 0 | 0 | — |
+| Кандидат                                                              | min, байт | min+gzip, байт | новых npm-пакетов | TS-типы                                  |
+| --------------------------------------------------------------------- | --------- | -------------- | ----------------- | ---------------------------------------- |
+| `@codemirror/merge@6.12.2` (прирост к текущему бандлу)                | +36 758   | **+11 740**    | **0**             | свои (`index.d.ts`)                      |
+| `diff@9.0.0`, весь namespace                                          | 23 071    | 8 339          | 0                 | свои                                     |
+| `diff@9.0.0`, только `diffChars` + `diffWordsWithSpace` (tree-shaken) | 6 412     | **2 483**      | 0                 | свои                                     |
+| `diff-match-patch@1.0.5`                                              | 19 670    | 6 535          | 0                 | **нет**, нужен `@types/diff-match-patch` |
+| `fast-diff@1.3.0`                                                     | 8 257     | 3 305          | 0                 | свои (`diff.d.ts`)                       |
+| «ничего не берём»                                                     | 0         | 0              | 0                 | —                                        |
 
 Ключевой факт про `@codemirror/merge`: его зависимости — `@codemirror/language`, `@codemirror/state`, `@codemirror/view`, `@lezer/highlight`, `style-mod` (`npm view @codemirror/merge@6.12.2 dependencies`) — **все уже лежат в `bun.lock`** (`@codemirror/language@6.12.3` и `@lezer/*` приходят транзитивно через `@codemirror/commands`, `style-mod` — через `@codemirror/view`). Новых пакетов в дереве ноль, а 11.7 KB gzip — это код самого merge, включая всю логику вью, гуттеры и тему.
 
@@ -118,12 +118,12 @@
 
 ## 5. Живость
 
-| Пакет | Последняя версия | Дата публикации | Активность |
-|---|---|---|---|
-| `@codemirror/merge` | 6.12.2 | 2026-06-09 | живой, релизы примерно раз в 1–2 месяца |
-| `diff` (jsdiff) | 9.0.0 | 2026-04-13 | живой, `pushed_at` 2026-06-02, 9184 звезды, 20 открытых issue |
-| `diff-match-patch` | 1.0.5 | 2022-06-15 | **заморожен**: последний коммит форка 2023-05-18, апстрим `google/diff-match-patch` — `archived: true` |
-| `fast-diff` | 1.3.0 | 2023-06-09 | заморожен, но это ~200 строк, вырезанных из dmp; `pushed_at` 2023-05-19 |
+| Пакет               | Последняя версия | Дата публикации | Активность                                                                                             |
+| ------------------- | ---------------- | --------------- | ------------------------------------------------------------------------------------------------------ |
+| `@codemirror/merge` | 6.12.2           | 2026-06-09      | живой, релизы примерно раз в 1–2 месяца                                                                |
+| `diff` (jsdiff)     | 9.0.0            | 2026-04-13      | живой, `pushed_at` 2026-06-02, 9184 звезды, 20 открытых issue                                          |
+| `diff-match-patch`  | 1.0.5            | 2022-06-15      | **заморожен**: последний коммит форка 2023-05-18, апстрим `google/diff-match-patch` — `archived: true` |
+| `fast-diff`         | 1.3.0            | 2023-06-09      | заморожен, но это ~200 строк, вырезанных из dmp; `pushed_at` 2023-05-19                                |
 
 Команды: `bun pm view <pkg> version`, `npm view <pkg> time.modified`, `npm view <pkg> time --json`, `gh api repos/<owner>/<repo> --jq '{pushed_at,archived,stargazers_count}'`.
 

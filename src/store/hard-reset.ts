@@ -1,4 +1,5 @@
 import { del } from "idb-keyval";
+
 import { DRAFT_STORE_STORAGE_KEY } from "./persistence";
 
 const APP_STORAGE_PREFIX = "sms-formats-";

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "bun:test";
+
 import { loadBotEnv } from "./env";
 
 const keys = [
@@ -34,7 +35,7 @@ describe("admin chat configuration", () => {
       }
 
       expect(loadBotEnv().adminChatId).toBeUndefined();
-    }
+    },
   );
 
   it("loads the destination from the environment without a built-in chat", () => {

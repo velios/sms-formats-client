@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 
@@ -56,7 +57,7 @@ mock.module("@/store", () => ({
   useSourceStore: (
     selector: (state: {
       repository: { owner: string; repo: string };
-    }) => unknown
+    }) => unknown,
   ) =>
     selector({
       repository: { owner: "zenmoney", repo: "sms-formats" },
@@ -65,7 +66,7 @@ mock.module("@/store", () => ({
     selector: (state: {
       locale: string;
       setLocale: typeof mocks.setLocale;
-    }) => unknown
+    }) => unknown,
   ) =>
     selector({
       locale: "ru",
@@ -91,7 +92,7 @@ describe("AppHeader", () => {
     render(<AppHeader />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "githubAuth.openSettings" })
+      screen.getByRole("button", { name: "githubAuth.openSettings" }),
     );
 
     const hardResetButton = screen.getByRole("button", {

@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -7,13 +8,13 @@ import type { FormatIntersectionStat } from "@/domain/format";
 import type { BankFileRecord } from "@/features/bank-inventory/core";
 import { FormatEditor } from "@/features/format-editor/FormatEditor";
 import { SendersEditor } from "@/features/senders-editor/SendersEditor";
+import type { WorkspaceEditorMode } from "@/features/workspace-header/WorkspaceHeaderBar";
 import {
   type ActiveFormatSearchContext,
   FormatIntersectionMetric,
   type IntersectionExampleItem,
 } from "@/features/workspace/format-metrics";
 import { extractFormatFileName } from "@/features/workspace/use-bank-search";
-import type { WorkspaceEditorMode } from "@/features/workspace-header/WorkspaceHeaderBar";
 import { cn } from "@/lib/utils";
 
 const workspaceFileRowClassName = (params: {
@@ -24,7 +25,7 @@ const workspaceFileRowClassName = (params: {
     "ui-list-row",
     params.isSelected ? "bg-accent text-primary" : "hover:bg-accent",
     params.isDeleted &&
-      "line-through decoration-1 decoration-current opacity-80"
+      "line-through decoration-1 decoration-current opacity-80",
   );
 
 const workspaceExternalLinkClassName =
@@ -229,7 +230,7 @@ export function BankActionsPanel(params: {
         {t(
           isCalculatingIntersections
             ? "quickCheck.calculatingIntersections"
-            : "quickCheck.calculateIntersections"
+            : "quickCheck.calculateIntersections",
         )}
       </Button>
       {calculateIntersectionsError && (
@@ -274,7 +275,7 @@ export function BankActionsPanel(params: {
       <Button
         className={cn(
           workspaceActionButtonClassName,
-          "text-destructive hover:bg-destructive-soft hover:text-destructive"
+          "text-destructive hover:bg-destructive-soft hover:text-destructive",
         )}
         disabled={!canResetToSource}
         onClick={onResetToSource}
@@ -359,7 +360,7 @@ export function FormatsPanel(params: {
         extractFormatFileName(path).toLowerCase().includes(normalizedSearch) ||
         path.toLowerCase().includes(normalizedSearch)
       );
-    }
+    },
   );
   const sendersMatchesSearch =
     normalizedSearch.length === 0 ||
@@ -389,7 +390,7 @@ export function FormatsPanel(params: {
         extractFormatFileName(path).toLowerCase().includes(normalizedSearch) ||
         path.toLowerCase().includes(normalizedSearch)
       );
-    }
+    },
   );
   const filesForRender =
     formatTab === "recent"
@@ -487,7 +488,6 @@ export function FormatsPanel(params: {
         )}
       </div>
       <div className="min-h-0 overflow-y-auto">
-        {/* biome-ignore lint/complexity/noExcessiveCognitiveComplexity: File row presentation. */}
         {filesForRender.map((path) => {
           const record = fileRecords.get(path);
           const isSenders = path === sendersPath;
@@ -534,7 +534,7 @@ export function FormatsPanel(params: {
                   isSelected,
                 }),
                 !isInteractive &&
-                  "cursor-default text-destructive hover:bg-transparent"
+                  "cursor-default text-destructive hover:bg-transparent",
               )}
               data-file-path={path}
               key={path}

@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { REGEX_SNIPPETS } from "@/content/reference.generated";
 import { cn } from "@/lib/utils";
-import { SnippetCard } from "./SnippetCard";
+
 import { groupSnippets, type SnippetGroup } from "./schema";
+import { SnippetCard } from "./SnippetCard";
 
 const ALL_GROUPS = "all" as const;
 type GroupFilter = SnippetGroup | typeof ALL_GROUPS;
@@ -17,7 +19,7 @@ const groupPillClassName = (isActive: boolean) =>
     "cursor-pointer rounded-full border px-2 py-1 font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     isActive
       ? "border-primary bg-primary-soft text-primary"
-      : "border-border bg-card text-muted-foreground hover:text-primary"
+      : "border-border bg-card text-muted-foreground hover:text-primary",
   );
 
 export function SnippetsPanel({ onInsert }: Props) {

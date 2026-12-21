@@ -8,9 +8,9 @@
 
 # build stage
 # --------------------
-# Debian-based bun (not alpine): `bun build --compile` links against the
+# Debian-based bun (not alpine): `bun compile` links against the
 # running toolchain's libc, and the runtime stage below is glibc.
-FROM oven/bun:1.4.2 AS build
+FROM oven/bun:1.5.0 AS build
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ RUN bun install --frozen-lockfile
 
 COPY . .
 
-RUN bun build bot/server.ts --compile --target=bun-linux-x64 --outfile=/out/sms-formats-bot
+RUN bun compile --trim bot/server.ts --outfile=/out/sms-formats-bot
 
 # runtime stage
 # --------------------

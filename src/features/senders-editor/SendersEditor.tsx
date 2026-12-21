@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +19,9 @@ export function SendersEditor({ bankPath, readOnly = false }: Props) {
 
   const draft = useDraftStore((state) => state.drafts.get(filePath));
   const existsAtHead = useSourceStore((state) =>
-    state.tree.some((entry) => entry.path === filePath && entry.type === "blob")
+    state.tree.some(
+      (entry) => entry.path === filePath && entry.type === "blob",
+    ),
   );
 
   const {

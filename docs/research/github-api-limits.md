@@ -17,11 +17,27 @@
 ```graphql
 query {
   repository(owner: "zenmoney", name: "sms-formats") {
-    f0: object(expression: "main:src/<bank>/formats/a.txt") { ... on Blob { text isTruncated byteSize } }
-    f1: object(expression: "<headSha>:src/<bank>/formats/b.txt") { ... on Blob { text isTruncated byteSize } }
+    f0: object(expression: "main:src/<bank>/formats/a.txt") {
+      ... on Blob {
+        text
+        isTruncated
+        byteSize
+      }
+    }
+    f1: object(expression: "<headSha>:src/<bank>/formats/b.txt") {
+      ... on Blob {
+        text
+        isTruncated
+        byteSize
+      }
+    }
     # ...
   }
-  rateLimit { cost nodeCount remaining }
+  rateLimit {
+    cost
+    nodeCount
+    remaining
+  }
 }
 ```
 
@@ -71,13 +87,13 @@ query {
 
 Первоисточник: [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
 
-| Способ авторизации | Primary rate limit |
-|---|---|
-| Аноним (по IP) | **60 запросов/час** |
-| Персональный токен (PAT) | **5 000 запросов/час** |
+| Способ авторизации              | Primary rate limit                                 |
+| ------------------------------- | -------------------------------------------------- |
+| Аноним (по IP)                  | **60 запросов/час**                                |
+| Персональный токен (PAT)        | **5 000 запросов/час**                             |
 | GitHub App (installation token) | 5 000/час (+50/час за каждый репозиторий сверх 20) |
-| OAuth app | 5 000/час на приложение |
-| `GITHUB_TOKEN` в Actions | 1 000/час на репозиторий |
+| OAuth app                       | 5 000/час на приложение                            |
+| `GITHUB_TOKEN` в Actions        | 1 000/час на репозиторий                           |
 
 > «Unauthenticated requests are associated with the originating IP address, not with the user or application that made the request. The primary rate limit for unauthenticated requests is **60 requests per hour**.»
 
@@ -108,12 +124,12 @@ query {
 
 Ориентир — банк на 162 файла, два слоя:
 
-| Режим | Бюджет | Стоимость |
-|---|---|---|
-| Аноним, пофайловый REST | 60/час | 324 запроса — **невозможно** |
-| Токен, пофайловый REST | 5 000/час | 324 — ~15 сборок в час |
-| Токен, GraphQL | 5 000 points/час | **1–2 points** |
-| Аноним, GraphQL | — | **недоступно (403)** |
+| Режим                   | Бюджет           | Стоимость                    |
+| ----------------------- | ---------------- | ---------------------------- |
+| Аноним, пофайловый REST | 60/час           | 324 запроса — **невозможно** |
+| Токен, пофайловый REST  | 5 000/час        | 324 — ~15 сборок в час       |
+| Токен, GraphQL          | 5 000 points/час | **1–2 points**               |
+| Аноним, GraphQL         | —                | **недоступно (403)**         |
 
 Вывод, зафиксированный в ADR-0016: любая фича, которой нужны тела многих файлов, требует токена и GraphQL.
 

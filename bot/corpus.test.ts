@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import {
   buildCorpus,
   buildMainCorpus,
@@ -31,12 +32,12 @@ describe("buildMainCorpus", () => {
     writeRepoFile(
       dir,
       "src/sberbank/formats/12.txt",
-      formatFile("^Pokupka \\d+ RUB$")
+      formatFile("^Pokupka \\d+ RUB$"),
     );
     writeRepoFile(
       dir,
       "src/tinkoff_2/formats/3.txt",
-      formatFile("^Spisanie \\d+ RUB$")
+      formatFile("^Spisanie \\d+ RUB$"),
     );
     // senders.txt is not a format file — must be ignored.
     writeRepoFile(dir, "src/sberbank/senders.txt", "900\nSBERBANK\n");
@@ -48,7 +49,7 @@ describe("buildMainCorpus", () => {
     writeRepoFile(
       dir,
       "src/Банк ЛНР_1/formats/Zachislenie RUB_5.txt",
-      formatFile("^Zachislenie \\d+ RUB$")
+      formatFile("^Zachislenie \\d+ RUB$"),
     );
 
     const checkout: MainCheckout = {
@@ -94,7 +95,7 @@ describe("buildMainCorpus", () => {
   it("encodes spaces and Cyrillic in the file permalink", () => {
     const entry = corpus.find((f) => f.bank === "Банк ЛНР_1");
     expect(entry?.fileUrl).toBe(
-      "https://github.com/zenmoney/sms-formats/blob/abc123/src/%D0%91%D0%B0%D0%BD%D0%BA%20%D0%9B%D0%9D%D0%A0_1/formats/Zachislenie%20RUB_5.txt"
+      "https://github.com/zenmoney/sms-formats/blob/abc123/src/%D0%91%D0%B0%D0%BD%D0%BA%20%D0%9B%D0%9D%D0%A0_1/formats/Zachislenie%20RUB_5.txt",
     );
   });
 
@@ -102,7 +103,7 @@ describe("buildMainCorpus", () => {
     const sorted = [...corpus].sort(
       (a, b) =>
         a.bank.localeCompare(b.bank) ||
-        a.formatId.localeCompare(b.formatId, undefined, { numeric: true })
+        a.formatId.localeCompare(b.formatId, undefined, { numeric: true }),
     );
     expect(corpus).toEqual(sorted);
   });
@@ -164,7 +165,7 @@ describe("buildPrCorpus", () => {
     writeRepoFile(
       dir,
       "src/Банк ЛНР_1/formats/Zachislenie RUB_5.txt",
-      formatFile("^Zachislenie \\d+ RUB$")
+      formatFile("^Zachislenie \\d+ RUB$"),
     );
     prHeadSha = commitAll(dir, "pr7");
 
@@ -255,7 +256,7 @@ describe("buildCorpus", () => {
       [{ number: 7, title: "Add Alfa", headSha: "pr7head" }],
       () => {
         throw new Error("should not skip a healthy PR");
-      }
+      },
     );
 
     expect(corpus.map((f) => f.bank)).toEqual(["sberbank", "alfabank"]);
@@ -269,7 +270,7 @@ describe("buildCorpus", () => {
         { number: 7, title: "Add Alfa", headSha: "pr7head" },
         { number: 8, title: "Broken", headSha: "missing" },
       ],
-      (pr) => skipped.push(pr.number)
+      (pr) => skipped.push(pr.number),
     );
 
     expect(skipped).toEqual([8]);

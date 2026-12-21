@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+
 import {
   approvePullRequest,
   fetchPullRequestApprovalByCurrentUser,
@@ -32,9 +33,11 @@ export function usePullRequestApproval(params: {
 
   useEffect(() => {
     let cancelled = false;
-    if (
-      !(sourceRef?.type === "pr" && sourceRef.prNumber && canApprovePullRequest)
-    ) {
+    if (!(
+      sourceRef?.type === "pr" &&
+      sourceRef.prNumber &&
+      canApprovePullRequest
+    )) {
       setIsCheckingPullRequestApproval(false);
       setIsPullRequestApproved(false);
       return;
@@ -85,7 +88,7 @@ export function usePullRequestApproval(params: {
     } catch (error) {
       setIsPullRequestApproved(false);
       setApprovePullRequestError(
-        error instanceof Error ? error.message : t("source.approvePrError")
+        error instanceof Error ? error.message : t("source.approvePrError"),
       );
     } finally {
       setIsApprovingPullRequest(false);
@@ -99,7 +102,7 @@ export function usePullRequestApproval(params: {
   ]);
 
   const showApprovePullRequestButton = Boolean(
-    sourceRef?.type === "pr" && sourceRef.prNumber && canApprovePullRequest
+    sourceRef?.type === "pr" && sourceRef.prNumber && canApprovePullRequest,
   );
   const approvePullRequestLabel = isApprovingPullRequest
     ? t("source.approvingPr")
@@ -126,10 +129,10 @@ export function usePullRequestApprovalPermission(params: {
   const authChangeVersion = useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const [canApprovePullRequest, setCanApprovePullRequest] = useState(() =>
-    getCachedPullRequestApprovalPermission(repository)
+    getCachedPullRequestApprovalPermission(repository),
   );
 
   useEffect(() => {
@@ -140,7 +143,7 @@ export function usePullRequestApprovalPermission(params: {
     }
 
     setCanApprovePullRequest(
-      getCachedPullRequestApprovalPermission(repository)
+      getCachedPullRequestApprovalPermission(repository),
     );
     void refreshPullRequestApprovalPermission(repository)
       .then((canApprove) => {

@@ -68,7 +68,7 @@ export function parsePullRequestRouteParams(params: PullRequestRouteParams): {
 
 export function getLegacyRouteRedirectPath(
   pathname: string,
-  search = ""
+  search = "",
 ): string | null {
   const searchParams = new URLSearchParams(search);
   if (searchParams.has("commit")) {

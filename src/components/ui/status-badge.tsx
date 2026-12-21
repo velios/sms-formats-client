@@ -1,14 +1,10 @@
 import type { ComponentProps } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 type StatusBadgeVariant =
-  | "default"
-  | "success"
-  | "warning"
-  | "error"
-  | "info"
-  | "modified";
+  "default" | "success" | "warning" | "error" | "info" | "modified";
 
 interface StatusBadgeProps extends ComponentProps<typeof Badge> {
   interactive?: boolean;
@@ -26,7 +22,7 @@ export function StatusBadge({
       className={cn(
         interactive &&
           "cursor-pointer border border-transparent transition-transform hover:-translate-y-0.5 hover:border-current",
-        className
+        className,
       )}
       variant={variant}
       {...props}

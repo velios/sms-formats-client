@@ -16,7 +16,7 @@ export function indexBanksFromTree(tree: FileEntry[]): BankInfo[] {
     .map((folderName) => `src/${folderName}`);
 
   const bankFolders = Array.from(
-    new Set([...bankFoldersFromTrees, ...bankFoldersFromBlobs])
+    new Set([...bankFoldersFromTrees, ...bankFoldersFromBlobs]),
   );
 
   return bankFolders
@@ -31,12 +31,12 @@ export function indexBanksFromTree(tree: FileEntry[]): BankInfo[] {
           (e) =>
             e.type === "blob" &&
             e.path.startsWith(`${folderPath}/formats/`) &&
-            e.path.endsWith(".txt")
+            e.path.endsWith(".txt"),
         )
         .map((e) => e.path);
 
       const hasSenders = tree.some(
-        (e) => e.type === "blob" && e.path === `${folderPath}/senders.txt`
+        (e) => e.type === "blob" && e.path === `${folderPath}/senders.txt`,
       );
 
       return {

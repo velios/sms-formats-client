@@ -1,7 +1,9 @@
 import { z } from "zod/v4";
+
 import type { PullRequestWorkspaceResolution } from "@/domain/pull-request-workspace";
 import type { RepoRef } from "@/domain/types";
 import { useDraftStore } from "@/store";
+
 import { makeDraftSourceKey } from "./draft-scope";
 
 export type WorkspaceSession = Extract<
@@ -29,7 +31,7 @@ const savedSessionSchema = z.object({
         kind: z.enum(["add", "modify", "delete", "rename"]),
         path: z.string(),
         oldPath: z.string().optional(),
-      })
+      }),
     ),
   }),
   pendingPublishedHeadSha: z.string().min(1).optional(),
@@ -41,12 +43,12 @@ export function workspaceScope(repository: RepoRef, prNumber: number): string {
 
 export function loadWorkspaceSession(
   repository: RepoRef,
-  prNumber: number
+  prNumber: number,
 ): SavedWorkspaceSession | null {
   const result = savedSessionSchema.safeParse(
     useDraftStore.getState().workspaceSessionsByScope[
       workspaceScope(repository, prNumber)
-    ]
+    ],
   );
   if (
     !result.success ||
@@ -65,6 +67,6 @@ export function saveWorkspaceSession(saved: SavedWorkspaceSession): void {
     .getState()
     .saveWorkspaceSession(
       workspaceScope(session.repository, session.prNumber),
-      saved
+      saved,
     );
 }

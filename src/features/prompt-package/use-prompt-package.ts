@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+
 import {
   COOKBOOK_MARKDOWN,
   FORMAT_RULES_MARKDOWN,
@@ -24,6 +25,7 @@ import {
   getGitHubUserToken,
   subscribeGitHubAuthChange,
 } from "@/infrastructure/github";
+
 import {
   buildPromptPackage,
   type PromptPackage,
@@ -40,11 +42,11 @@ export type PromptPackageDocumentSelection = Record<
   boolean
 >;
 
-const DOCUMENTS: Array<{
+const DOCUMENTS: {
   key: PromptPackageDocumentKey;
   name: string;
   content: string;
-}> = [
+}[] = [
   { key: "cookbook", name: "cookbook.md", content: COOKBOOK_MARKDOWN },
   {
     key: "formatRules",
@@ -177,7 +179,7 @@ interface CollectedLayer {
 
 function collectFetchedLayer(
   paths: string[],
-  results: BlobFetchResult[]
+  results: BlobFetchResult[],
 ): CollectedLayer {
   const byPath = new Map(results.map((result) => [result.path, result]));
   const files: PromptPackageFile[] = [];
@@ -197,7 +199,7 @@ function collectFetchedLayer(
 }
 
 export function usePromptPackage(
-  params: UsePromptPackageParams
+  params: UsePromptPackageParams,
 ): UsePromptPackageResult {
   const {
     bankName,
@@ -213,7 +215,7 @@ export function usePromptPackage(
   useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const hasToken = Boolean(getGitHubUserToken()?.trim());
 
@@ -223,7 +225,7 @@ export function usePromptPackage(
   const [error, setError] = useState<PromptPackageErrorCode | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const [materials, setMaterials] = useState<PromptPackageMaterials | null>(
-    null
+    null,
   );
   const buildIdRef = useRef(0);
 
@@ -242,7 +244,7 @@ export function usePromptPackage(
         documents: { ...current.documents, [key]: enabled },
       }));
     },
-    []
+    [],
   );
 
   const reset = useCallback(() => {
@@ -252,9 +254,9 @@ export function usePromptPackage(
   const selectedDocuments = useMemo<PromptPackageDocument[]>(
     () =>
       DOCUMENTS.filter((document) => sticky.documents[document.key]).map(
-        (document) => ({ name: document.name, content: document.content })
+        (document) => ({ name: document.name, content: document.content }),
       ),
-    [sticky.documents]
+    [sticky.documents],
   );
 
   const build = useCallback(async () => {
@@ -291,10 +293,10 @@ export function usePromptPackage(
       draftStore
         .getChangedFiles()
         .filter((change) => change.headContent !== null)
-        .map((change) => [change.filePath, change.headContent])
+        .map((change) => [change.filePath, change.headContent]),
     );
     const prPathsToFetch = prPaths.filter(
-      (path) => !draftHeadContents.has(path)
+      (path) => !draftHeadContents.has(path),
     );
 
     try {
@@ -330,7 +332,7 @@ export function usePromptPackage(
             ...[...inventory.recordsByPath.values()]
               .filter(
                 (record) =>
-                  isPackagedFile(record) && record.source === "deleted"
+                  isPackagedFile(record) && record.source === "deleted",
               )
               .map((record) => ({ path: record.path, content: null })),
             ...inventory.mainLayerPaths
@@ -349,7 +351,8 @@ export function usePromptPackage(
       setMaterials(null);
       setError("load-failed");
       setErrorDetail(
-        caught instanceof Error ? caught.message : String(caught ?? "")
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
+        caught instanceof Error ? caught.message : String(caught ?? ""),
       );
       setIsBuilding(false);
     }
@@ -376,7 +379,7 @@ export function usePromptPackage(
             task: sticky.task,
             skipped: materials.skipped,
           }),
-    [bankName, bankPath, materials, selectedDocuments, sticky.task]
+    [bankName, bankPath, materials, selectedDocuments, sticky.task],
   );
 
   return {

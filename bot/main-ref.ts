@@ -13,7 +13,7 @@ interface GitRefApiItem {
 }
 
 export async function checkMainRef(
-  options: CheckMainRefOptions
+  options: CheckMainRefOptions,
 ): Promise<Conditional<{ sha: string }>> {
   const { repoSlug, branch, etag, token, fetchImpl } = options;
   const url = `https://api.github.com/repos/${repoSlug}/git/ref/heads/${branch}`;

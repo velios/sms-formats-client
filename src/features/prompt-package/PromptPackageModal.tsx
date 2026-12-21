@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -7,8 +8,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import type { RepoRef } from "@/domain/types";
 import type { BankInventory } from "@/features/bank-inventory/core";
-import { PROMPT_PRESETS, type PromptPackageSummary } from "./core";
 
+import { PROMPT_PRESETS, type PromptPackageSummary } from "./core";
 import {
   type PromptPackageDocumentKey,
   type PromptPackageDraftStore,
@@ -45,7 +46,7 @@ function buildFileName(bankPath: string, prNumber: number | null): string {
 
 function downloadPackage(fileName: string, text: string): void {
   const url = URL.createObjectURL(
-    new Blob([text], { type: "text/plain;charset=utf-8" })
+    new Blob([text], { type: "text/plain;charset=utf-8" }),
   );
   const anchor = document.createElement("a");
   anchor.href = url;

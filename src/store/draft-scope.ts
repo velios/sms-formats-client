@@ -13,14 +13,14 @@ function makeSourceDraftScopeKey(sourceRef: SourceDraftScopeRef): string {
 
 export function makeDraftSourceKey(
   sourceRef: SourceDraftScopeRef,
-  repository: RepoRef
+  repository: RepoRef,
 ): string {
   return `${repository.owner}/${repository.repo}:${makeSourceDraftScopeKey(sourceRef)}`;
 }
 
 export function isSameDraftScope(
   currentSource: PullRequestSource | null,
-  nextSource: SourceDraftScopeRef
+  nextSource: SourceDraftScopeRef,
 ): boolean {
   if (!currentSource) {
     return false;
@@ -40,7 +40,7 @@ export function isSameDraftScope(
 
 export function experimentScope(
   repository: RepoRef,
-  source: { type: "main" } | { type: "pr"; prNumber: number }
+  source: { type: "main" } | { type: "pr"; prNumber: number },
 ): string {
   return `experiment:${repository.owner}/${repository.repo}:${source.type === "main" ? "main" : `pr:${source.prNumber}`}`;
 }

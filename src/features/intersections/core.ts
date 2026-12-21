@@ -7,9 +7,7 @@ export interface IntersectionScope {
 }
 
 export type IntersectionsErrorCode =
-  | "no-source"
-  | "missing-pr-number"
-  | "load-failed";
+  "no-source" | "missing-pr-number" | "load-failed";
 
 export type IntersectionsScopeSignal = "raised" | "cleared";
 
@@ -59,7 +57,7 @@ export function resolveVisibleIntersectionEntries(params: {
 }): LoadedFormat[] {
   const { entriesByPath, deletedFormatFiles } = params;
   return Array.from(entriesByPath.values()).filter(
-    (entry) => !deletedFormatFiles.has(entry.filePath)
+    (entry) => !deletedFormatFiles.has(entry.filePath),
   );
 }
 
@@ -85,6 +83,6 @@ export function resolveIntersectionScopeFiles(params: {
     return null;
   }
   return scope.formatPaths.filter(
-    (path) => allFormatFiles.includes(path) && !deletedFormatFiles.has(path)
+    (path) => allFormatFiles.includes(path) && !deletedFormatFiles.has(path),
   );
 }

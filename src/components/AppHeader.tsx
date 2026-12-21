@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
+
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,17 +47,17 @@ export function AppHeader() {
   const authChangeVersion = useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const [githubTokenModalOpen, setGithubTokenModalOpen] = useState(false);
   const [githubTokenInput, setGithubTokenInput] = useState(
-    getGitHubUserToken() ?? ""
+    getGitHubUserToken() ?? "",
   );
   const [savedGitHubToken, setSavedGitHubToken] = useState(
-    getGitHubUserToken() ?? ""
+    getGitHubUserToken() ?? "",
   );
   const [hasMaintainerPermission, setHasMaintainerPermission] = useState(() =>
-    getCachedPullRequestApprovalPermission(repository)
+    getCachedPullRequestApprovalPermission(repository),
   );
   const [isSavingGitHubToken, setIsSavingGitHubToken] = useState(false);
   const [isHardResetting, setIsHardResetting] = useState(false);
@@ -84,7 +85,7 @@ export function AppHeader() {
     }
 
     setHasMaintainerPermission(
-      getCachedPullRequestApprovalPermission(repository)
+      getCachedPullRequestApprovalPermission(repository),
     );
     void refreshPullRequestApprovalPermission(repository)
       .then((canApprove) => {
@@ -106,7 +107,7 @@ export function AppHeader() {
   const toggleLocale = () => {
     const next = locale === "ru" ? "en" : "ru";
     setLocale(next);
-    i18n.changeLanguage(next);
+    void i18n.changeLanguage(next);
   };
 
   const openGitHubTokenModal = () => {
@@ -131,7 +132,7 @@ export function AppHeader() {
       setGithubTokenModalOpen(false);
     } catch (error) {
       setGithubTokenError(
-        error instanceof Error ? error.message : t("githubAuth.invalidToken")
+        error instanceof Error ? error.message : t("githubAuth.invalidToken"),
       );
     } finally {
       setIsSavingGitHubToken(false);

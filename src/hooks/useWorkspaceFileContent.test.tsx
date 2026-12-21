@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { renderHook, waitFor } from "@testing-library/react";
+
 import { setTestGlobal } from "@/test-globals";
 
 const fetchFileContentMock = mock();
@@ -85,7 +87,7 @@ describe("useWorkspaceFileContent", () => {
     const { result } = renderHook(() =>
       useWorkspaceFileContent({
         filePath: "src/TBank_123/formats/a.txt",
-      })
+      }),
     );
 
     await waitFor(() => {
@@ -101,7 +103,7 @@ describe("useWorkspaceFileContent", () => {
       .getState()
       .setSource({ type: "pr", name: "pr-1", prNumber: 1, sha: "head" });
     const { result } = renderHook(() =>
-      useWorkspaceFileContent({ filePath: "new.txt", enabled: false })
+      useWorkspaceFileContent({ filePath: "new.txt", enabled: false }),
     );
     expect(result.current.isLoading).toBe(false);
     expect(fetchFileContentMock).not.toHaveBeenCalled();
@@ -125,14 +127,14 @@ describe("useWorkspaceFileContent", () => {
       useWorkspaceFileContent({
         filePath: "src/TBank_123/formats/deleted.txt",
         contentRefName: "base-sha",
-      })
+      }),
     );
 
     await waitFor(() => {
       expect(fetchFileContentMock).toHaveBeenCalledWith(
         "src/TBank_123/formats/deleted.txt",
         "base-sha",
-        { owner: "zenmoney", repo: "sms-formats" }
+        { owner: "zenmoney", repo: "sms-formats" },
       );
       expect(result.current.data).toBe("BASE CONTENT");
       expect(result.current.isLoading).toBe(false);
@@ -154,10 +156,10 @@ it("uses the restored draft baseline without reading a newer head", async () => 
       "src/Bank/formats/a.txt",
       "local edits",
       "original-head",
-      "original body"
+      "original body",
     );
   const { result } = renderHook(() =>
-    useWorkspaceFileContent({ filePath: "src/Bank/formats/a.txt" })
+    useWorkspaceFileContent({ filePath: "src/Bank/formats/a.txt" }),
   );
   expect(result.current.data).toBe("original body");
   expect(fetchFileContentMock).not.toHaveBeenCalled();

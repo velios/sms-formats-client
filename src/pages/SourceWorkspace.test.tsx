@@ -1,4 +1,5 @@
 import { expect, it, mock } from "bun:test";
+
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
@@ -46,7 +47,7 @@ it("shows the blue change badge for edits to a file opened by link and removes i
       <Routes>
         <Route element={<SourceWorkspace />} path="/repo/:owner/:repo/main" />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
   await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
   const row = screen.getByRole("button", { name: "example.txt" });

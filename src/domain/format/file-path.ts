@@ -5,7 +5,7 @@ export function isBankFormatFilePath(path: string, bankPath: string): boolean {
 export function validateNewFormatPath(
   path: string,
   bankPath: string,
-  existingPaths: Iterable<string>
+  existingPaths: Iterable<string>,
 ): "invalidFormatName" | "formatExists" | null {
   const prefix = `${bankPath}/formats/`;
   const name = path.slice(prefix.length);

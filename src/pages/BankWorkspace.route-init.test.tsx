@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, type Mock, mock } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -8,6 +9,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { type ReactElement, type ReactNode, useState } from "react";
+
 import type { WorkspaceSessionController } from "@/features/workspace/workspace-session";
 
 const mocks = (() => {
@@ -79,10 +81,10 @@ const mocks = (() => {
           name: string;
           sha: string;
           prNumber: number;
-        } | null
+        } | null,
       ) => {
         sourceState.sourceRef = sourceRef;
-      }
+      },
     ),
     setSourceChangedFiles: mock((files: string[]) => {
       sourceState.sourceChangedFiles = files;
@@ -103,7 +105,7 @@ const mocks = (() => {
 
   const useSourceStore = (<T,>(selector: (state: typeof sourceState) => T) =>
     selector(sourceState)) as ((
-    selector: (state: typeof sourceState) => unknown
+    selector: (state: typeof sourceState) => unknown,
   ) => unknown) & { getState: () => typeof sourceState };
   useSourceStore.getState = () => sourceState;
 
@@ -116,25 +118,24 @@ const mocks = (() => {
       draftState.draftScopeKey = scopeKey;
     }),
     getChangedFiles: mock<
-      () => Array<{
+      () => {
         filePath: string;
         content: string;
         isDeleted: boolean;
         baselineHeadSha: string;
-      }>
+      }[]
     >(() => []),
     getDeletedFiles: mock(() => []),
-    getDraft:
-      mock<
-        (path: string) =>
-          | {
-              filePath: string;
-              content: string;
-              isDeleted: boolean;
-              baselineHeadSha: string;
-            }
-          | undefined
-      >(),
+    getDraft: mock<
+      (path: string) =>
+        | {
+            filePath: string;
+            content: string;
+            isDeleted: boolean;
+            baselineHeadSha: string;
+          }
+        | undefined
+    >(),
     acknowledgePublished: mock(),
     resetBankToRemote: mock(),
     discardAll: mock(),
@@ -162,7 +163,7 @@ const mocks = (() => {
         filePaths.map((path) => [
           path,
           `^${path.includes("current") ? "CURRENT" : "ANOTHER"}$\n\n-----COLUMNS-----\n\n-----EXAMPLE-----\n${path.includes("current") ? "CURRENT" : "ANOTHER"}\n`,
-        ])
+        ]),
       ),
       cachedCount: 0,
       remoteFetchedCount: filePaths.length,
@@ -190,7 +191,7 @@ const mocks = (() => {
             path: "src/TBank_123/formats/another.txt",
           },
         ],
-      })
+      }),
     ),
     refreshPullRequestApprovalPermission: mock(() => Promise.resolve(false)),
     routeState,
@@ -273,7 +274,7 @@ mock.module("@/features/validation/ValidationPanel", () => ({
 }));
 
 mock.module("@/lib/utils", () => ({
-  cn: (...values: Array<string | false | null | undefined>) =>
+  cn: (...values: (string | false | null | undefined)[]) =>
     values.filter(Boolean).join(" "),
 }));
 
@@ -296,7 +297,7 @@ mock.module("@/infrastructure/file-content", () => ({
     const content = await fetchFileContent(
       params.filePath,
       params.commitSha,
-      params.repository
+      params.repository,
     );
     mocks.cacheFileContent({ ...params, content });
     return content;
@@ -332,12 +333,10 @@ mock.module("@/infrastructure/github", () => {
   };
 });
 
-const { fetchFileContent, fetchOpenPRs, getGitHubUserToken } = await import(
-  "@/infrastructure/github"
-);
-const { useWorkspaceSession: useActualWorkspaceSession } = await import(
-  "@/features/workspace/use-workspace-session"
-);
+const { fetchFileContent, fetchOpenPRs, getGitHubUserToken } =
+  await import("@/infrastructure/github");
+const { useWorkspaceSession: useActualWorkspaceSession } =
+  await import("@/features/workspace/use-workspace-session");
 mock.module("@/features/workspace/use-workspace-session", () => ({
   useWorkspaceSession: (
     ...args: Parameters<typeof useActualWorkspaceSession>
@@ -348,13 +347,12 @@ mock.module("@/features/workspace/use-workspace-session", () => ({
   },
 }));
 
-const { PullRequestBankWorkspace: BankWorkspace } = await import(
-  "./BankWorkspace"
-);
+const { PullRequestBankWorkspace: BankWorkspace } =
+  await import("./BankWorkspace");
 
 function QueryWrapper({ children }: { children: ReactNode }) {
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
@@ -415,7 +413,7 @@ describe("BankWorkspace route init", () => {
     mocks.draftState.getDeletedFiles.mockReturnValue([]);
     mocks.draftState.getDraft.mockReset();
     mocks.draftState.getDraft.mockImplementation((path) =>
-      mocks.draftState.getChangedFiles().find((file) => file.filePath === path)
+      mocks.draftState.getChangedFiles().find((file) => file.filePath === path),
     );
     mocks.draftState.acknowledgePublished.mockReset();
     mocks.draftState.resetBankToRemote.mockReset();
@@ -495,7 +493,7 @@ describe("BankWorkspace route init", () => {
       },
     });
     mocks.resolvePullRequestWorkspace.mockImplementation(
-      () => new Promise(() => undefined)
+      () => new Promise(() => undefined),
     );
 
     render(<BankWorkspace />);
@@ -503,7 +501,7 @@ describe("BankWorkspace route init", () => {
     await waitFor(() => {
       expect(screen.queryByText("app.loading")).not.toBeInTheDocument();
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
+        "src/TBank_123/formats/current.txt",
       );
     });
   });
@@ -538,15 +536,15 @@ describe("BankWorkspace route init", () => {
       },
     });
     mocks.resolvePullRequestWorkspace.mockImplementation(
-      () => new Promise(() => undefined)
+      () => new Promise(() => undefined),
     );
 
     render(<BankWorkspace />);
 
     await waitFor(() =>
       expect(
-        screen.getByText("workspace.selectedFileRemoved")
-      ).toBeInTheDocument()
+        screen.getByText("workspace.selectedFileRemoved"),
+      ).toBeInTheDocument(),
     );
     expect(screen.queryByTestId("format-editor")).not.toBeInTheDocument();
   });
@@ -556,8 +554,8 @@ describe("BankWorkspace route init", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
     expect(mocks.resolvePullRequestWorkspace).toHaveBeenCalledTimes(1);
 
@@ -567,8 +565,8 @@ describe("BankWorkspace route init", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/another.txt"
-      )
+        "src/TBank_123/formats/another.txt",
+      ),
     );
     expect(mocks.resolvePullRequestWorkspace).toHaveBeenCalledTimes(1);
   });
@@ -603,7 +601,7 @@ describe("BankWorkspace route init", () => {
       },
     });
     mocks.resolvePullRequestWorkspace.mockImplementation(
-      () => new Promise(() => undefined)
+      () => new Promise(() => undefined),
     );
     mocks.refreshPullRequestApprovalPermission.mockResolvedValue(true);
     mocks.fetchPullRequestApprovalByCurrentUser.mockResolvedValue(true);
@@ -612,12 +610,12 @@ describe("BankWorkspace route init", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "source.approvePrDone" })
-      ).toBeDisabled()
+        screen.getByRole("button", { name: "source.approvePrDone" }),
+      ).toBeDisabled(),
     );
     expect(mocks.fetchPullRequestApprovalByCurrentUser).toHaveBeenCalledWith(
       123,
-      { owner: "zenmoney", repo: "sms-formats" }
+      { owner: "zenmoney", repo: "sms-formats" },
     );
   });
 
@@ -660,16 +658,16 @@ describe("BankWorkspace route init", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     checkWorkspaceUpdates();
 
     await waitFor(() =>
       expect(
-        screen.getByText("workspace.cachedStaleNotice")
-      ).toBeInTheDocument()
+        screen.getByText("workspace.cachedStaleNotice"),
+      ).toBeInTheDocument(),
     );
     expect(screen.getByTestId("format-editor")).toBeInTheDocument();
     expect(mocks.sourceState.sourceRef?.sha).toBe("head-sha");
@@ -706,8 +704,8 @@ describe("BankWorkspace route init", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     checkWorkspaceUpdates();
@@ -717,8 +715,8 @@ describe("BankWorkspace route init", () => {
         expect.objectContaining({
           repository: { owner: "zenmoney", repo: "sms-formats" },
           commitSha: "new-head-sha",
-        })
-      )
+        }),
+      ),
     );
     await waitFor(() =>
       expect(mocks.sourceState.setSource).toHaveBeenCalledWith({
@@ -726,7 +724,7 @@ describe("BankWorkspace route init", () => {
         name: "pr-123",
         sha: "new-head-sha",
         prNumber: 123,
-      })
+      }),
     );
   });
 
@@ -752,11 +750,11 @@ describe("BankWorkspace route init", () => {
         () =>
           new Promise((resolve) => {
             finishTree = resolve;
-          })
+          }),
       );
     render(<BankWorkspace />);
     await waitFor(() =>
-      expect(screen.getByTestId("format-editor")).toBeInTheDocument()
+      expect(screen.getByTestId("format-editor")).toBeInTheDocument(),
     );
     mocks.draftState.discardAll.mockClear();
     checkWorkspaceUpdates();
@@ -772,8 +770,8 @@ describe("BankWorkspace route init", () => {
     await act(async () => finishTree(mocks.tree));
     await waitFor(() =>
       expect(
-        screen.getByText("workspace.cachedStaleNotice")
-      ).toBeInTheDocument()
+        screen.getByText("workspace.cachedStaleNotice"),
+      ).toBeInTheDocument(),
     );
     expect(mocks.draftState.discardAll).not.toHaveBeenCalled();
     expect(mocks.sourceState.sourceRef?.sha).toBe("head-sha");
@@ -781,7 +779,7 @@ describe("BankWorkspace route init", () => {
 
   it("acknowledges the published snapshot and reloads the workspace after a successful PR update", async () => {
     (getGitHubUserToken as Mock<typeof getGitHubUserToken>).mockReturnValue(
-      "gh-token"
+      "gh-token",
     );
     mocks.draftState.getChangedFiles.mockReturnValue([
       {
@@ -850,25 +848,25 @@ describe("BankWorkspace route init", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "publish.updatePR" }));
 
     await waitFor(() =>
-      screen.getByRole("textbox", { name: "publish.commitTitleLabel" })
+      screen.getByRole("textbox", { name: "publish.commitTitleLabel" }),
     );
     fireEvent.change(
       screen.getByRole("textbox", { name: "publish.commitTitleLabel" }),
-      { target: { value: "Fix negative amounts" } }
+      { target: { value: "Fix negative amounts" } },
     );
     fireEvent.change(
       screen.getByRole("textbox", { name: "publish.commitDescriptionLabel" }),
-      { target: { value: "Handles the minus sign in the regex" } }
+      { target: { value: "Handles the minus sign in the regex" } },
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "publish.updateAction" })
+      screen.getByRole("button", { name: "publish.updateAction" }),
     );
 
     await waitFor(() =>
@@ -884,22 +882,22 @@ describe("BankWorkspace route init", () => {
           },
         ],
         { owner: "zenmoney", repo: "sms-formats" },
-        "Fix negative amounts\n\nHandles the minus sign in the regex"
-      )
+        "Fix negative amounts\n\nHandles the minus sign in the regex",
+      ),
     );
     await waitFor(() =>
       expect(mocks.cacheFileContent).toHaveBeenCalledWith(
         expect.objectContaining({
           repository: { owner: "zenmoney", repo: "sms-formats" },
           commitSha: "new-head-sha",
-        })
-      )
+        }),
+      ),
     );
     await waitFor(() =>
       expect(mocks.fetchRepoTree).toHaveBeenCalledWith("new-head-sha", {
         owner: "zenmoney",
         repo: "sms-formats",
-      })
+      }),
     );
     await waitFor(() =>
       expect(mocks.sourceState.setSource).toHaveBeenCalledWith({
@@ -907,24 +905,24 @@ describe("BankWorkspace route init", () => {
         name: "pr-123",
         sha: "new-head-sha",
         prNumber: 123,
-      })
+      }),
     );
     expect(mocks.draftState.acknowledgePublished).toHaveBeenCalledWith(
       mocks.draftState.getChangedFiles(),
       "new-head-sha",
-      "zenmoney/sms-formats:pr:123"
+      "zenmoney/sms-formats:pr:123",
     );
     expect(mocks.draftState.discardAll).not.toHaveBeenCalled();
   });
 
   it("defers every workspace mutation until all reads resolve, committing the new head in one pass", async () => {
     (getGitHubUserToken as Mock<typeof getGitHubUserToken>).mockReturnValue(
-      "gh-token"
+      "gh-token",
     );
     (fetchOpenPRs as Mock<typeof fetchOpenPRs>).mockClear();
     (fetchFileContent as Mock<typeof fetchFileContent>).mockClear();
     (fetchFileContent as Mock<typeof fetchFileContent>).mockResolvedValue(
-      "primed content"
+      "primed content",
     );
     mocks.draftState.getChangedFiles.mockReturnValue([
       {
@@ -961,20 +959,20 @@ describe("BankWorkspace route init", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("format-editor")).toHaveTextContent(
-        "src/TBank_123/formats/current.txt"
-      )
+        "src/TBank_123/formats/current.txt",
+      ),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "publish.updatePR" }));
     await waitFor(() =>
-      screen.getByRole("textbox", { name: "publish.commitTitleLabel" })
+      screen.getByRole("textbox", { name: "publish.commitTitleLabel" }),
     );
     fireEvent.change(
       screen.getByRole("textbox", { name: "publish.commitTitleLabel" }),
-      { target: { value: "Sync" } }
+      { target: { value: "Sync" } },
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "publish.updateAction" })
+      screen.getByRole("button", { name: "publish.updateAction" }),
     );
 
     await waitFor(() =>
@@ -983,18 +981,18 @@ describe("BankWorkspace route init", () => {
         name: "pr-123",
         sha: "new-head-sha",
         prNumber: 123,
-      })
+      }),
     );
 
     const lastOrder = (mock: { mock: { invocationCallOrder: number[] } }) =>
       mock.mock.invocationCallOrder.at(-1) ?? -1;
     const readOrder = Math.max(
       lastOrder(mocks.fetchRepoTree),
-      lastOrder(fetchFileContent as Mock<typeof fetchFileContent>)
+      lastOrder(fetchFileContent as Mock<typeof fetchFileContent>),
     );
     const setSourceCalls = mocks.sourceState.setSource.mock.calls;
     const newHeadIndex = setSourceCalls.findIndex(
-      ([arg]) => arg?.sha === "new-head-sha"
+      ([arg]) => arg?.sha === "new-head-sha",
     );
     const setSourceNewHeadOrder =
       mocks.sourceState.setSource.mock.invocationCallOrder[newHeadIndex];
@@ -1008,13 +1006,13 @@ describe("BankWorkspace route init", () => {
         filePath: "src/TBank_123/formats/current.txt",
         commitSha: "new-head-sha",
         content: "primed content",
-      })
+      }),
     );
   });
   it("does not recheck GitHub on focus or visibility events", async () => {
     render(<BankWorkspace />);
     await waitFor(() =>
-      expect(screen.getByTestId("format-editor")).toBeInTheDocument()
+      expect(screen.getByTestId("format-editor")).toBeInTheDocument(),
     );
     act(() => {
       window.dispatchEvent(new Event("focus"));
@@ -1026,10 +1024,10 @@ describe("BankWorkspace route init", () => {
   it("does not make the open PR list a prerequisite for revision updates", async () => {
     render(<BankWorkspace />);
     await waitFor(() =>
-      expect(screen.getByTestId("format-editor")).toBeInTheDocument()
+      expect(screen.getByTestId("format-editor")).toBeInTheDocument(),
     );
     (fetchOpenPRs as Mock<typeof fetchOpenPRs>).mockRejectedValueOnce(
-      new Error("list offline")
+      new Error("list offline"),
     );
     const current = (await mocks.resolvePullRequestWorkspace.mock.results[0]
       ?.value) as Awaited<ReturnType<typeof mocks.resolvePullRequestWorkspace>>;
@@ -1039,7 +1037,7 @@ describe("BankWorkspace route init", () => {
     });
     checkWorkspaceUpdates();
     await waitFor(() =>
-      expect(mocks.sourceState.sourceRef?.sha).toBe("next-head")
+      expect(mocks.sourceState.sourceRef?.sha).toBe("next-head"),
     );
   });
 });

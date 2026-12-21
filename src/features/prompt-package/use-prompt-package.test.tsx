@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { act, renderHook, waitFor } from "@testing-library/react";
+
 import type { BlobFetchResult, fetchBlobsByRef } from "@/infrastructure/github";
 import { restoreTestGlobals, setTestGlobal } from "@/test-globals";
 
@@ -44,7 +46,7 @@ function formatFile(regex: string, examples: string[]): string {
 
 function draftChange(
   overrides: Partial<PromptPackageDraftChange> &
-    Pick<PromptPackageDraftChange, "filePath">
+    Pick<PromptPackageDraftChange, "filePath">,
 ): PromptPackageDraftChange {
   return {
     content: "draft body",
@@ -87,7 +89,7 @@ function loadedBlobs(ref: string, paths: string[]): BlobFetchResult[] {
 }
 
 function makeParams(
-  overrides: Partial<UsePromptPackageParams> = {}
+  overrides: Partial<UsePromptPackageParams> = {},
 ): UsePromptPackageParams {
   return {
     bankName: "Т-Банк",
@@ -98,8 +100,8 @@ function makeParams(
     inventory: buildInventory(),
     draftStore: { getChangedFiles: () => DRAFT_CHANGES },
     fetchBlobs: mock(async (ref: string, paths: string[]) =>
-      loadedBlobs(ref, paths)
-    ) as unknown as typeof fetchBlobsByRef,
+      loadedBlobs(ref, paths),
+    ),
     ...overrides,
   };
 }
@@ -128,10 +130,10 @@ afterEach(() => {
 describe("usePromptPackage layers", () => {
   it("fetches the merge-base layer and reuses captured draft head bodies", async () => {
     const fetchBlobs = mock(async (ref: string, paths: string[]) =>
-      loadedBlobs(ref, paths)
+      loadedBlobs(ref, paths),
     ) as unknown as typeof fetchBlobsByRef;
     const { result } = renderHook(() =>
-      usePromptPackage(makeParams({ fetchBlobs }))
+      usePromptPackage(makeParams({ fetchBlobs })),
     );
 
     await act(async () => {
@@ -202,9 +204,9 @@ describe("usePromptPackage layers", () => {
                       : sha === "head-sha"
                         ? "alpha"
                         : "old",
-                  ]
+                  ],
                 ),
-        }))
+        })),
     );
     const { result } = renderHook(() =>
       usePromptPackage(
@@ -213,8 +215,8 @@ describe("usePromptPackage layers", () => {
           baseSha: "fork-point",
           draftStore: { getChangedFiles: () => [] },
           fetchBlobs,
-        })
-      )
+        }),
+      ),
     );
     await act(async () => result.current.build());
     expect(result.current.result?.text).toContain(`${FORMAT_A} → ${FORMAT_B}`);
@@ -245,7 +247,7 @@ describe("usePromptPackage layers", () => {
           path,
           status: "loaded" as const,
           text: bodies[path] ?? "",
-        }))
+        })),
     ) as unknown as typeof fetchBlobsByRef;
     const draftStore = {
       getChangedFiles: () => [
@@ -257,7 +259,7 @@ describe("usePromptPackage layers", () => {
       ],
     };
     const { result } = renderHook(() =>
-      usePromptPackage(makeParams({ draftStore, fetchBlobs }))
+      usePromptPackage(makeParams({ draftStore, fetchBlobs })),
     );
 
     await act(async () => {
@@ -266,7 +268,7 @@ describe("usePromptPackage layers", () => {
 
     const text = result.current.result?.text ?? "";
     expect(text).toContain(
-      `${FORMAT_A} → ${FORMAT_B}\n  «СБП: Перевод Ольга В. Списано 10000 р.»`
+      `${FORMAT_A} → ${FORMAT_B}\n  «СБП: Перевод Ольга В. Списано 10000 р.»`,
     );
     // senders.txt is not a format and never takes part in the count.
     expect(text).not.toContain(`${SENDERS} → `);
@@ -283,10 +285,10 @@ describe("usePromptPackage layers", () => {
             return { path, status: "truncated" };
           }
           return { path, status: "loaded", text: `${ref} body of ${path}` };
-        })
+        }),
     ) as unknown as typeof fetchBlobsByRef;
     const { result } = renderHook(() =>
-      usePromptPackage(makeParams({ fetchBlobs }))
+      usePromptPackage(makeParams({ fetchBlobs })),
     );
 
     await act(async () => {
@@ -307,10 +309,10 @@ describe("usePromptPackage layers", () => {
   it("does not build without a token", async () => {
     tokenState.token = null;
     const fetchBlobs = mock(async (ref: string, paths: string[]) =>
-      loadedBlobs(ref, paths)
+      loadedBlobs(ref, paths),
     ) as unknown as typeof fetchBlobsByRef;
     const { result } = renderHook(() =>
-      usePromptPackage(makeParams({ fetchBlobs }))
+      usePromptPackage(makeParams({ fetchBlobs })),
     );
 
     expect(result.current.hasToken).toBe(false);
@@ -334,7 +336,7 @@ describe("usePromptPackage failure", () => {
       return loadedBlobs(ref, paths);
     }) as unknown as typeof fetchBlobsByRef;
     const { result } = renderHook(() =>
-      usePromptPackage(makeParams({ fetchBlobs }))
+      usePromptPackage(makeParams({ fetchBlobs })),
     );
 
     await act(async () => {
@@ -354,7 +356,7 @@ describe("usePromptPackage failure", () => {
 
     expect(result.current.error).toBeNull();
     expect(result.current.result?.text).toContain(
-      `head-sha body of ${FORMAT_C}`
+      `head-sha body of ${FORMAT_C}`,
     );
   });
 });
@@ -363,7 +365,7 @@ describe("usePromptPackage sticky state", () => {
   it("survives remount and a change of bank under a single localStorage key", async () => {
     const first = renderHook(
       (params: UsePromptPackageParams) => usePromptPackage(params),
-      { initialProps: makeParams() }
+      { initialProps: makeParams() },
     );
 
     act(() => {
@@ -376,7 +378,7 @@ describe("usePromptPackage sticky state", () => {
 
     // Another bank in the same mount: the key is not scoped to a bank.
     first.rerender(
-      makeParams({ bankName: "Ощадбанк", bankPath: "src/Oschad_1" })
+      makeParams({ bankName: "Ощадбанк", bankPath: "src/Oschad_1" }),
     );
     expect(first.result.current.task).toBe("сведи форматы в один");
     expect(first.result.current.documents.snippets).toBe(false);
@@ -405,7 +407,7 @@ describe("usePromptPackage sticky state", () => {
         JSON.stringify({
           task: "",
           documents: { cookbook: true, formatRules: true, snippets: true },
-        })
+        }),
       );
     });
     expect([...localStorageState.keys()]).toEqual([STICKY_KEY]);
@@ -454,10 +456,10 @@ describe("usePromptPackage sticky state", () => {
 
   it("re-assembles the package from the fetched bodies without fetching again", async () => {
     const fetchBlobs = mock(async (ref: string, paths: string[]) =>
-      loadedBlobs(ref, paths)
+      loadedBlobs(ref, paths),
     ) as unknown as typeof fetchBlobsByRef;
     const { result } = renderHook(() =>
-      usePromptPackage(makeParams({ fetchBlobs }))
+      usePromptPackage(makeParams({ fetchBlobs })),
     );
 
     await act(async () => {
@@ -477,14 +479,14 @@ describe("usePromptPackage sticky state", () => {
     expect(fetchBlobs).toHaveBeenCalledTimes(2);
     // And the package follows the field: no stale task, no stale documents.
     expect(result.current.result?.text).toContain(
-      "<task>\nсведи форматы\n</task>"
+      "<task>\nсведи форматы\n</task>",
     );
     expect(result.current.result?.summary.documents).toEqual([
       "format-rules.md",
       "regex-snippets.toml",
     ]);
     expect(result.current.result?.text).toContain(
-      `base-sha body of ${FORMAT_A}`
+      `base-sha body of ${FORMAT_A}`,
     );
   });
 });

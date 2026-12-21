@@ -1,15 +1,17 @@
 import { describe, expect, it } from "bun:test";
+
 import {
   initialExamplePositions,
   reconcileExamplePositions,
   serializeFormat,
 } from "@/domain/format";
+
 import { getFormatChangeMarkers } from "./change-markers";
 
 const format = (
   examples = ["A", "B"],
   regex = "^(.*)$",
-  columns = ["comment"]
+  columns = ["comment"],
 ) => serializeFormat(regex, columns, examples);
 
 const base = format();
@@ -38,15 +40,15 @@ describe("format change markers", () => {
   it("does not mark untouched examples after insertion or deletion", () => {
     const head = format(["A", "new", "B"]);
     expect(
-      getFormatChangeMarkers(head, head, base, [1, 2, 3]).examples
+      getFormatChangeMarkers(head, head, base, [1, 2, 3]).examples,
     ).toEqual([null, "source", null]);
     const current = format(["local", "B"]);
     expect(
-      getFormatChangeMarkers(current, head, base, [null, 3]).examples
+      getFormatChangeMarkers(current, head, base, [null, 3]).examples,
     ).toEqual(["local", null]);
     const deleted = format(["B"]);
     expect(
-      getFormatChangeMarkers(deleted, deleted, base, [1]).examples
+      getFormatChangeMarkers(deleted, deleted, base, [1]).examples,
     ).toEqual([null]);
   });
 
@@ -58,7 +60,7 @@ describe("format change markers", () => {
     ]);
     const duplicates = format(["A", "A", "B"]);
     expect(
-      getFormatChangeMarkers(duplicates, base, base, [1, null, 2]).examples
+      getFormatChangeMarkers(duplicates, base, base, [1, null, 2]).examples,
     ).toEqual([null, "local", null]);
   });
 
@@ -82,20 +84,20 @@ describe("format change markers", () => {
       const positions = reconcileExamplePositions(
         original,
         edited,
-        initialExamplePositions(original)
+        initialExamplePositions(original),
       );
       expect(
-        getFormatChangeMarkers(edited, original, undefined, positions).examples
+        getFormatChangeMarkers(edited, original, undefined, positions).examples,
       ).toEqual(changed.map((value) => (value ? "local" : null)));
       expect(
         getFormatChangeMarkers(
           edited,
           edited,
           original,
-          initialExamplePositions(edited)
-        ).examples
+          initialExamplePositions(edited),
+        ).examples,
       ).toEqual(changed.map((value) => (value ? "source" : null)));
-    }
+    },
   );
 
   it("compares literal example text and column order", () => {
@@ -125,10 +127,10 @@ describe("format change markers", () => {
   it("clears local markers on publication while preserving published changes", () => {
     const current = format(["edited", "B"]);
     expect(
-      getFormatChangeMarkers(current, base, base, [1, 2]).examples
+      getFormatChangeMarkers(current, base, base, [1, 2]).examples,
     ).toEqual(["local", null]);
     expect(
-      getFormatChangeMarkers(current, current, base, [1, 2]).examples
+      getFormatChangeMarkers(current, current, base, [1, 2]).examples,
     ).toEqual(["source", null]);
     expect(getFormatChangeMarkers(base, base, undefined, [1, 2])).toEqual({
       regex: null,
@@ -139,10 +141,10 @@ describe("format change markers", () => {
 
   it("does not interpret an unavailable source revision as an absent file", () => {
     expect(
-      getFormatChangeMarkers(base, base, undefined, [1, 2]).examples
+      getFormatChangeMarkers(base, base, undefined, [1, 2]).examples,
     ).toEqual([null, null]);
     expect(getFormatChangeMarkers(base, "", "", [null, null]).examples).toEqual(
-      ["local", "local"]
+      ["local", "local"],
     );
   });
 
@@ -152,11 +154,11 @@ describe("format change markers", () => {
         regex: null,
         columns: null,
         examples: [null, null],
-      }
+      },
     );
     const head = format(["A", "published"]);
     expect(
-      getFormatChangeMarkers(head, head, base, [null, null]).examples
+      getFormatChangeMarkers(head, head, base, [null, null]).examples,
     ).toEqual([null, "source"]);
   });
 });

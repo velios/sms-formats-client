@@ -1,4 +1,5 @@
 import { expect, it } from "bun:test";
+
 import { restoreTestGlobals, setTestGlobal } from "./test-globals";
 
 it("restores the original descriptor after repeated global replacements", () => {
@@ -8,7 +9,7 @@ it("restores the original descriptor after repeated global replacements", () => 
   expect(localStorage.getItem("key")).toBe("second");
   restoreTestGlobals();
   expect(Object.getOwnPropertyDescriptor(globalThis, "localStorage")).toEqual(
-    original
+    original,
   );
 });
 

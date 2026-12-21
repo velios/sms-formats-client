@@ -1,14 +1,17 @@
 import { describe, expect, it, mock } from "bun:test";
+
 import { act, renderHook } from "@testing-library/react";
+
 import type {
   BankSnapshot,
-  LoadedFormat,
   loadBankSnapshot,
+  LoadedFormat,
 } from "@/features/workspace/bank-snapshot";
+
 import type { IntersectionsScopeSignal } from "./core";
 import {
-  type UseIntersectionsParams,
   useIntersections,
+  type UseIntersectionsParams,
 } from "./use-intersections";
 
 type LoadEntries = typeof loadBankSnapshot;
@@ -28,7 +31,7 @@ const ANOTHER_PATH = "src/TBank_123/formats/another.txt";
 
 function makeEntry(
   filePath: string,
-  overrides: Partial<LoadedFormat> = {}
+  overrides: Partial<LoadedFormat> = {},
 ): LoadedFormat {
   return {
     filePath,
@@ -58,7 +61,7 @@ function makePrepared(): BankSnapshot {
 }
 
 function makeParams(
-  overrides: Partial<UseIntersectionsParams> = {}
+  overrides: Partial<UseIntersectionsParams> = {},
 ): UseIntersectionsParams {
   return {
     bankPath: "src/TBank_123",
@@ -85,7 +88,7 @@ function renderIntersections(initialParams: UseIntersectionsParams) {
           signals.push(signal);
         },
       },
-    }
+    },
   );
   signals.length = 0; // drop the mount-time reset signal
   const rerender = (params: UseIntersectionsParams) =>
@@ -189,7 +192,7 @@ describe("useIntersections / calculate", () => {
           drafts: new Map([[CURRENT_PATH, {}]]),
           getDraft: () => undefined,
         },
-      })
+      }),
     );
     expect(result.current.isCalculating).toBe(false);
 
@@ -267,7 +270,7 @@ describe("useIntersections / scope", () => {
       makeParams({
         loadEntries: params.loadEntries,
         deletedFormatFiles: new Set([ANOTHER_PATH]),
-      })
+      }),
     );
 
     expect(result.current.scopeFiles).toEqual([CURRENT_PATH]);
@@ -323,7 +326,7 @@ describe("useIntersections / mergeLiveEdit", () => {
 
     await act(() => result.current.calculate());
     expect(
-      result.current.stats.get(CURRENT_PATH)?.intersectingOtherFormats
+      result.current.stats.get(CURRENT_PATH)?.intersectingOtherFormats,
     ).toBe(1);
 
     act(() =>
@@ -331,14 +334,14 @@ describe("useIntersections / mergeLiveEdit", () => {
         filePath: CURRENT_PATH,
         regex: "^CARD (\\d+)$",
         examples: ["PAY 100", "PAY 200"],
-      })
+      }),
     );
 
     expect(
-      result.current.stats.get(CURRENT_PATH)?.intersectingOtherFormats
+      result.current.stats.get(CURRENT_PATH)?.intersectingOtherFormats,
     ).toBe(0);
     expect(result.current.entries.get(CURRENT_PATH)?.regex).toBe(
-      "^CARD (\\d+)$"
+      "^CARD (\\d+)$",
     );
   });
 
@@ -353,7 +356,7 @@ describe("useIntersections / mergeLiveEdit", () => {
         filePath: CURRENT_PATH,
         regex: "^X$",
         examples: [],
-      })
+      }),
     );
     expect(result.current.entries.size).toBe(0);
 
@@ -363,10 +366,10 @@ describe("useIntersections / mergeLiveEdit", () => {
         filePath: ANOTHER_PATH,
         regex: "^X$",
         examples: [],
-      })
+      }),
     );
     expect(result.current.entries.get(ANOTHER_PATH)?.regex).toBe(
-      "^REFUND (\\d+)$"
+      "^REFUND (\\d+)$",
     );
   });
 });

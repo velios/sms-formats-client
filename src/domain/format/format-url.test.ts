@@ -1,5 +1,7 @@
 import { expect, it } from "bun:test";
+
 import { decodeRequestedFileValue } from "@/features/workspace/file-selection";
+
 import {
   buildFormatUrl,
   decodeSmsPayload,
@@ -20,7 +22,7 @@ it("preserves exact repository path and UTF-8 SMS through a head URL", () => {
         source,
         filePath,
         sms,
-      })
+      }),
     );
     expect(decodeRequestedFileValue(url.searchParams)).toBe(filePath);
     expect(decodeSmsPayload(url.hash.slice("#add-sms=".length))).toBe(sms);

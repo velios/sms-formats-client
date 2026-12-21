@@ -20,7 +20,7 @@ interface PullsApiItem {
 }
 
 export async function listOpenPullRequests(
-  options: ListOpenPullRequestsOptions
+  options: ListOpenPullRequestsOptions,
 ): Promise<Conditional<OpenPullRequest[]>> {
   const { repoSlug, etag, token, fetchImpl } = options;
   const url = `https://api.github.com/repos/${repoSlug}/pulls?state=open&per_page=100`;

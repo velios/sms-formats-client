@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { restoreTestGlobals, setTestGlobal } from "@/test-globals";
 
 const idbStorage = new Map<string, string>();
@@ -66,11 +67,11 @@ describe("hardResetAppState", () => {
     await hardResetAppState();
 
     expect(localStorageState.get("sms-formats-github-user-token")).toBe(
-      "ghp_saved"
+      "ghp_saved",
     );
     expect(localStorageState.has("sms-formats-lang")).toBe(false);
     expect(localStorageState.has("sms-formats-pr-approval-permissions")).toBe(
-      false
+      false,
     );
     expect(localStorageState.has("sms-formats-recent-formats")).toBe(false);
     expect(localStorageState.has("sms-formats-workspace-session")).toBe(false);

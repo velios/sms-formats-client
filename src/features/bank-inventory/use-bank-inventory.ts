@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+
 import { useDraftStore } from "@/store";
+
 import {
   type BankInventory,
   buildBankInventory,
@@ -16,7 +18,7 @@ export interface UseBankInventoryParams {
 }
 
 export function useBankInventory(
-  params: UseBankInventoryParams
+  params: UseBankInventoryParams,
 ): BankInventory {
   const { bankPath, sendersPath, remoteFormatFiles, sourceChanges } = params;
   const draftStore = useDraftStore();
@@ -38,6 +40,6 @@ export function useBankInventory(
       sourceChanges,
       draftStore,
       draftStore.drafts,
-    ]
+    ],
   );
 }

@@ -1,14 +1,17 @@
 import { describe, expect, it } from "bun:test";
+
 import { act, renderHook } from "@testing-library/react";
+
 import { analyzeRegexPattern } from "@/domain/format";
+
 import {
-  type UseGroupSelectionParams,
   useGroupSelection,
+  type UseGroupSelectionParams,
 } from "./use-group-selection";
 
 function paramsFor(
   regex: string,
-  overrides: Partial<UseGroupSelectionParams> = {}
+  overrides: Partial<UseGroupSelectionParams> = {},
 ): UseGroupSelectionParams {
   return {
     tokens: analyzeRegexPattern(regex, "en").patternTokens,
@@ -24,7 +27,7 @@ function renderGroupSelection(initial: UseGroupSelectionParams) {
     (params: UseGroupSelectionParams) => useGroupSelection(params),
     {
       initialProps: initial,
-    }
+    },
   );
 }
 
@@ -104,7 +107,7 @@ describe("useGroupSelection", () => {
   // then the range watch sees no range and softly collapses to a caret.
   it("softly deselects when an armed insert makes the group vanish", () => {
     const { result, rerender } = renderGroupSelection(
-      paramsFor("^(\\d+) (\\w+)$")
+      paramsFor("^(\\d+) (\\w+)$"),
     );
     act(() => result.current.toggle(2));
 

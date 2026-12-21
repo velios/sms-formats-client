@@ -20,7 +20,7 @@ function isRussianLocale(locale: RegexPatternLocale): boolean {
 
 function describeEscape(
   next: string | undefined,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): string {
   if (!next) {
     return isRussianLocale(locale)
@@ -57,7 +57,7 @@ interface TokenParseResult {
 function parseEscapeToken(
   pattern: string,
   start: number,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   const next = pattern[start + 1];
   const raw = next ? `\\${next}` : "\\";
@@ -76,7 +76,7 @@ function parseEscapeToken(
 function parseGroupToken(
   pattern: string,
   start: number,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   if (start === 0 && pattern.startsWith("(?i)")) {
     return {
@@ -92,11 +92,11 @@ function parseGroupToken(
       nextIndex: 4,
     };
   }
-  const knownPrefixes: Array<{
+  const knownPrefixes: {
     prefix: string;
     ru: string;
     en: string;
-  }> = [
+  }[] = [
     { prefix: "(?:", ru: "Незахватывающая группа", en: "Non-capturing group" },
     {
       prefix: "(?=",
@@ -121,7 +121,7 @@ function parseGroupToken(
   ];
 
   const prefix = knownPrefixes.find((item) =>
-    pattern.startsWith(item.prefix, start)
+    pattern.startsWith(item.prefix, start),
   );
   if (prefix) {
     const end = start + prefix.prefix.length;
@@ -174,7 +174,7 @@ function parseGroupToken(
 function parseCharClassToken(
   pattern: string,
   start: number,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   let cursor = start + 1;
   let escaped = false;
@@ -215,7 +215,7 @@ function parseCharClassToken(
 function parseCurlyQuantifierToken(
   pattern: string,
   start: number,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   let cursor = start + 1;
   while (cursor < pattern.length && pattern[cursor] !== "}") {
@@ -239,7 +239,7 @@ function parseGreedyQuantifierToken(
   ch: "*" | "+",
   pattern: string,
   start: number,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   const lazy = pattern[start + 1] === "?";
   const raw = lazy ? `${ch}?` : ch;
@@ -275,7 +275,7 @@ function parseLiteralToken(
   pattern: string,
   start: number,
   specials: Set<string>,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   let cursor = start + 1;
   while (cursor < pattern.length && !specials.has(pattern[cursor] ?? "")) {
@@ -303,7 +303,7 @@ function parseLiteralToken(
 function parseSimpleSymbolToken(
   ch: string,
   start: number,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   const descriptors: Record<
     string,
@@ -355,7 +355,7 @@ function readNextToken(
   pattern: string,
   start: number,
   specials: Set<string>,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): TokenParseResult {
   const ch = pattern[start] ?? "";
 
@@ -390,7 +390,7 @@ function readNextToken(
 
 export function tokenizeRegexPattern(
   pattern: string,
-  locale: RegexPatternLocale
+  locale: RegexPatternLocale,
 ): RegexPatternToken[] {
   const tokens: RegexPatternToken[] = [];
   const specials = new Set([
@@ -422,7 +422,7 @@ export function tokenizeRegexPattern(
 
 export function analyzeRegexPattern(
   pattern: string,
-  locale: RegexPatternLocale = "en"
+  locale: RegexPatternLocale = "en",
 ): RegexPatternAnalysis {
   if (!pattern.trim()) {
     return { canHighlightPattern: false, patternTokens: [] };

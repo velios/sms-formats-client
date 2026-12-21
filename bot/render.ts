@@ -1,4 +1,5 @@
 import { buildFormatUrl } from "@/domain/format";
+
 import { type CorpusFormat, openPrCount, type Source } from "./corpus";
 import type { RecognizedFormat } from "./recognize";
 
@@ -69,7 +70,7 @@ function formatLine(format: RecognizedFormat, sms: string): string {
 
 function groupBySource(
   recognized: RecognizedFormat[],
-  sms: string
+  sms: string,
 ): SourceGroup[] {
   const groups = new Map<string, SourceGroup>();
   for (const format of recognized) {
@@ -82,14 +83,14 @@ function groupBySource(
     group.lines.push(formatLine(format, sms));
   }
   return [...groups.values()].sort(
-    (a, b) => sourceOrder(a.source) - sourceOrder(b.source)
+    (a, b) => sourceOrder(a.source) - sourceOrder(b.source),
   );
 }
 
 export function renderResponse(
   recognized: RecognizedFormat[],
   corpus: CorpusFormat[],
-  sms: string
+  sms: string,
 ): string {
   if (recognized.length === 0) {
     return noMatchMessage(corpus);

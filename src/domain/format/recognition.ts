@@ -32,7 +32,7 @@ export function compileRegexes(regexes: string[]): CompiledRegex[] {
 
 export function recognizeWithCompiled(
   compiled: CompiledRegex[],
-  sms: string
+  sms: string,
 ): SmsRecognition[] {
   const subject = normalizeSmsText(sms);
   return compiled.map((entry) => {

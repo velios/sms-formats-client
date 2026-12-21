@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import type { RegexPatternToken } from "@/domain/format";
 import {
@@ -13,13 +14,14 @@ import {
   resolveTokenMatchRange,
   testRegex,
 } from "@/domain/format";
-import { ChangeIndicator } from "@/features/format-editor/ChangeIndicator";
 import type { FormatChangeMarkers } from "@/features/format-editor/change-markers";
+import { ChangeIndicator } from "@/features/format-editor/ChangeIndicator";
 import { ResizablePanels } from "@/features/resizable-panels/ResizablePanels";
 import { CookbookModal } from "@/features/snippet-library/CookbookModal";
 import { FormatRulesModal } from "@/features/snippet-library/FormatRulesModal";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store";
+
 import {
   RegexPatternEditor,
   type RegexPatternEditorHandle,
@@ -36,11 +38,11 @@ interface Props {
   onRedo?: () => void;
   onRegexBlur?: () => void;
   examples: string[];
-  intersectionExamples?: Array<{
+  intersectionExamples?: {
     text: string;
     filePath: string;
     fileName: string;
-  }>;
+  }[];
   activeExampleIndex: number;
   onActiveExampleChange: (i: number) => void;
   onExampleChange: (index: number, value: string) => void;
@@ -68,7 +70,7 @@ function WhitespacePlusToggle() {
   const { t } = useTranslation();
   const whitespacePlusMode = useUIStore((state) => state.whitespacePlusMode);
   const setWhitespacePlusMode = useUIStore(
-    (state) => state.setWhitespacePlusMode
+    (state) => state.setWhitespacePlusMode,
   );
   return (
     <label
@@ -90,7 +92,7 @@ function shouldShowGroupPointer(
   isGroupsMode: boolean,
   hoveredTokenIndex: number | null,
   tokens: RegexPatternToken[],
-  captureGroupMap: Array<number | null>
+  captureGroupMap: (number | null)[],
 ): boolean {
   if (!isGroupsMode || hoveredTokenIndex == null) {
     return false;
@@ -141,7 +143,7 @@ export function RegexLab({
   const visibleActiveExampleIndex = isShowingIntersectionExamples
     ? Math.min(
         activeIntersectionExampleIndex,
-        Math.max(visibleExampleTexts.length - 1, 0)
+        Math.max(visibleExampleTexts.length - 1, 0),
       )
     : activeExampleIndex;
   const activeExample = visibleExampleTexts[visibleActiveExampleIndex] ?? "";
@@ -167,27 +169,27 @@ export function RegexLab({
 
   const matchResult = useMemo(
     () => testRegex(regex, activeExample),
-    [regex, activeExample]
+    [regex, activeExample],
   );
   const progress = useMemo(
     () =>
       matchResult.matched ? null : recognitionProgress(regex, activeExample),
-    [matchResult.matched, regex, activeExample]
+    [matchResult.matched, regex, activeExample],
   );
   const exampleMatchStates = useMemo(
     () => visibleExampleTexts.map((example) => testRegex(regex, example ?? "")),
-    [regex, visibleExampleTexts]
+    [regex, visibleExampleTexts],
   );
   const explanationLocale = i18n.resolvedLanguage?.startsWith("ru")
     ? "ru"
     : "en";
   const explanation = useMemo(
     () => analyzeRegexPattern(regex, explanationLocale),
-    [regex, explanationLocale]
+    [regex, explanationLocale],
   );
   const tokenCaptureGroupMap = useMemo(
     () => buildTokenToCaptureGroupMap(explanation.patternTokens),
-    [explanation.patternTokens]
+    [explanation.patternTokens],
   );
   const patternHighlightPlan = useMemo(
     () =>
@@ -195,21 +197,21 @@ export function RegexLab({
         explanation.patternTokens,
         tokenCaptureGroupMap,
         matchResult,
-        progress
+        progress,
       ),
-    [explanation.patternTokens, tokenCaptureGroupMap, matchResult, progress]
+    [explanation.patternTokens, tokenCaptureGroupMap, matchResult, progress],
   );
   const regex101Url = useMemo(
     () => buildRegex101Url(regex, activeExample),
-    [regex, activeExample]
+    [regex, activeExample],
   );
   const resolvedPatternTokenIndexFromSelection = useMemo(
     () =>
       resolveActivePatternTokenIndex(
         explanation.patternTokens,
-        patternSelection
+        patternSelection,
       ),
-    [explanation.patternTokens, patternSelection]
+    [explanation.patternTokens, patternSelection],
   );
   const activePatternTokenIndex =
     (highlightMode === "groups" ? null : hoveredPatternTokenIndex) ??
@@ -242,7 +244,7 @@ export function RegexLab({
       }
       regexEditorRef.current?.insertAtCursor(pattern);
     },
-    [selectedGroupRange, armGroupReplace]
+    [selectedGroupRange, armGroupReplace],
   );
 
   const activeCaptureGroup = useMemo(() => {
@@ -257,7 +259,7 @@ export function RegexLab({
   const activeMatchRange = useMemo(() => {
     if (selectedGroupIndex != null) {
       const group = matchResult.groups.find(
-        (g) => g.index === selectedGroupIndex
+        (g) => g.index === selectedGroupIndex,
       );
       return group && group.start < group.end
         ? { start: group.start, end: group.end }
@@ -269,7 +271,7 @@ export function RegexLab({
     return resolveTokenMatchRange(
       activePatternTokenIndex,
       tokenCaptureGroupMap,
-      matchResult
+      matchResult,
     );
   }, [
     selectedGroupIndex,
@@ -280,7 +282,7 @@ export function RegexLab({
 
   const editorActiveTokenIndex = useMemo(
     () => (highlightMode === "groups" ? null : activePatternTokenIndex),
-    [highlightMode, activePatternTokenIndex]
+    [highlightMode, activePatternTokenIndex],
   );
   const showPointerCursor = useMemo(
     () =>
@@ -288,23 +290,23 @@ export function RegexLab({
         highlightMode === "groups",
         hoveredPatternTokenIndex,
         explanation.patternTokens,
-        tokenCaptureGroupMap
+        tokenCaptureGroupMap,
       ),
     [
       highlightMode,
       hoveredPatternTokenIndex,
       tokenCaptureGroupMap,
       explanation.patternTokens,
-    ]
+    ],
   );
 
   const captureGroupCount = useMemo(
     () => countCaptureGroups(regex) ?? 0,
-    [regex]
+    [regex],
   );
   const captureGroups = useMemo(() => {
     const matchMap = new Map(
-      matchResult.groups.map((group) => [group.index, group])
+      matchResult.groups.map((group) => [group.index, group]),
     );
     return Array.from({ length: captureGroupCount }, (_, index) => {
       const groupIndex = index + 1;
@@ -318,7 +320,7 @@ export function RegexLab({
     () =>
       captureGroupCount > 0 &&
       captureGroups.some((group) => !columns[group.index - 1]),
-    [captureGroupCount, captureGroups, columns]
+    [captureGroupCount, captureGroups, columns],
   );
 
   useEffect(() => {
@@ -333,7 +335,7 @@ export function RegexLab({
       return;
     }
     setActiveIntersectionExampleIndex((prev) =>
-      Math.min(prev, Math.max(intersectionExamples.length - 1, 0))
+      Math.min(prev, Math.max(intersectionExamples.length - 1, 0)),
     );
   }, [intersectionExamples.length, isShowingIntersectionExamples]);
 
@@ -373,11 +375,11 @@ export function RegexLab({
     (nextCount: number) => {
       const prepared = Array.from(
         { length: nextCount },
-        (_, index) => columns[index] ?? ""
+        (_, index) => columns[index] ?? "",
       );
       return prepared;
     },
-    [columns]
+    [columns],
   );
 
   const handleSelectColumn = useCallback(
@@ -387,7 +389,7 @@ export function RegexLab({
       onColumnsChange(newColumns);
       setColumnPickerGroupIndex(null);
     },
-    [captureGroupCount, onColumnsChange, buildColumnsForGroupCount]
+    [captureGroupCount, onColumnsChange, buildColumnsForGroupCount],
   );
 
   const handleClearColumn = useCallback(
@@ -396,7 +398,7 @@ export function RegexLab({
       newColumns[groupIndex - 1] = "";
       onColumnsChange(newColumns);
     },
-    [captureGroupCount, onColumnsChange, buildColumnsForGroupCount]
+    [captureGroupCount, onColumnsChange, buildColumnsForGroupCount],
   );
 
   const handleColumnParamChange = useCallback(
@@ -410,7 +412,7 @@ export function RegexLab({
       newColumns[groupIndex - 1] = param ? `${base}#${param}` : base;
       onColumnsChange(newColumns);
     },
-    [captureGroupCount, onColumnsChange, buildColumnsForGroupCount]
+    [captureGroupCount, onColumnsChange, buildColumnsForGroupCount],
   );
 
   const handlePatternSelectionChange = useCallback(
@@ -420,7 +422,7 @@ export function RegexLab({
         setSelectedPatternTokenIndex(null);
       }
     },
-    []
+    [],
   );
 
   const handlePatternTokenActivate = useCallback(
@@ -432,7 +434,7 @@ export function RegexLab({
       setSelectedPatternTokenIndex(tokenIndex);
       setPatternSelection({ start: token.start, end: token.end });
     },
-    [explanation.patternTokens]
+    [explanation.patternTokens],
   );
 
   const handleEditorTokenMouseDown = useCallback(
@@ -446,7 +448,7 @@ export function RegexLab({
       }
       deselectGroup();
     },
-    [highlightMode, tokenCaptureGroupMap, toggleGroupSelection, deselectGroup]
+    [highlightMode, tokenCaptureGroupMap, toggleGroupSelection, deselectGroup],
   );
 
   const handleExplanationTokenActivate = useCallback(
@@ -454,7 +456,7 @@ export function RegexLab({
       deselectGroup();
       handlePatternTokenActivate(tokenIndex);
     },
-    [handlePatternTokenActivate, deselectGroup]
+    [handlePatternTokenActivate, deselectGroup],
   );
 
   const handleSelectGroupFromTable = useCallback(
@@ -464,7 +466,7 @@ export function RegexLab({
       }
       toggleGroupSelection(groupIndex);
     },
-    [highlightMode, toggleGroupSelection]
+    [highlightMode, toggleGroupSelection],
   );
 
   const handleToggleExampleSource = useCallback(() => {
@@ -654,7 +656,7 @@ export function RegexLab({
                           "ml-1",
                           exampleMatchStates[i]?.matched
                             ? "text-success"
-                            : "text-destructive"
+                            : "text-destructive",
                         )}
                       >
                         {exampleMatchStates[i]?.matched ? "✓" : "✗"}
@@ -668,15 +670,15 @@ export function RegexLab({
                     intersectionExamples[i]?.filePath &&
                     onOpenIntersectionFileInApp && (
                       <Button
-                        aria-label={`${t("quickCheck.openInApp")}: ${intersectionExamples[i]!.fileName}`}
+                        aria-label={`${t("quickCheck.openInApp")}: ${intersectionExamples[i].fileName}`}
                         className="px-1 py-0.5 text-muted-foreground text-xs"
                         onClick={() =>
                           onOpenIntersectionFileInApp(
-                            intersectionExamples[i]!.filePath
+                            intersectionExamples[i]!.filePath,
                           )
                         }
                         size="sm"
-                        title={`${t("quickCheck.openInApp")}: ${intersectionExamples[i]!.fileName}`}
+                        title={`${t("quickCheck.openInApp")}: ${intersectionExamples[i].fileName}`}
                         type="button"
                         variant="ghost"
                       >
@@ -783,7 +785,7 @@ export function RegexLab({
 
 function resolveActivePatternTokenIndex(
   tokens: RegexPatternToken[],
-  selection: PatternSelection | null
+  selection: PatternSelection | null,
 ): number | null {
   if (tokens.length === 0 || !selection) {
     return null;
@@ -792,13 +794,13 @@ function resolveActivePatternTokenIndex(
   const caret = selection.start;
   if (selection.start === selection.end) {
     const tokenIndex = tokens.findIndex(
-      (token) => caret >= token.start && caret < token.end
+      (token) => caret >= token.start && caret < token.end,
     );
     return tokenIndex >= 0 ? tokenIndex : null;
   }
 
   const tokenIndex = tokens.findIndex(
-    (token) => selection.start < token.end && selection.end > token.start
+    (token) => selection.start < token.end && selection.end > token.start,
   );
   return tokenIndex >= 0 ? tokenIndex : null;
 }
