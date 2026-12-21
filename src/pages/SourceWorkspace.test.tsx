@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const filePath = "src/Bank_123/formats/example.txt";
 const original = "^SMS$\n\n-----COLUMNS-----\n\n-----EXAMPLE-----\nSMS\n";
+let userToken: string | null = "test-token";
 
 mock.module("idb-keyval", () => ({
   get: async () => undefined,
@@ -13,7 +14,7 @@ mock.module("idb-keyval", () => ({
 }));
 mock.module("@/infrastructure/github", () => ({
   fetchPullRequestFreshness: mock(),
-  getGitHubUserToken: () => "test-token",
+  getGitHubUserToken: () => userToken,
   getGitHubAuthChangeVersion: () => 0,
   subscribeGitHubAuthChange: () => () => undefined,
   fetchSourceHead: async () => ({
@@ -32,7 +33,9 @@ mock.module("@/features/senders-editor/SendersEditor", () => ({
   SendersEditor: () => null,
 }));
 mock.module("@/features/workspace-header/WorkspaceHeaderBar", () => ({
-  WorkspaceHeaderBar: () => null,
+  WorkspaceHeaderBar: ({ bankName }: { bankName: string }) => (
+    <h2>{bankName}</h2>
+  ),
 }));
 
 const { useDraftStore } = await import("@/store");
@@ -63,4 +66,24 @@ it("shows the blue change badge for edits to a file opened by link and removes i
   expect(badge).toHaveClass("text-primary");
   act(() => useDraftStore.getState().resetFileToRemote(filePath));
   expect(row.querySelector('[data-slot="badge"]')).toBeNull();
+});
+
+it("hides the bank header until a file is chosen without a GitHub token", async () => {
+  userToken = null;
+  try {
+    render(
+      <MemoryRouter initialEntries={["/repo/zenmoney/sms-formats/main"]}>
+        <Routes>
+          <Route
+            element={<SourceWorkspace />}
+            path="/repo/:owner/:repo/main"
+          />
+        </Routes>
+      </MemoryRouter>
+    );
+    await screen.findByText("experiment.chooseFile");
+    expect(screen.queryByRole("heading")).toBeNull();
+  } finally {
+    userToken = "test-token";
+  }
 });
