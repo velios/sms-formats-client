@@ -1,4 +1,5 @@
 import { get, update } from "idb-keyval";
+
 import type { CheckedSourceHead, RepoRef, SourceTarget } from "@/domain/types";
 import {
   fetchSourceHead,
@@ -27,7 +28,7 @@ function headStorageKey(repository: RepoRef, source: SourceTarget): string {
 
 export async function getCheckedSourceHead(
   repository: RepoRef,
-  source: SourceTarget
+  source: SourceTarget,
 ): Promise<CheckedSourceHead | undefined> {
   return await Promise.resolve()
     .then(() => get<CheckedSourceHead>(headStorageKey(repository, source)))
@@ -35,7 +36,7 @@ export async function getCheckedSourceHead(
 }
 
 export async function resolveSourceHead(
-  request: SourceHeadRequest
+  request: SourceHeadRequest,
 ): Promise<CheckedSourceHead> {
   const authVersion = getGitHubAuthChangeVersion();
   const key = headStorageKey(request.repository, request.source);
@@ -59,7 +60,7 @@ export async function resolveSourceHead(
       authVersion !== getGitHubAuthChangeVersion() ||
       (previous && previous.checkedAt > head.checkedAt)
         ? previous
-        : head
+        : head,
     );
   }
   return head;

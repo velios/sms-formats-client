@@ -15,7 +15,7 @@ export function decodeSmsPayload(payload: string): string | null {
   try {
     const bytes = Uint8Array.from(
       atob(payload.replaceAll("-", "+").replaceAll("_", "/")),
-      (char) => char.charCodeAt(0)
+      (char) => char.charCodeAt(0),
     );
     const sms = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     return encodeSmsPayload(sms) === payload ? sms : null;

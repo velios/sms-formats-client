@@ -23,13 +23,13 @@ export interface CorpusSyncConfig {
 }
 
 export function createCorpusSync(
-  config: CorpusSyncConfig
+  config: CorpusSyncConfig,
 ): () => Promise<Snapshot | null> {
   const { repoSlug, branch, dir, token, onSkip, onFreshnessError, fetchImpl } =
     config;
 
   async function freshness<T>(
-    check: () => Promise<Conditional<T>>
+    check: () => Promise<Conditional<T>>,
   ): Promise<Conditional<T>> {
     try {
       return await check();
@@ -55,7 +55,7 @@ export function createCorpusSync(
         etag: mainEtag,
         token,
         fetchImpl,
-      })
+      }),
     );
     let mainMoved = false;
     if (mainResult.status === "modified") {
@@ -71,7 +71,7 @@ export function createCorpusSync(
         etag: pullsEtag,
         token,
         fetchImpl,
-      })
+      }),
     );
     let prsMoved = false;
     if (pullsResult.status === "modified") {
@@ -82,7 +82,7 @@ export function createCorpusSync(
 
     // Retry unfinished refs even after a 304.
     const pendingRefs = openPrs.some(
-      (pr) => fetchedHeads.get(pr.number) !== pr.headSha
+      (pr) => fetchedHeads.get(pr.number) !== pr.headSha,
     );
     if (!(mainMoved || prsMoved || pendingRefs) && built) {
       return null;
@@ -99,7 +99,7 @@ export function createCorpusSync(
       return null;
     }
     const readyPrs = openPrs.filter(
-      (pr) => fetchedHeads.get(pr.number) === pr.headSha
+      (pr) => fetchedHeads.get(pr.number) === pr.headSha,
     );
     const formats = buildCorpus(checkout, readyPrs, (pr, error) => {
       fetchedHeads.delete(pr.number);

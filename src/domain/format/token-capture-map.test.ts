@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { analyzeRegexPattern } from "./pattern-analysis";
 import type { RegexMatchResult } from "./regex";
 import { testRegex } from "./regex";
@@ -236,14 +237,14 @@ describe("resolveTokenMatchRange", () => {
     // Pattern: ^(\d+) руб\.$   Test: "1000 руб."
     const { tokens, captureGroupMap, matchResult } = setup(
       "^(\\d+) руб\\.$",
-      "1000 руб."
+      "1000 руб.",
     );
     // Find \d token (inside group 1)
     const digitIdx = tokens.findIndex((t) => t.raw === "\\d");
     const range = resolveTokenMatchRange(
       digitIdx,
       captureGroupMap,
-      matchResult
+      matchResult,
     );
     // Group 1 captures "1000" at positions 0..4
     expect(range).toEqual({ start: 0, end: 4 });
@@ -253,7 +254,7 @@ describe("resolveTokenMatchRange", () => {
     // Pattern: hello (\d+)$   Test: "hello 42"
     const { tokens, captureGroupMap, matchResult } = setup(
       "hello (\\d+)$",
-      "hello 42"
+      "hello 42",
     );
     // Tokenizer combines "hello " into a single literal token at index 0
     const literalIdx = tokens.findIndex((t) => t.raw === "hello ");
@@ -261,7 +262,7 @@ describe("resolveTokenMatchRange", () => {
     const range = resolveTokenMatchRange(
       literalIdx,
       captureGroupMap,
-      matchResult
+      matchResult,
     );
     // Gap before group 1: "hello " → [0, 6)
     expect(range).toEqual({ start: 0, end: 6 });
@@ -271,7 +272,7 @@ describe("resolveTokenMatchRange", () => {
     // Pattern: ^(\d+) руб\.   Test: "1000 руб."
     const { tokens, captureGroupMap, matchResult } = setup(
       "^(\\d+) руб\\.",
-      "1000 руб."
+      "1000 руб.",
     );
     // Tokenizer combines " руб" into a single literal token
     const rubIdx = tokens.findIndex((t) => t.raw === " руб");
@@ -285,7 +286,7 @@ describe("resolveTokenMatchRange", () => {
     // Pattern: ^(\d+) - (\w+)$   Test: "100 - abc"
     const { tokens, captureGroupMap, matchResult } = setup(
       "^(\\d+) - (\\w+)$",
-      "100 - abc"
+      "100 - abc",
     );
     // Tokenizer combines " - " into a single literal token between groups
     const gapIdx = tokens.findIndex((t) => t.raw === " - ");
@@ -314,7 +315,7 @@ describe("resolveTokenMatchRange", () => {
     const { captureGroupMap, matchResult } = setup("^(\\d+)$", "42");
     expect(resolveTokenMatchRange(-1, captureGroupMap, matchResult)).toBeNull();
     expect(
-      resolveTokenMatchRange(999, captureGroupMap, matchResult)
+      resolveTokenMatchRange(999, captureGroupMap, matchResult),
     ).toBeNull();
   });
 
@@ -323,14 +324,14 @@ describe("resolveTokenMatchRange", () => {
     // Group 1 is optional and won't match; group 2 captures "abc"
     const { tokens, captureGroupMap, matchResult } = setup(
       "^(\\d+)?(\\w+)$",
-      "abc"
+      "abc",
     );
     // Token inside group 1 (e.g. \d)
     const digitIdx = tokens.findIndex((t) => t.raw === "\\d");
     const range = resolveTokenMatchRange(
       digitIdx,
       captureGroupMap,
-      matchResult
+      matchResult,
     );
     expect(range).toBeNull();
   });
@@ -339,14 +340,14 @@ describe("resolveTokenMatchRange", () => {
     // Pattern: ^((\d+)-(\w+))$   Test: "123-abc"
     const { tokens, captureGroupMap, matchResult } = setup(
       "^((\\d+)-(\\w+))$",
-      "123-abc"
+      "123-abc",
     );
     // \d token is inside group 2 (innermost)
     const digitIdx = tokens.findIndex((t) => t.raw === "\\d");
     const range = resolveTokenMatchRange(
       digitIdx,
       captureGroupMap,
-      matchResult
+      matchResult,
     );
     // Group 2 captures "123" → [0, 3)
     expect(range).toEqual({ start: 0, end: 3 });
@@ -356,7 +357,7 @@ describe("resolveTokenMatchRange", () => {
     // Pattern: ^((\d+)-(\w+))$   Test: "123-abc"
     const { tokens, captureGroupMap, matchResult } = setup(
       "^((\\d+)-(\\w+))$",
-      "123-abc"
+      "123-abc",
     );
     // "-" literal belongs to outer group 1
     const dashIdx = tokens.findIndex((t) => t.raw === "-");

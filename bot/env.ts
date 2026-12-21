@@ -43,7 +43,7 @@ export function loadBotEnv(): BotEnv {
       process.env.RECOGNITION_BOT_CHECKOUT_DIR || ".cache/sms-formats-main",
     githubToken: process.env.GITHUB_READONLY_TOKEN || undefined,
     freshnessTtlMs: Number(
-      process.env.RECOGNITION_BOT_FRESHNESS_TTL_MS ?? "45000"
+      process.env.RECOGNITION_BOT_FRESHNESS_TTL_MS ?? "45000",
     ),
   };
 }

@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { get, set } from "idb-keyval";
+
 import type { RepoRef } from "@/domain/types";
 import { fetchFileContent } from "@/infrastructure/github";
 import { queryClient } from "@/lib/query-client";
@@ -60,7 +61,7 @@ export function getFileContent(params: FileRevision): string | undefined {
 }
 
 export function cacheFileContent(
-  params: FileRevision & { content: string }
+  params: FileRevision & { content: string },
 ): void {
   queryClient.setQueryData(fileContentOptions(params).queryKey, params.content);
   void Promise.resolve()
@@ -73,7 +74,7 @@ export function loadFileContent(params: FileRevision): Promise<string> {
 }
 
 export async function loadFileContents(
-  params: Omit<FileRevision, "filePath"> & { filePaths: string[] }
+  params: Omit<FileRevision, "filePath"> & { filePaths: string[] },
 ) {
   const contents = new Map<string, string>();
   let cachedCount = 0;
@@ -86,7 +87,7 @@ export async function loadFileContents(
           cachedCount += 1;
         }
         contents.set(filePath, await loadFileContent(revision));
-      })
+      }),
     );
   }
   return {
@@ -100,12 +101,12 @@ export async function loadRevisionBlobs(
   commitSha: string,
   filePaths: string[],
   repository: RepoRef,
-  fetchBlobs: typeof import("./github").fetchBlobsByRef
+  fetchBlobs: typeof import("./github").fetchBlobsByRef,
 ): Promise<import("./github").BlobFetchResult[]> {
   const paths = [...new Set(filePaths)];
   const pendingPaths = paths.filter((filePath) => {
     const state = queryClient.getQueryState(
-      fileContentOptions({ repository, filePath, commitSha }).queryKey
+      fileContentOptions({ repository, filePath, commitSha }).queryKey,
     );
     return state?.data === undefined && state?.fetchStatus !== "fetching";
   });
@@ -120,15 +121,15 @@ export async function loadRevisionBlobs(
           ...fileContentOptions({ repository, filePath, commitSha }),
           queryFn: async () => {
             const result = (await loadBatch()).find(
-              (item) => item.path === filePath
+              (item) => item.path === filePath,
             );
             if (result?.status === "loaded") {
               await Promise.resolve()
                 .then(() =>
                   set(
                     revisionStorageKey({ repository, filePath, commitSha }),
-                    result.text
-                  )
+                    result.text,
+                  ),
                 )
                 .catch(() => undefined);
               return result.text;
@@ -144,6 +145,6 @@ export async function loadRevisionBlobs(
         }
         throw error;
       }
-    })
+    }),
   );
 }

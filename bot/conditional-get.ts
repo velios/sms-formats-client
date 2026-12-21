@@ -1,6 +1,5 @@
 export type Conditional<T> =
-  | { status: "not-modified" }
-  | { status: "modified"; etag?: string; body: T };
+  { status: "not-modified" } | { status: "modified"; etag?: string; body: T };
 
 export interface ConditionalGetOptions {
   etag?: string;
@@ -10,7 +9,7 @@ export interface ConditionalGetOptions {
 
 export async function conditionalGet<T>(
   url: string,
-  options: ConditionalGetOptions = {}
+  options: ConditionalGetOptions = {},
 ): Promise<Conditional<T>> {
   const { etag, token, fetchImpl = fetch } = options;
   const response = await fetchImpl(url, {
@@ -26,7 +25,7 @@ export async function conditionalGet<T>(
   }
   if (!response.ok) {
     throw new Error(
-      `GitHub GET ${url} failed: ${response.status} ${response.statusText}`
+      `GitHub GET ${url} failed: ${response.status} ${response.statusText}`,
     );
   }
   return {

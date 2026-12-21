@@ -1,12 +1,12 @@
 export function decodeRequestedFileValue(
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
 ): string | null {
   return searchParams.get("file") || null;
 }
 
 export function buildSelectionSearch(
   searchParams: URLSearchParams,
-  filePath: string | null
+  filePath: string | null,
 ): string {
   const nextSearchParams = new URLSearchParams(searchParams);
   if (filePath) {

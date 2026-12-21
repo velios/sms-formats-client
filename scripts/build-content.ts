@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 import { join } from "node:path";
+
 import snippetData from "../src/content/regex-snippets.toml";
 import { snippetSchema } from "../src/features/snippet-library/schema.ts";
 
@@ -16,7 +17,7 @@ async function buildDocument(slug: string) {
   ).markdown?.html;
   if (typeof markdownHtml !== "function") {
     fail(
-      "Bun.markdown.html is unavailable; use the Bun version in .bun-version."
+      "Bun.markdown.html is unavailable; use the Bun version in .bun-version.",
     );
   }
   const md = await Bun.file(join(contentDir, `${slug}.md`)).text();
@@ -35,14 +36,14 @@ async function buildSnippets() {
       fail(
         `snippet #${index} is invalid: ${parsed.error.issues
           .map((issue) => `${issue.path.join(".")} ${issue.message}`)
-          .join("; ")}`
+          .join("; ")}`,
       );
     }
     try {
       new RegExp(parsed.data.pattern);
     } catch (error) {
       fail(
-        `snippet #${index} pattern is not a valid regex (${parsed.data.pattern}): ${(error as Error).message}`
+        `snippet #${index} pattern is not a valid regex (${parsed.data.pattern}): ${(error as Error).message}`,
       );
     }
     return { id: `${parsed.data.group}-${index}`, ...parsed.data };
@@ -60,11 +61,11 @@ const [cookbook, rules, snippets] = await Promise.all([
 await Promise.all([
   Bun.write(
     join(contentDir, "cookbook-snippets.generated.json"),
-    JSON.stringify({ ...cookbook, ...snippets })
+    JSON.stringify({ ...cookbook, ...snippets }),
   ),
   Bun.write(
     join(contentDir, "format-rules.generated.json"),
-    JSON.stringify(rules)
+    JSON.stringify(rules),
   ),
 ]);
 await Bun.write(
@@ -82,8 +83,8 @@ export const FORMAT_RULES_HTML = rules.html;
 export const FORMAT_RULES_MARKDOWN = rules.markdown;
 export const REGEX_SNIPPETS = catalog.snippets;
 export const SNIPPETS_TOML = catalog.toml;
-`
+`,
 );
 process.stdout.write(
-  "build-content: generated cookbook + format rules + snippet catalog\n"
+  "build-content: generated cookbook + format rules + snippet catalog\n",
 );

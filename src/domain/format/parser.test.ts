@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { FORMAT_TEMPLATE, parseFormatFile, serializeFormat } from "./parser";
 
 describe("parseFormatFile", () => {
@@ -44,7 +45,7 @@ describe("parseFormatFile", () => {
     expect(result.parseIssues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: "MISSING_COLUMNS" }),
-      ])
+      ]),
     );
   });
 
@@ -54,7 +55,7 @@ describe("parseFormatFile", () => {
     expect(result.parseIssues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: "MISSING_EXAMPLE" }),
-      ])
+      ]),
     );
   });
 
@@ -64,7 +65,7 @@ describe("parseFormatFile", () => {
     expect(result.parseIssues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: "MISSING_REGEX" }),
-      ])
+      ]),
     );
   });
 
@@ -105,14 +106,14 @@ describe("serializeFormat", () => {
   it("produces canonical format output", () => {
     const result = serializeFormat("^(.*)$", ["comment"], ["Sample SMS text"]);
     expect(result).toBe(
-      "^(.*)$\n\n-----COLUMNS-----\ncomment\n\n-----EXAMPLE-----\nSample SMS text\n"
+      "^(.*)$\n\n-----COLUMNS-----\ncomment\n\n-----EXAMPLE-----\nSample SMS text\n",
     );
   });
 
   it("serializes multiple examples", () => {
     const result = serializeFormat("^(.*)$", ["comment"], ["Ex1", "Ex2"]);
     expect(result).toContain(
-      "-----EXAMPLE-----\nEx1\n\n-----EXAMPLE-----\nEx2\n"
+      "-----EXAMPLE-----\nEx1\n\n-----EXAMPLE-----\nEx2\n",
     );
   });
 
@@ -120,7 +121,7 @@ describe("serializeFormat", () => {
     const result = serializeFormat(
       "^(\\d+)(.+)$",
       ["outcome", "payee"],
-      ["100 Shop"]
+      ["100 Shop"],
     );
     expect(result).toContain("outcome;payee");
   });
@@ -141,13 +142,13 @@ describe("round-trip", () => {
     const original = serializeFormat(
       "^(\\d+) руб\\. (.+)$",
       ["outcome", "payee"],
-      ["1000 руб. Магазин", "500 руб. Аптека"]
+      ["1000 руб. Магазин", "500 руб. Аптека"],
     );
     const parsed = parseFormatFile(original, "test.txt");
     const reserialized = serializeFormat(
       parsed.regex,
       parsed.columns,
-      parsed.examples
+      parsed.examples,
     );
     expect(reserialized).toBe(original);
   });
@@ -167,7 +168,7 @@ it.each(["", "A\n", "\nA\n\n", " A "])(
     expect(parsed.regex).toBe(regex);
     expect(parsed.examples).toEqual([example, example]);
     expect(serializeFormat(parsed.regex, parsed.columns, parsed.examples)).toBe(
-      original
+      original,
     );
-  }
+  },
 );

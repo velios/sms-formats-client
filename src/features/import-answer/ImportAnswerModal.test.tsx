@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import {
   fireEvent,
   render,
@@ -6,7 +7,9 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+
 import { setTestGlobal } from "@/test-globals";
+
 import { parseAnswer } from "./core";
 import amexAnswer from "./fixtures/amex-us.response.txt?raw";
 import sberAnswer from "./fixtures/sber-ru.response.txt?raw";
@@ -27,7 +30,7 @@ function bodiesOf(answer: string): Map<string, string> {
     parsed.changes.map((change) => [
       change.path,
       "старое\\s+(\\d+)\n\n-----COLUMNS-----\noutcome\n\n-----EXAMPLE-----\nстарый пример",
-    ])
+    ]),
   );
 }
 
@@ -60,7 +63,7 @@ function fakeDraftStore(params: {
 
 function renderModal(
   answer: string,
-  options: { editedPaths?: Set<string>; bankPath?: string } = {}
+  options: { editedPaths?: Set<string>; bankPath?: string } = {},
 ) {
   const bodies = bodiesOf(answer);
   const draft = fakeDraftStore({ bodies, editedPaths: options.editedPaths });
@@ -77,7 +80,7 @@ function renderModal(
       prNumber={1002}
       repository={{ owner: "zenmoney", repo: "sms-formats" }}
       sourceRefName="head-sha"
-    />
+    />,
   );
   // Parsing happens on paste — there is no separate "parse" step.
   const field = screen.getByRole("textbox");
@@ -99,7 +102,9 @@ beforeAll(async () => {
     clear: () => stored.clear(),
   });
   // i18n reads localStorage while being evaluated, so it is loaded late.
-  await (await import("@/i18n")).i18nReady;
+  await (
+    await import("@/i18n")
+  ).i18nReady;
 });
 
 beforeEach(() => {
@@ -117,7 +122,7 @@ describe("ImportAnswerModal: a real answer", () => {
     expect(options[0]).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Текст ответа вне блоков")).toBeInTheDocument();
     expect(
-      screen.getByText(/Прошёл по всем 12 форматам из PR/)
+      screen.getByText(/Прошёл по всем 12 форматам из PR/),
     ).toBeInTheDocument();
   });
 
@@ -128,7 +133,7 @@ describe("ImportAnswerModal: a real answer", () => {
     expect(screen.getByText("10 изменённых")).toBeInTheDocument();
     expect(screen.getByText("4 удалённых")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Записать в черновики" })
+      screen.getByRole("button", { name: "Записать в черновики" }),
     ).toBeEnabled();
   });
 
@@ -142,7 +147,7 @@ describe("ImportAnswerModal: a real answer", () => {
 
     expect(screen.getByText("удалён")).toBeInTheDocument();
     expect(
-      screen.getByText("Файл удаляется. Причина от агента:")
+      screen.getByText("Файл удаляется. Причина от агента:"),
     ).toBeInTheDocument();
     expect(screen.getByText("Действующее тело файла")).toBeInTheDocument();
   });
@@ -154,10 +159,10 @@ describe("ImportAnswerModal: a real answer", () => {
     renderModal(sberAnswer, { editedPaths: edited });
 
     expect(
-      screen.getByText("1 файл перезапишет вашу правку")
+      screen.getByText("1 файл перезапишет вашу правку"),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByText("Импорт перезапишет вашу ручную правку").length
+      screen.getAllByText("Импорт перезапишет вашу ручную правку").length,
     ).toBeGreaterThan(0);
   });
 
@@ -166,21 +171,21 @@ describe("ImportAnswerModal: a real answer", () => {
       renderModal(sberAnswer);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Записать в черновики" })
+      screen.getByRole("button", { name: "Записать в черновики" }),
     );
 
     await waitFor(() =>
-      expect(screen.getByText("Записано в черновики")).toBeInTheDocument()
+      expect(screen.getByText("Записано в черновики")).toBeInTheDocument(),
     );
     expect(applied).toHaveLength(10);
     expect(deleted).toHaveLength(4);
     expect(calculateIntersections).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Пересечения пересчитаны.")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "К черновикам" })
+      screen.getByRole("button", { name: "К черновикам" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Записать в черновики" })
+      screen.queryByRole("button", { name: "Записать в черновики" }),
     ).not.toBeInTheDocument();
   });
 });
@@ -190,11 +195,11 @@ describe("ImportAnswerModal: degenerate answers", () => {
     renderModal(amexAnswer);
 
     expect(
-      screen.getByText("Ответ разобран — файлов в нём нет")
+      screen.getByText("Ответ разобран — файлов в нём нет"),
     ).toBeInTheDocument();
     expect(screen.getByText("Записывать нечего.")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Записать в черновики" })
+      screen.getByRole("button", { name: "Записать в черновики" }),
     ).toBeDisabled();
     expect(within(manifest()).getAllByRole("option")).toHaveLength(1);
   });
@@ -203,14 +208,14 @@ describe("ImportAnswerModal: degenerate answers", () => {
     renderModal(sberAnswer.split("\n").slice(0, 95).join("\n"));
 
     expect(
-      screen.getByText("Ответ оборвался — импортировать нечего")
+      screen.getByText("Ответ оборвался — импортировать нечего"),
     ).toBeInTheDocument();
     expect(screen.getByText(/строка 90/)).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Записать в черновики" })
+      screen.getByRole("button", { name: "Записать в черновики" }),
     ).toBeDisabled();
     expect(
-      screen.getByText(/Прошёл по всем 12 форматам из PR/)
+      screen.getByText(/Прошёл по всем 12 форматам из PR/),
     ).toBeInTheDocument();
   });
 
@@ -228,15 +233,15 @@ describe("ImportAnswerModal: degenerate answers", () => {
     renderModal(answer);
 
     expect(
-      screen.getByText("Ответ трогает файлы за пределами банка")
+      screen.getByText("Ответ трогает файлы за пределами банка"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/в корне банка может лежать только senders.txt/)
+      screen.getByText(/в корне банка может лежать только senders.txt/),
     ).toBeInTheDocument();
     expect(screen.getByText(/другой банк/)).toBeInTheDocument();
     expect(within(manifest()).getAllByText("за границей")).toHaveLength(2);
     expect(
-      screen.getByRole("button", { name: "Записать в черновики" })
+      screen.getByRole("button", { name: "Записать в черновики" }),
     ).toBeDisabled();
 
     // The text stays in the field so the offending line can be fixed in place.

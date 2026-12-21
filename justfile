@@ -11,7 +11,7 @@ default:
 build:
   @bun run build
 
-# Собрать standalone Linux-бинарь бота (dist-bot/sms-formats-bot)
+# Собрать standalone-бинарь бота для текущей платформы (dist-bot/sms-formats-bot)
 build-bot:
   @bun run bot:build
 

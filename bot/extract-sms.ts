@@ -38,7 +38,7 @@ function stripMentions(text: string, entities: MessageEntityLike[]): string {
 
 function matchSmsToken(
   remainder: string,
-  allowBotSuffix: boolean
+  allowBotSuffix: boolean,
 ): { matched: boolean; payload: string } {
   const re = allowBotSuffix
     ? /^\/sms(@zenmoneysms_bot)?(\s+|$)/i

@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 import { isBankFormatFilePath } from "@/domain/format";
 import type { RepoRef } from "@/domain/types";
 import { loadFileContents } from "@/infrastructure/file-content";
+
 import {
   type AnswerChange,
   classifyPathViolation,
   isImportablePath,
+  parseAnswer,
   type ParsedAnswer,
   type PathViolation,
-  parseAnswer,
 } from "./core";
 
 export interface ImportAnswerDraftEntry {
@@ -24,13 +26,13 @@ export interface ImportAnswerDraftStore {
     filePath: string,
     content: string,
     baseSha: string,
-    headContent: string | null
+    headContent: string | null,
   ) => void;
   applyUserEdit: (
     filePath: string,
     content: string,
     baseSha: string,
-    headContent: string | null
+    headContent: string | null,
   ) => void;
   markDeleted: (filePath: string) => void;
 }
@@ -62,7 +64,7 @@ interface LoadBodiesParams {
 }
 
 async function loadBodiesFromCache(
-  params: LoadBodiesParams
+  params: LoadBodiesParams,
 ): Promise<Map<string, string>> {
   const { paths, repository, refName } = params;
   return (
@@ -106,7 +108,7 @@ const NO_BODIES: ReadonlyMap<string, string> = new Map();
 function collectImportBaselines(
   paths: string[],
   draftStore: ImportAnswerDraftStore,
-  existingPaths: ReadonlySet<string>
+  existingPaths: ReadonlySet<string>,
 ) {
   const known = new Map<string, string>();
   const toFetch: string[] = [];
@@ -125,7 +127,7 @@ function collectImportBaselines(
 }
 
 export function useImportAnswer(
-  params: UseImportAnswerParams
+  params: UseImportAnswerParams,
 ): UseImportAnswerResult {
   const {
     bankPath,
@@ -146,7 +148,7 @@ export function useImportAnswer(
     useState<ReadonlyMap<string, string>>(NO_BODIES);
   const [isLoadingBodies, setIsLoadingBodies] = useState(false);
   const [loadError, setLoadError] = useState<ImportAnswerLoadError | null>(
-    null
+    null,
   );
   const [isWriting, setIsWriting] = useState(false);
   const [summary, setSummary] = useState<ImportAnswerSummary | null>(null);
@@ -162,7 +164,7 @@ export function useImportAnswer(
 
   const parsed = useMemo(
     () => (text.trim() === "" ? null : parseAnswer(text)),
-    [text]
+    [text],
   );
   const changes = parsed?.status === "parsed" ? parsed.changes : NO_CHANGES;
 
@@ -174,7 +176,7 @@ export function useImportAnswer(
           change.path,
           isImportablePath(change.path, bankPath)
             ? null
-            : classifyPathViolation(change.path, bankPath)
+            : classifyPathViolation(change.path, bankPath),
         );
       }
     }
@@ -183,12 +185,12 @@ export function useImportAnswer(
 
   const hasViolations = useMemo(
     () => [...violationByPath.values()].some((violation) => violation !== null),
-    [violationByPath]
+    [violationByPath],
   );
 
   const affectedPaths = useMemo(
     () => [...new Set(changes.map((change) => change.path))],
-    [changes]
+    [changes],
   );
   const affectedPathsKey = affectedPaths.join("\n");
 
@@ -216,7 +218,7 @@ export function useImportAnswer(
     const { known, toFetch } = collectImportBaselines(
       paths,
       draftStoreRef.current,
-      existingPathsRef.current
+      existingPathsRef.current,
     );
 
     if (toFetch.length === 0) {
@@ -280,7 +282,7 @@ export function useImportAnswer(
         headContent,
         existsAtHead: existingPaths.has(change.path),
         overwritesManualEdit: Boolean(
-          draft && (draft.content !== draft.headContent || draft.isDeleted)
+          draft && (draft.content !== draft.headContent || draft.isDeleted),
         ),
         supersededBelow: lastIndexByPath.get(change.path) !== index,
         violation: violationByPath.get(change.path) ?? null,
@@ -290,7 +292,7 @@ export function useImportAnswer(
 
   const violatedRows = useMemo(
     () => rows.filter((row) => row.violation !== null),
-    [rows]
+    [rows],
   );
 
   const overwriteCount = useMemo(
@@ -298,9 +300,9 @@ export function useImportAnswer(
       new Set(
         rows
           .filter((row) => row.overwritesManualEdit)
-          .map((row) => row.change.path)
+          .map((row) => row.change.path),
       ).size,
-    [rows]
+    [rows],
   );
 
   const canImport =
@@ -327,14 +329,14 @@ export function useImportAnswer(
           change.path,
           change.content,
           baseSha,
-          headContent
+          headContent,
         );
       } else {
         draftStore.ensureDraft(
           change.path,
           headContent ?? "",
           baseSha,
-          headContent
+          headContent,
         );
         draftStore.markDeleted(change.path);
       }
@@ -349,8 +351,8 @@ export function useImportAnswer(
         ].filter(
           (path) =>
             isBankFormatFilePath(path, bankPath) &&
-            !draftStore.getDraft(path)?.isDeleted
-        )
+            !draftStore.getDraft(path)?.isDeleted,
+        ),
       );
     }
 

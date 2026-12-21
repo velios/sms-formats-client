@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import {
   type GroupSelectionState,
   initialGroupSelectionState,
@@ -19,7 +20,7 @@ const SELECTED_2: GroupSelectionState = { selectedIndex: 2, armed: false };
 describe("reduceGroupSelection / toggle", () => {
   it("selects a group from nothing", () => {
     expect(
-      reduce(initialGroupSelectionState, { type: "toggle", index: 3 })
+      reduce(initialGroupSelectionState, { type: "toggle", index: 3 }),
     ).toEqual({ selectedIndex: 3, armed: false });
   });
 
@@ -76,7 +77,7 @@ describe("reduceGroupSelection / selection survives the snippet insert", () => {
     const after = reduce(
       SELECTED_2,
       { type: "armReplace" },
-      { type: "regexChanged" }
+      { type: "regexChanged" },
     );
     expect(after).toEqual({ selectedIndex: 2, armed: false });
   });
@@ -86,7 +87,7 @@ describe("reduceGroupSelection / selection survives the snippet insert", () => {
       SELECTED_2,
       { type: "armReplace" },
       { type: "regexChanged" },
-      { type: "regexChanged" }
+      { type: "regexChanged" },
     );
     expect(after).toEqual({ selectedIndex: null, armed: false });
   });

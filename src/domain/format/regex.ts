@@ -12,7 +12,7 @@ export interface RegexMatchResult {
 }
 
 type ExecMatchWithIndices = RegExpExecArray & {
-  indices?: Array<[number, number] | undefined>;
+  indices?: ([number, number] | undefined)[];
 };
 
 export function normalizeSmsText(text: string): string {
@@ -85,7 +85,7 @@ function buildNormalizedTextMapping(text: string): NormalizedTextMapping {
   const trailingMatch = collapsed.match(/\s+$/);
   const trimEnd = Math.max(
     trimStart,
-    collapsed.length - (trailingMatch ? trailingMatch[0].length : 0)
+    collapsed.length - (trailingMatch ? trailingMatch[0].length : 0),
   );
   const nfcMapping = buildNfcMapping(collapsed.slice(trimStart, trimEnd));
   const normalized = nfcMapping.normalized;
@@ -117,7 +117,7 @@ function findGroupBounds(
   value: string,
   fallbackCursor: number,
   matchStart: number,
-  matchEnd: number
+  matchEnd: number,
 ): { start: number; end: number } {
   if (!value) {
     return { start: fallbackCursor, end: fallbackCursor };
@@ -142,7 +142,7 @@ function extractMatchGroups(
   supportsIndices: boolean,
   testStr: string,
   matchStart: number,
-  matchEnd: number
+  matchEnd: number,
 ): RegexMatchResult["groups"] {
   const groups: RegexMatchResult["groups"] = [];
   let fallbackCursor = matchStart;
@@ -178,7 +178,7 @@ export function testRegex(pattern: string, testStr: string): RegexMatchResult {
 
   const mapping = buildNormalizedTextMapping(testStr);
   const normalized = mapping.normalized;
-  const match = compiled.regex.exec(normalized) as ExecMatchWithIndices | null;
+  const match = compiled.regex.exec(normalized);
   if (!match) {
     return emptyMatchResult();
   }
@@ -193,7 +193,7 @@ export function testRegex(pattern: string, testStr: string): RegexMatchResult {
     compiled.supportsIndices,
     normalized,
     normMatchStart,
-    normMatchEnd
+    normMatchEnd,
   );
 
   return {
@@ -207,7 +207,7 @@ export function testRegex(pattern: string, testStr: string): RegexMatchResult {
       start: mapping.toOriginal(group.start),
       end: mapping.toOriginal(
         group.end,
-        group.start === group.end ? "start" : "end"
+        group.start === group.end ? "start" : "end",
       ),
     })),
     error: null,
@@ -242,7 +242,7 @@ function depthZeroBoundaryTokenIndices(tokens: RegexPatternToken[]): number[] {
 
 export function recognitionProgress(
   pattern: string,
-  sms: string
+  sms: string,
 ): RecognitionProgress | null {
   if (!pattern) {
     return null;
@@ -271,10 +271,8 @@ export function recognitionProgress(
     if (!compiled.regex) {
       continue;
     }
-    const match = compiled.regex.exec(
-      normalized
-    ) as ExecMatchWithIndices | null;
-    if (!match || match[0] == null) {
+    const match = compiled.regex.exec(normalized);
+    if (match?.[0] == null) {
       continue;
     }
     const start = match.index ?? 0;
@@ -297,7 +295,7 @@ export function recognitionProgress(
     best.supportsIndices,
     normalized,
     best.start,
-    best.end
+    best.end,
   );
 
   return {
@@ -310,7 +308,7 @@ export function recognitionProgress(
       start: mapping.toOriginal(group.start),
       end: mapping.toOriginal(
         group.end,
-        group.start === group.end ? "start" : "end"
+        group.start === group.end ? "start" : "end",
       ),
     })),
     textExhausted: best.end === normalized.length,

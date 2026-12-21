@@ -3,6 +3,7 @@ import { Children, type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { create } from "zustand";
+
 import { Button } from "@/components/ui/button";
 
 const usePanelResizeStore = create<{
@@ -60,7 +61,7 @@ export function ResizablePanels({
       160,
       available -
         (side === "left" ? 480 : 320) -
-        (container.current?.children[1]?.clientWidth ?? 12)
+        (container.current?.children[1]?.clientWidth ?? 12),
     );
     const next = value < 100 ? 32 : Math.min(maximum, Math.max(160, value));
     if (next > 32) {
@@ -129,7 +130,7 @@ export function ResizablePanels({
               }
               resize(
                 drag.current.width +
-                  (event.clientX - drag.current.x) * (side === "left" ? 1 : -1)
+                  (event.clientX - drag.current.x) * (side === "left" ? 1 : -1),
               );
             }}
             onPointerUp={() => {

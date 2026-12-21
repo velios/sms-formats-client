@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import type { FileEntry } from "@/domain/types";
 import type { WorkspaceSession } from "@/store/workspace-session";
 import { setTestGlobal } from "@/test-globals";
+
 import type { WorkspaceSessionController as WorkspaceSessionControllerType } from "./workspace-session";
 
 (() => {
@@ -38,9 +40,8 @@ mock.module("@/infrastructure/file-content", () => ({
 
 const { useDraftStore, useSourceStore, waitForDraftStoreHydration } =
   await import("@/store");
-const { loadWorkspaceSession, saveWorkspaceSession } = await import(
-  "@/store/workspace-session"
-);
+const { loadWorkspaceSession, saveWorkspaceSession } =
+  await import("@/store/workspace-session");
 const { WorkspaceSessionController } = await import("./workspace-session");
 
 const repository = { owner: "zenmoney", repo: "sms-formats" };
@@ -107,7 +108,7 @@ describe("workspace lifecycle", () => {
     mocks.resolve
       .mockReset()
       .mockImplementation(async (prNumber: number) =>
-        session("head", prNumber)
+        session("head", prNumber),
       );
     mocks.freshness
       .mockReset()
@@ -147,7 +148,7 @@ describe("workspace lifecycle", () => {
       expect(mocks.content).toHaveBeenCalledTimes(1);
       await controller.checkFreshness();
       expect(mocks.freshness).toHaveBeenCalledTimes(1);
-    }
+    },
   );
 
   it.each([
@@ -294,7 +295,7 @@ describe("workspace lifecycle", () => {
     expect(useSourceStore.getState().sourceRef?.sha).toBe("latest-A");
     expect(latest.getSnapshot().session?.headSha).toBe("latest-A");
     expect(loadWorkspaceSession(repository, 1)?.session.headSha).toBe(
-      "latest-A"
+      "latest-A",
     );
   });
 
@@ -317,7 +318,7 @@ describe("workspace lifecycle", () => {
       operation: null,
     });
     expect(useDraftStore.getState().draftScopeKey).toBe(
-      "zenmoney/sms-formats:pr:2"
+      "zenmoney/sms-formats:pr:2",
     );
     expect(useSourceStore.getState().error).toBeNull();
   });
@@ -432,7 +433,7 @@ describe("workspace lifecycle", () => {
       error: "recovery-unavailable",
     });
     expect(useDraftStore.getState().getDraft(path)?.baselineHeadSha).toBe(
-      "head"
+      "head",
     );
     await controller.discardAndRefresh();
     expect(controller.getSnapshot().session?.headSha).toBe("head");
@@ -470,7 +471,7 @@ describe("workspace lifecycle", () => {
     mocks.resolve.mockRejectedValueOnce(new Error("offline"));
     expect(await controller.syncPublication(ticket)).toBe(false);
     expect(loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha).toBe(
-      "published"
+      "published",
     );
     expect(controller.getSnapshot()).toMatchObject({
       block: "sync-pending",
@@ -483,7 +484,7 @@ describe("workspace lifecycle", () => {
       session: { headSha: "published" },
     });
     expect(
-      loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha
+      loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha,
     ).toBeUndefined();
     expect(useDraftStore.getState().getDraft(path)).toMatchObject({
       content: "later",
@@ -503,7 +504,7 @@ describe("workspace lifecycle", () => {
     first.recordPublication(ticket, "published");
     await first.syncPublication(ticket);
     expect(loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha).toBe(
-      "published"
+      "published",
     );
     expect(second.getSnapshot().session?.prNumber).toBe(2);
     expect(useSourceStore.getState().sourceRef).toMatchObject({
@@ -613,10 +614,10 @@ describe("workspace lifecycle", () => {
       nextSession: { headSha: "external" },
     });
     expect(useDraftStore.getState().getDraft(path)?.baselineHeadSha).toBe(
-      "published"
+      "published",
     );
     expect(
-      loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha
+      loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha,
     ).toBeUndefined();
   });
 
@@ -635,7 +636,7 @@ describe("workspace lifecycle", () => {
       session: { headSha: "head" },
     });
     expect(loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha).toBe(
-      "published"
+      "published",
     );
     expect(useDraftStore.getState().getDraft(path)).toMatchObject({
       content: "later",
@@ -671,7 +672,7 @@ describe("workspace lifecycle", () => {
     await opening;
     expect(second.getSnapshot().block).toBe("sync-pending");
     expect(loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha).toBe(
-      "published"
+      "published",
     );
     expect(useDraftStore.getState().getDraft(path)).toMatchObject({
       content: "later",
@@ -712,9 +713,9 @@ describe("workspace lifecycle", () => {
       });
       expect(useSourceStore.getState().sourceRef?.sha).toBe("external");
       expect(
-        loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha
+        loadWorkspaceSession(repository, 1)?.pendingPublishedHeadSha,
       ).toBeUndefined();
-    }
+    },
   );
 
   it.each([false, true])(
@@ -753,7 +754,7 @@ describe("workspace lifecycle", () => {
         block: null,
         session: { headSha: "published" },
       });
-    }
+    },
   );
 
   it("drops unchanged old documents on reopen while keeping same-revision document history", async () => {
@@ -831,7 +832,7 @@ it("keeps publishable edits read-only after rights loss and reload, then restore
   expect(second.getSnapshot().experiment).toBe(false);
   expect(second.getSnapshot().session?.writable).toBe(false);
   expect(useDraftStore.getState().draftScopeKey).toBe(
-    "zenmoney/sms-formats:pr:1"
+    "zenmoney/sms-formats:pr:1",
   );
   expect(useDraftStore.getState().getDraft(path)?.content).toBe("edited");
   expect(second.beginPublication()).toBeNull();
@@ -863,14 +864,14 @@ it("switches restored readonly experiments to separate publish scope when rights
   await controller.checkUpdates();
   expect(controller.getSnapshot().experiment).toBe(false);
   expect(useDraftStore.getState().draftScopeKey).toBe(
-    "zenmoney/sms-formats:pr:1"
+    "zenmoney/sms-formats:pr:1",
   );
   expect(useDraftStore.getState().getChangedFiles()).toEqual([]);
   expect(
     useDraftStore
       .getState()
       .getStoredDraftsForScope("experiment:zenmoney/sms-formats:pr:1")[0]
-      ?.content
+      ?.content,
   ).toBe("edited");
 });
 it("retains experiment scope when a readonly PR closes before reload", async () => {
@@ -896,7 +897,7 @@ it("retains experiment scope when a readonly PR closes before reload", async () 
   expect(next.getSnapshot().experiment).toBe(true);
   expect(next.getSnapshot().block).toBe("closed");
   expect(useDraftStore.getState().draftScopeKey).toBe(
-    "experiment:zenmoney/sms-formats:pr:1"
+    "experiment:zenmoney/sms-formats:pr:1",
   );
   expect(useDraftStore.getState().getDraft(path)?.content).toBe("edited");
   expect(next.beginPublication()).toBeNull();

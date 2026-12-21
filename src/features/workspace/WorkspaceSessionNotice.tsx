@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+
 import type {
   WorkspaceSessionController,
   WorkspaceState,
@@ -81,7 +83,7 @@ export function WorkspaceSessionNotice({
 
 function noticeText(
   state: WorkspaceState,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): string | null {
   const status = state.block ?? state.freshness;
   if (status === "stale") {

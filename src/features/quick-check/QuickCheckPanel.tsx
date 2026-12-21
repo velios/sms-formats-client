@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -8,9 +9,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { recognizeSms, regexesBySms, smsesByRegex } from "@/domain/format";
 import type { RepoRef } from "@/domain/types";
 import { useDraftStore, useSourceStore } from "@/store";
+
 import {
-  type LoadedFormat,
   loadBankSnapshot,
+  type LoadedFormat,
 } from "../workspace/bank-snapshot";
 
 export type QuickCheckMode = "template-by-sms" | "sms-by-template";
@@ -101,7 +103,7 @@ function extractFormatFileName(path: string): string {
 }
 
 function sortTemplateBySmsResults(
-  results: TemplateBySmsResult[]
+  results: TemplateBySmsResult[],
 ): TemplateBySmsResult[] {
   const rank: Record<QuickCheckStatus, number> = {
     match: 0,
@@ -120,7 +122,7 @@ function sortTemplateBySmsResults(
 }
 
 function sortSmsByTemplateResults(
-  results: SmsByTemplateResult[]
+  results: SmsByTemplateResult[],
 ): SmsByTemplateResult[] {
   return [...results].sort((a, b) => {
     if (a.status !== b.status) {
@@ -137,13 +139,13 @@ function sortSmsByTemplateResults(
 
 function evaluateTemplateBySms(
   entries: LoadedFormat[],
-  smsText: string
+  smsText: string,
 ): TemplateBySmsEvaluation {
   const entriesWithRegex = entries.filter((entry) => entry.regex);
   const missingRegexCount = entries.length - entriesWithRegex.length;
   const recognitions = regexesBySms(
     entriesWithRegex.map((entry) => entry.regex),
-    smsText
+    smsText,
   );
 
   const evaluated: TemplateBySmsResult[] = entriesWithRegex.map((entry, i) => {
@@ -184,7 +186,7 @@ function evaluateTemplateBySms(
 
 function evaluateSmsByTemplate(
   entries: LoadedFormat[],
-  regex: string
+  regex: string,
 ): SmsByTemplateEvaluation {
   const evaluated: SmsByTemplateResult[] = entries.map((entry) => {
     const { matched } = smsesByRegex(entry.examples, regex);
@@ -205,17 +207,17 @@ function evaluateSmsByTemplate(
 
   const checkedSmsCount = evaluated.reduce(
     (sum, item) => sum + item.totalExamples,
-    0
+    0,
   );
   const matchedSmsCount = evaluated.reduce(
     (sum, item) => sum + item.matchedExamples,
-    0
+    0,
   );
   const matchedFormatsCount = evaluated.filter(
-    (item) => item.status === "match"
+    (item) => item.status === "match",
   ).length;
   const missingExamplesCount = evaluated.filter(
-    (item) => item.totalExamples === 0
+    (item) => item.totalExamples === 0,
   ).length;
 
   return {
@@ -260,10 +262,10 @@ export function QuickCheckPanel({
 
   const [mode, setMode] = useState<QuickCheckMode>(initialMode);
   const [smsText, setSmsText] = useState(
-    activeFormatContext?.activeSmsText ?? ""
+    activeFormatContext?.activeSmsText ?? "",
   );
   const [templateRegex, setTemplateRegex] = useState(
-    activeFormatContext?.regex ?? ""
+    activeFormatContext?.regex ?? "",
   );
   const [isChecking, setIsChecking] = useState(false);
   const [runState, setRunState] = useState<QuickCheckRunState | null>(null);
@@ -286,7 +288,7 @@ export function QuickCheckPanel({
       onOpenFileInApp(filePath);
       onClose();
     },
-    [onClose, onOpenFileInApp]
+    [onClose, onOpenFileInApp],
   );
 
   const handleSwitchMode = useCallback(
@@ -295,15 +297,15 @@ export function QuickCheckPanel({
       setErrorMessage(null);
       if (nextMode === "template-by-sms") {
         setSmsText(
-          (previous) => previous || activeFormatContext?.activeSmsText || ""
+          (previous) => previous || activeFormatContext?.activeSmsText || "",
         );
         return;
       }
       setTemplateRegex(
-        (previous) => previous || activeFormatContext?.regex || ""
+        (previous) => previous || activeFormatContext?.regex || "",
       );
     },
-    [activeFormatContext]
+    [activeFormatContext],
   );
 
   const runQuickCheck = useCallback(async () => {
@@ -331,7 +333,7 @@ export function QuickCheckPanel({
         setErrorMessage(
           t("quickCheck.invalidTemplateRegex", {
             message: templateValidation.error,
-          })
+          }),
         );
         setRunState(null);
         return;
@@ -575,7 +577,7 @@ export function QuickCheckPanel({
       )}
 
       <div className="flex max-h-[420px] flex-col gap-2 overflow-y-auto">
-        {templateBySmsState && templateBySmsState.results.length === 0 && (
+        {templateBySmsState?.results.length === 0 && (
           <div className="text-muted-foreground text-sm">
             {t("quickCheck.noRegexes")}
           </div>
@@ -640,7 +642,7 @@ export function QuickCheckPanel({
           </div>
         ))}
 
-        {smsByTemplateState && smsByTemplateState.results.length === 0 && (
+        {smsByTemplateState?.results.length === 0 && (
           <div className="text-muted-foreground text-sm">
             {t("quickCheck.noFormats")}
           </div>

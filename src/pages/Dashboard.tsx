@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+
 import { PullRequestLabels } from "@/components/PullRequestLabels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +36,7 @@ const dashboardPanelHeaderClassName =
 const dashboardRowClassName = (isActive: boolean) =>
   cn(
     "ui-panel-inset grid cursor-pointer grid-cols-[52px_minmax(0,1fr)_280px_116px] items-center gap-x-4 border-border border-b py-2.5 text-sm",
-    isActive ? "bg-accent text-primary" : "hover:bg-accent"
+    isActive ? "bg-accent text-primary" : "hover:bg-accent",
   );
 
 const dashboardIconLinkClassName =
@@ -58,7 +59,7 @@ function sortPRs(prs: OpenPullRequestItem[] | undefined) {
 
 function getDraftPullRequestNumber(
   sourceRef: string,
-  repository: RepoRef
+  repository: RepoRef,
 ): number | null {
   const prefix = `${repository.owner}/${repository.repo}:pr:`;
   if (!sourceRef.startsWith(prefix)) {
@@ -99,14 +100,14 @@ export function Dashboard() {
 
     const next = new Set<number>();
     for (const [draftScopeKey, scopeDrafts] of Object.entries(
-      draftStore.storedDraftsByScope
+      draftStore.storedDraftsByScope,
     )) {
       const prNumber = getDraftPullRequestNumber(draftScopeKey, repository);
       if (prNumber === null) {
         continue;
       }
       const hasChanges = Object.values(scopeDrafts).some(
-        (draft) => draft.content !== draft.headContent || draft.isDeleted
+        (draft) => draft.content !== draft.headContent || draft.isDeleted,
       );
       if (hasChanges) {
         next.add(prNumber);
@@ -122,7 +123,7 @@ export function Dashboard() {
   ]);
   const localChangedFiles = useMemo(
     () => draftStore.getChangedFiles().map((item) => item.filePath),
-    [draftStore, draftStore.drafts]
+    [draftStore, draftStore.drafts],
   );
   const activePullRequestHasLocalDrafts =
     sourceRef?.type === "pr" && localChangedFiles.length > 0;
@@ -154,7 +155,7 @@ export function Dashboard() {
       (pullRequest) =>
         pullRequest.title.toLowerCase().includes(normalizedQuery) ||
         `#${pullRequest.number}`.includes(normalizedQuery) ||
-        pullRequest.headRef.toLowerCase().includes(normalizedQuery)
+        pullRequest.headRef.toLowerCase().includes(normalizedQuery),
     );
   }, [normalizedQuery, sortedPRs]);
 
@@ -211,14 +212,14 @@ export function Dashboard() {
                 sourceRef?.type === "pr" &&
                 sourceRef.prNumber === pullRequest.number;
               const hasLocalDrafts = pullRequestsWithLocalDrafts.has(
-                pullRequest.number
+                pullRequest.number,
               );
               const localDraftsTitle = t("source.unsavedDraftsInPr", {
                 defaultValue: "You have unsaved local changes in this PR",
               });
               const prUrl = getPullRequestGitHubUrl(
                 pullRequest.number,
-                repository
+                repository,
               );
               return (
                 <div
@@ -229,17 +230,17 @@ export function Dashboard() {
                       buildPullRequestWorkspacePath({
                         repository,
                         prNumber: pullRequest.number,
-                      })
+                      }),
                     )
                   }
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      navigate(
+                      void navigate(
                         buildPullRequestWorkspacePath({
                           repository,
                           prNumber: pullRequest.number,
-                        })
+                        }),
                       );
                     }
                   }}

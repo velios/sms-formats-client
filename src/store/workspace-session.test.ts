@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { setTestGlobal } from "@/test-globals";
 
 import type { WorkspaceSession } from "./workspace-session";
@@ -22,9 +23,8 @@ mock.module("idb-keyval", () => ({
 }));
 
 const { useDraftStore, waitForDraftStoreHydration } = await import("@/store");
-const { loadWorkspaceSession, saveWorkspaceSession } = await import(
-  "./workspace-session"
-);
+const { loadWorkspaceSession, saveWorkspaceSession } =
+  await import("./workspace-session");
 const repository = { owner: "zenmoney", repo: "sms-formats" };
 const session: WorkspaceSession = {
   status: "supported",
@@ -62,7 +62,7 @@ describe("saved workspace revisions", () => {
     });
     expect(loadWorkspaceSession(repository, 123)).toEqual({ session });
     expect(loadWorkspaceSession(repository, 456)?.session.headSha).toBe(
-      "other-head"
+      "other-head",
     );
   });
   it("restores committed SHA and late drafts together from persisted data", async () => {
@@ -80,12 +80,12 @@ describe("saved workspace revisions", () => {
     storage.set("sms-formats-draft-store", record ?? "");
     await useDraftStore.persist.rehydrate();
     expect(loadWorkspaceSession(repository, 123)?.pendingPublishedHeadSha).toBe(
-      "published"
+      "published",
     );
     expect(
       useDraftStore
         .getState()
-        .getStoredDraftsForScope("zenmoney/sms-formats:pr:123")[0]
+        .getStoredDraftsForScope("zenmoney/sms-formats:pr:123")[0],
     ).toMatchObject({
       content: "later",
       baselineHeadSha: "published",

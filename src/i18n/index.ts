@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+
 import { loadData } from "@/content/load-data";
 
 const savedLang =
@@ -17,7 +18,7 @@ export const i18nReady = Promise.all([loadData("ru"), loadData("en")]).then(
       lng: savedLang,
       fallbackLng: "en",
       interpolation: { escapeValue: false },
-    })
+    }),
 );
 
 export default i18n;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { parseFormatFile, serializeFormat } from "./parser";
 import { analyzeRegexPattern } from "./pattern-analysis";
 import {
@@ -11,7 +12,7 @@ import {
 describe("normalizeSmsText", () => {
   it("normalizes canonically equivalent Unicode without compatibility folding", () => {
     expect(
-      normalizeSmsText("\n е\u0308 lu\u0301c \u1100\u1161 \u212b \r")
+      normalizeSmsText("\n е\u0308 lu\u0301c \u1100\u1161 \u212b \r"),
     ).toBe("ё lúc 가 Å");
     expect(normalizeSmsText("１２３ ﬁ")).toBe("１２３ ﬁ");
   });
@@ -56,10 +57,10 @@ describe("testRegex", () => {
       "10",
     ]);
     expect(original.slice(result.matchStart!, result.matchEnd!)).toBe(
-      "е\u0308\r\nlu\u0301c 10"
+      "е\u0308\r\nlu\u0301c 10",
     );
     expect(serializeFormat(parsed.regex, parsed.columns, parsed.examples)).toBe(
-      raw
+      raw,
     );
     expect(testRegex("^е\u0308$", "е\u0308").matched).toBe(false);
   });
@@ -73,7 +74,7 @@ describe("testRegex", () => {
     ]) {
       const result = testRegex(
         `^(${original.normalize("NFC")})(X)$`,
-        `${original}X`
+        `${original}X`,
       );
       expect(result.matched).toBe(true);
       expect(result.groups[0]).toMatchObject({
@@ -142,11 +143,11 @@ describe("testRegex", () => {
     expect(result.groups).toHaveLength(2);
     expect(result.groups[0]).toMatchObject({ value: "1000" });
     expect(original.slice(result.groups[0]!.start, result.groups[0]!.end)).toBe(
-      "1000"
+      "1000",
     );
     expect(result.groups[1]).toMatchObject({ value: "Магазин" });
     expect(original.slice(result.groups[1]!.start, result.groups[1]!.end)).toBe(
-      "Магазин"
+      "Магазин",
     );
   });
 
@@ -171,7 +172,7 @@ describe("testRegex", () => {
   it("keeps correct offsets for repeated captured values", () => {
     const result = testRegex(
       "^([A-Z]{3})\\s+([0-9.]+)\\s+([A-Z]{3})$",
-      "EUR 10.00 EUR"
+      "EUR 10.00 EUR",
     );
     expect(result.matched).toBe(true);
     expect(result.groups).toHaveLength(3);
@@ -194,7 +195,7 @@ describe("recognitionProgress", () => {
     const original = " \nе\u0308 10 tail";
     const progress = recognitionProgress("^(ё) (10) missing$", original)!;
     expect(original.slice(progress.prefixStart, progress.prefixEnd)).toBe(
-      "е\u0308 10"
+      "е\u0308 10",
     );
     expect(progress.groups[0]).toMatchObject({ value: "ё", start: 2, end: 4 });
     expect(progress.groups[1]).toMatchObject({ value: "10", start: 5, end: 7 });
@@ -218,7 +219,7 @@ describe("recognitionProgress", () => {
     expect(sms.slice(0, progress!.prefixStart)).toBe("123123");
     // B covers up to and including the captured amount.
     expect(sms.slice(progress!.prefixStart, progress!.prefixEnd)).toBe(
-      "Soma/ Summa 49 500.00"
+      "Soma/ Summa 49 500.00",
     );
     // C = " XXXXX" is the unrecognized tail, so text is not exhausted.
     expect(progress!.textExhausted).toBe(false);
@@ -228,7 +229,7 @@ describe("recognitionProgress", () => {
     expect(pattern.slice(0, progress!.prefixPatternEnd)).toBe(pattern);
     expect(progress!.groups[0]?.value).toBe("49 500.00");
     expect(
-      sms.slice(progress!.groups[0]!.start, progress!.groups[0]!.end)
+      sms.slice(progress!.groups[0]!.start, progress!.groups[0]!.end),
     ).toBe("49 500.00");
   });
 
@@ -265,12 +266,12 @@ describe("recognitionProgress", () => {
     const original = "Pokupka\n1000 rub\nMagazin XXX";
     const progress = recognitionProgress(
       "^Pokupka (\\d+) rub (Shop)",
-      original
+      original,
     );
     expect(progress).not.toBeNull();
     expect(progress!.groups[0]).toMatchObject({ value: "1000" });
     expect(
-      original.slice(progress!.groups[0]!.start, progress!.groups[0]!.end)
+      original.slice(progress!.groups[0]!.start, progress!.groups[0]!.end),
     ).toBe("1000");
   });
 
@@ -303,7 +304,7 @@ describe("analyzeRegexPattern", () => {
     const explanation = analyzeRegexPattern("^\\d{5}$");
     expect(explanation.canHighlightPattern).toBe(true);
     expect(explanation.patternTokens.map((token) => token.raw).join("")).toBe(
-      "^\\d{5}$"
+      "^\\d{5}$",
     );
   });
 
@@ -315,7 +316,7 @@ describe("analyzeRegexPattern", () => {
         raw: "(",
         start: 0,
         end: 1,
-      })
+      }),
     );
   });
 
@@ -333,7 +334,7 @@ describe("analyzeRegexPattern", () => {
   it("supports russian locale output", () => {
     const explanation = analyzeRegexPattern("^\\d{5}$", "ru");
     expect(explanation.patternTokens[1]?.description.toLowerCase()).toContain(
-      "циф"
+      "циф",
     );
   });
 });

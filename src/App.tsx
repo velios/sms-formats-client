@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router-dom";
+
 import { AppHeader } from "./components/AppHeader";
 import { Dashboard } from "./pages/Dashboard";
 import { PullRequestShortcut } from "./pages/PullRequestShortcut";
@@ -8,7 +9,7 @@ import { PullRequestShortcut } from "./pages/PullRequestShortcut";
 const BankWorkspace = lazy(() =>
   import("./pages/BankWorkspace").then((module) => ({
     default: module.BankWorkspace,
-  }))
+  })),
 );
 
 export function App() {

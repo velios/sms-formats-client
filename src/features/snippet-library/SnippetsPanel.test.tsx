@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
+
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type * as React from "react";
 
@@ -25,7 +26,7 @@ mock.module("@/components/ui/status-badge", () => ({
 }));
 
 mock.module("@/lib/utils", () => ({
-  cn: (...values: Array<string | false | null | undefined>) =>
+  cn: (...values: (string | false | null | undefined)[]) =>
     values.filter(Boolean).join(" "),
 }));
 
@@ -47,7 +48,7 @@ describe("SnippetsPanel", () => {
     const before = getInsertButtons().length;
 
     fireEvent.click(
-      screen.getByRole("button", { name: "snippets.groups.balance" })
+      screen.getByRole("button", { name: "snippets.groups.balance" }),
     );
 
     const after = getInsertButtons().length;
@@ -60,7 +61,7 @@ describe("SnippetsPanel", () => {
     const before = getInsertButtons().length;
 
     fireEvent.click(
-      screen.getByRole("button", { name: "snippets.groups.balance" })
+      screen.getByRole("button", { name: "snippets.groups.balance" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "snippets.allGroups" }));
 
@@ -80,11 +81,11 @@ describe("SnippetsPanel", () => {
     render(<SnippetsPanel onInsert={onInsert} />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "snippets.groups.currency" })
+      screen.getByRole("button", { name: "snippets.groups.currency" }),
     );
     const card = screen.getByText("([A-Z]{3})").closest("div")!;
     fireEvent.click(
-      within(card).getByRole("button", { name: "snippets.insert" })
+      within(card).getByRole("button", { name: "snippets.insert" }),
     );
 
     expect(onInsert).toHaveBeenCalledWith("([A-Z]{3})");

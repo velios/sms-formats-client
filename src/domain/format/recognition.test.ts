@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import {
   compileRegexes,
   recognizeSms,
@@ -15,7 +16,7 @@ describe("recognizeSms", () => {
     expect(recognizeSms(regex, original).matched).toBe(true);
     expect(regexesBySms([regex], original)[0]?.matched).toBe(true);
     expect(
-      recognizeWithCompiled(compileRegexes([regex]), original)[0]?.matched
+      recognizeWithCompiled(compileRegexes([regex]), original)[0]?.matched,
     ).toBe(true);
     expect(smsesByRegex(examples, regex).matched).toEqual([true, true]);
     expect(examples).toEqual(["lu\u0301c", "lúc"]);
@@ -54,7 +55,7 @@ describe("recognizeSms", () => {
 
   it("recognizes over normalized text, matching multiline SMS like the device", () => {
     expect(
-      recognizeSms("^PAY (\\d+) at (.+)$", "PAY 100\nat Shop").matched
+      recognizeSms("^PAY (\\d+) at (.+)$", "PAY 100\nat Shop").matched,
     ).toBe(true);
   });
 });
@@ -63,7 +64,7 @@ describe("regexesBySms", () => {
   it("returns a result per regex aligned by index", () => {
     const results = regexesBySms(
       ["^PAY (\\d+)$", "^REFUND (\\d+)$", "[broken"],
-      "PAY 100"
+      "PAY 100",
     );
     expect(results).toEqual([
       { matched: true, error: null },
@@ -142,7 +143,7 @@ describe("recognizeWithCompiled", () => {
     const regexes = ["^PAY (\\d+)$", "", "[broken", "^REFUND$"];
     const sms = "PAY 100";
     expect(recognizeWithCompiled(compileRegexes(regexes), sms)).toEqual(
-      regexesBySms(regexes, sms)
+      regexesBySms(regexes, sms),
     );
   });
 });
@@ -150,7 +151,7 @@ describe("recognizeWithCompiled", () => {
 describe("smsesByRegex", () => {
   it("returns a single error and aligned matches for many SMS", () => {
     expect(
-      smsesByRegex(["PAY 100", "REFUND 50", "PAY 7"], "^PAY (\\d+)$")
+      smsesByRegex(["PAY 100", "REFUND 50", "PAY 7"], "^PAY (\\d+)$"),
     ).toEqual({
       error: null,
       matched: [true, false, true],

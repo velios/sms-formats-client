@@ -1,6 +1,6 @@
 import { parseFormatFile } from "./parser";
 
-export type ExamplePositions = Array<number | null>;
+export type ExamplePositions = (number | null)[];
 
 export interface RawEditRange {
   start: number;
@@ -8,7 +8,7 @@ export interface RawEditRange {
 }
 
 export function initialExamplePositions(
-  content: string | null
+  content: string | null,
 ): ExamplePositions {
   return content === null
     ? []
@@ -18,7 +18,7 @@ export function initialExamplePositions(
 function markerOffsets(content: string): number[] {
   return Array.from(
     content.matchAll(/^[^\S\n]*-----EXAMPLE-----[^\S\n]*$/gm),
-    (match) => match.index
+    (match) => match.index,
   );
 }
 
@@ -27,7 +27,7 @@ function unchangedMarkerOffset(
   start: number,
   suffixStart: number,
   lengthDifference: number,
-  sameCount: boolean
+  sameCount: boolean,
 ): number {
   if (offset >= suffixStart) {
     return offset + lengthDifference;
@@ -39,11 +39,11 @@ function alignChangedSections(
   oldCount: number,
   newCount: number,
   matches: Map<number, number>,
-  positions: ExamplePositions
+  positions: ExamplePositions,
 ): ExamplePositions {
   const result = Array.from(
     { length: newCount },
-    (_, index) => positions[matches.get(index) ?? -1] ?? null
+    (_, index) => positions[matches.get(index) ?? -1] ?? null,
   );
   const used = new Set(matches.values());
   let start = 0;
@@ -55,7 +55,7 @@ function alignChangedSections(
     const oldEnd = matches.get(end) ?? oldCount;
     const remaining = Array.from(
       { length: Math.max(0, oldEnd - oldStart) },
-      (_, index) => oldStart + index
+      (_, index) => oldStart + index,
     ).filter((index) => !used.has(index));
     // Align edits within their retained neighbours; surplus insertions stay local.
     const shift = Math.max(0, end - start - remaining.length);
@@ -73,7 +73,7 @@ export function reconcileExamplePositions(
   previous: string,
   next: string,
   positions: ExamplePositions,
-  edit?: RawEditRange
+  edit?: RawEditRange,
 ): ExamplePositions {
   if (previous === next) {
     return [...positions];
@@ -114,7 +114,7 @@ export function reconcileExamplePositions(
       start,
       next.length - end,
       previous.length - next.length,
-      oldMarkers.length === newMarkers.length
+      oldMarkers.length === newMarkers.length,
     );
     const oldIndex = oldMarkers.indexOf(oldOffset);
     if (oldIndex < 0 || used.has(oldIndex)) {
@@ -129,7 +129,7 @@ export function reconcileExamplePositions(
     }
     const oldIndex = oldExamples.findLastIndex(
       (example, candidate) =>
-        !used.has(candidate) && example === newExamples[index]
+        !used.has(candidate) && example === newExamples[index],
     );
     if (oldIndex >= 0) {
       used.add(oldIndex);
@@ -140,7 +140,7 @@ export function reconcileExamplePositions(
     oldExamples.length,
     newExamples.length,
     assigned,
-    positions
+    positions,
   );
 }
 

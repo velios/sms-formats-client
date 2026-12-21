@@ -1,12 +1,14 @@
 import { describe, expect, it } from "bun:test";
+
 import {
   type AnswerProblemKind,
   classifyPathViolation,
   isImportablePath,
-  type PathViolation,
   parseAnswer,
+  type PathViolation,
 } from "@/features/import-answer/core";
 import { buildPromptPackage } from "@/features/prompt-package/core";
+
 // The three real answers of the corpus (`.agents/research/agent-response-corpus/`,
 // gathered in #23). `.agents/` is gitignored, so the answers are copied in here
 // verbatim — otherwise these tests would only run on the machine that has the
@@ -17,7 +19,7 @@ import sberAnswer from "./fixtures/sber-ru.response.txt?raw";
 
 const BANK_PATH = "src/СберБанк-ru_4624";
 
-function kinds(problems: Array<{ kind: AnswerProblemKind }>) {
+function kinds(problems: { kind: AnswerProblemKind }[]) {
   return problems.map((problem) => problem.kind);
 }
 
@@ -92,7 +94,7 @@ describe("parseAnswer: problems that lose a block", () => {
 
   it("keeps the prose of a broken answer readable", () => {
     const parsed = parseAnswer(
-      'Не стал трогать остальные форматы.\n\n<file path="a.txt">\nтело'
+      'Не стал трогать остальные форматы.\n\n<file path="a.txt">\nтело',
     );
     expect(parsed.status).toBe("broken");
     expect(parsed.prose).toBe("Не стал трогать остальные форматы.");
@@ -111,7 +113,7 @@ describe("parseAnswer: problems that do not break the import", () => {
 
   it("names a duplicate path but keeps both blocks", () => {
     const parsed = parseAnswer(
-      `<file path="${bank}">\nпервое\n</file>\n<file path="${bank}">\nвторое\n</file>`
+      `<file path="${bank}">\nпервое\n</file>\n<file path="${bank}">\nвторое\n</file>`,
     );
     expect(parsed.status).toBe("parsed");
     if (parsed.status !== "parsed") {
@@ -123,7 +125,7 @@ describe("parseAnswer: problems that do not break the import", () => {
 
   it("names a write and a delete of the same path as a conflict", () => {
     const parsed = parseAnswer(
-      `<file path="${bank}">\nтело\n</file>\n<delete path="${bank}">\nдубль\n</delete>`
+      `<file path="${bank}">\nтело\n</file>\n<delete path="${bank}">\nдубль\n</delete>`,
     );
     expect(parsed.status).toBe("parsed");
     expect(kinds(parsed.problems)).toEqual(["conflicting-path"]);
@@ -131,7 +133,7 @@ describe("parseAnswer: problems that do not break the import", () => {
 
   it("recognizes <rename> and refuses it without losing the rest", () => {
     const parsed = parseAnswer(
-      `<rename from="a.txt" to="b.txt">\nимя устарело\n</rename>\n<file path="${bank}">\nтело\n</file>`
+      `<rename from="a.txt" to="b.txt">\nимя устарело\n</rename>\n<file path="${bank}">\nтело\n</file>`,
     );
     expect(parsed.status).toBe("parsed");
     if (parsed.status !== "parsed") {
@@ -147,7 +149,7 @@ describe("parseAnswer: order of the answer is the order of applying", () => {
   it("keeps blocks in answer order, so the last block on a path wins", () => {
     const path = `${BANK_PATH}/senders.txt`;
     const parsed = parseAnswer(
-      `<file path="${path}">\nстарое\n</file>\nПередумал.\n<file path="${path}">\nновое\n</file>`
+      `<file path="${path}">\nстарое\n</file>\nПередумал.\n<file path="${path}">\nновое\n</file>`,
     );
     expect(parsed.status).toBe("parsed");
     if (parsed.status !== "parsed") {
@@ -158,7 +160,7 @@ describe("parseAnswer: order of the answer is the order of applying", () => {
       parsed.changes.map((change) => [
         change.path,
         change.kind === "write" ? change.content : null,
-      ])
+      ]),
     );
     expect(applied.get(path)).toBe("новое");
   });
@@ -176,7 +178,7 @@ describe("parseAnswer: the corpus", () => {
     expect(byKind.filter((kind) => kind === "write")).toHaveLength(10);
     expect(byKind.filter((kind) => kind === "delete")).toHaveLength(4);
     expect(
-      parsed.changes.every((change) => change.path.startsWith(BANK_PATH))
+      parsed.changes.every((change) => change.path.startsWith(BANK_PATH)),
     ).toBe(true);
     const deletion = parsed.changes.find((change) => change.kind === "delete");
     expect(deletion?.kind === "delete" && deletion.reason).toBeTruthy();
@@ -239,7 +241,7 @@ describe("the boundary of what may be written", () => {
 
   it("does not accept the bank folder of another bank as its own", () => {
     expect(
-      isImportablePath(`${BANK_PATH}/senders.txt`, "src/Halyk Bank-kz_15")
+      isImportablePath(`${BANK_PATH}/senders.txt`, "src/Halyk Bank-kz_15"),
     ).toBe(false);
   });
 });

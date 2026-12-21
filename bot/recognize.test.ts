@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+
 import { compileRegexes } from "@/domain/format";
+
 import type { CorpusFormat } from "./corpus";
 import { type CompiledCorpus, recognize } from "./recognize";
 

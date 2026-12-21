@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
+
 import type { FormatIntersectionStat } from "@/domain/format";
 import type { LoadedFormat } from "@/features/workspace/bank-snapshot";
+
 import {
   buildIntersectionScope,
   buildLoadedFormatFromEditorContext,
@@ -12,7 +14,7 @@ import {
 
 function makeEntry(
   filePath: string,
-  overrides: Partial<LoadedFormat> = {}
+  overrides: Partial<LoadedFormat> = {},
 ): LoadedFormat {
   return {
     filePath,
@@ -26,7 +28,7 @@ function makeEntry(
 
 function makeStat(
   filePath: string,
-  intersectingFormatPaths: string[]
+  intersectingFormatPaths: string[],
 ): FormatIntersectionStat {
   return {
     filePath,
@@ -140,7 +142,7 @@ describe("resolveIntersectionScopeFiles", () => {
         scope: null,
         allFormatFiles: ["a.txt"],
         deletedFormatFiles: new Set(),
-      })
+      }),
     ).toBeNull();
   });
 
@@ -153,7 +155,7 @@ describe("resolveIntersectionScopeFiles", () => {
         },
         allFormatFiles: ["b.txt", "a.txt", "deleted.txt"],
         deletedFormatFiles: new Set(["deleted.txt"]),
-      })
+      }),
     ).toEqual(["a.txt", "b.txt"]);
   });
 });

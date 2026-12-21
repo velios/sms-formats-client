@@ -18,8 +18,8 @@ import {
   loadWorkspaceSession,
   type SavedWorkspaceSession,
   saveWorkspaceSession,
-  type WorkspaceSession,
   workspaceScope,
+  type WorkspaceSession,
 } from "@/store/workspace-session";
 
 export type WorkspaceBlock =
@@ -37,12 +37,7 @@ export interface WorkspaceState {
   nextSession: WorkspaceSession | null;
   block: WorkspaceBlock | null;
   operation:
-    | "opening"
-    | "checking"
-    | "discarding"
-    | "publishing"
-    | "syncing"
-    | null;
+    "opening" | "checking" | "discarding" | "publishing" | "syncing" | null;
   error: string | null;
 }
 
@@ -59,17 +54,17 @@ function errorMessage(error: unknown): string {
 function revisionChanges(
   bankPath: string,
   baseTree: FileEntry[],
-  tree: FileEntry[]
+  tree: FileEntry[],
 ): WorkspaceSession["changedFiles"] {
   const before = new Map(
     baseTree
       .filter((entry) => entry.type === "blob")
-      .map((entry) => [entry.path, entry.sha])
+      .map((entry) => [entry.path, entry.sha]),
   );
   const after = new Map(
     tree
       .filter((entry) => entry.type === "blob")
-      .map((entry) => [entry.path, entry.sha])
+      .map((entry) => [entry.path, entry.sha]),
   );
   const changedFiles: WorkspaceSession["changedFiles"] = [];
   for (const path of new Set([...before.keys(), ...after.keys()])) {
@@ -172,7 +167,7 @@ export class WorkspaceSessionController {
 
   private async prepare(
     session: WorkspaceSession,
-    generation: number
+    generation: number,
   ): Promise<FileEntry[] | null> {
     const source = useSourceStore.getState();
     const canReuse =
@@ -199,12 +194,11 @@ export class WorkspaceSessionController {
         const stored = useDraftStore
           .getState()
           .getStoredDraftsForScope(
-            this.state.experiment ? this.experimentKey : this.scopeKey
+            this.state.experiment ? this.experimentKey : this.scopeKey,
           )
           .find((draft) => draft.filePath === selected);
         if (
-          !stored ||
-          stored.headContent === null ||
+          stored?.headContent == null ||
           stored.baselineHeadSha !== session.headSha
         ) {
           await loadFileContent({
@@ -228,13 +222,13 @@ export class WorkspaceSessionController {
       discard?: boolean;
       pendingPublishedHeadSha?: string;
       completedPublicationSha?: string;
-    } = {}
+    } = {},
   ): boolean {
     const { discard, pendingPublishedHeadSha, completedPublicationSha } =
       options;
     const pending = loadWorkspaceSession(
       this.repository,
-      this.prNumber
+      this.prNumber,
     )?.pendingPublishedHeadSha;
     if (
       pending &&
@@ -255,7 +249,7 @@ export class WorkspaceSessionController {
     }
     const activeDrafts = useDraftStore.getState();
     const changedPaths = new Set(
-      activeDrafts.getChangedFiles().map((draft) => draft.filePath)
+      activeDrafts.getChangedFiles().map((draft) => draft.filePath),
     );
     for (const draft of activeDrafts.drafts.values()) {
       if (
@@ -290,7 +284,7 @@ export class WorkspaceSessionController {
 
   observeResolution(
     ticket: PublicationTicket,
-    resolution: PullRequestWorkspaceResolution
+    resolution: PullRequestWorkspaceResolution,
   ): void {
     if (!this.isPublicationCurrent(ticket)) {
       return;
@@ -358,7 +352,7 @@ export class WorkspaceSessionController {
               ...(reading ? { operation: null } : {}),
             });
           }
-        }
+        },
       );
       const saved = loadWorkspaceSession(this.repository, this.prNumber);
       if (saved?.pendingPublishedHeadSha && !this.state.session) {
@@ -373,7 +367,7 @@ export class WorkspaceSessionController {
       const resolution = await resolvePullRequestWorkspace(
         this.prNumber,
         this.repository,
-        { forceFresh: true }
+        { forceFresh: true },
       );
       if (!this.isCurrent(generation)) {
         return;
@@ -393,13 +387,13 @@ export class WorkspaceSessionController {
   private async openResolved(
     resolution: PullRequestWorkspaceResolution,
     saved: SavedWorkspaceSession | null,
-    generation: number
+    generation: number,
   ): Promise<void> {
     if (saved?.pendingPublishedHeadSha && resolution.status === "supported") {
       await this.syncResolved(
         resolution,
         generation,
-        saved.pendingPublishedHeadSha
+        saved.pendingPublishedHeadSha,
       );
       return;
     }
@@ -467,7 +461,7 @@ export class WorkspaceSessionController {
     try {
       const latest = await fetchPullRequestFreshness(
         this.prNumber,
-        this.repository
+        this.repository,
       );
       if (!this.isCurrent(generation)) {
         return;
@@ -497,7 +491,6 @@ export class WorkspaceSessionController {
       ? this.refresh(true)
       : Promise.resolve();
 
-  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Lifecycle commands preserve publication receipts and draft scopes across permission changes.
   private async refresh(discard: boolean): Promise<void> {
     if (
       loadWorkspaceSession(this.repository, this.prNumber)
@@ -520,7 +513,7 @@ export class WorkspaceSessionController {
       const resolution = await resolvePullRequestWorkspace(
         this.prNumber,
         this.repository,
-        { forceFresh: true }
+        { forceFresh: true },
       );
       if (!this.isCurrent(generation)) {
         return;
@@ -533,7 +526,7 @@ export class WorkspaceSessionController {
         await this.openResolved(
           resolution,
           loadWorkspaceSession(this.repository, this.prNumber),
-          generation
+          generation,
         );
         return;
       }
@@ -607,7 +600,7 @@ export class WorkspaceSessionController {
   private async syncResolved(
     resolution: WorkspaceSession,
     generation: number,
-    publishedSha: string
+    publishedSha: string,
   ): Promise<boolean> {
     const saved = loadWorkspaceSession(this.repository, this.prNumber);
     if (resolution.headSha !== publishedSha && this.hasDrafts()) {
@@ -640,7 +633,7 @@ export class WorkspaceSessionController {
     const tree = await this.prepare(resolution, generation);
     return Boolean(
       tree &&
-        this.apply(resolution, tree, { completedPublicationSha: publishedSha })
+      this.apply(resolution, tree, { completedPublicationSha: publishedSha }),
     );
   }
 
@@ -661,7 +654,7 @@ export class WorkspaceSessionController {
       const resolution = await resolvePullRequestWorkspace(
         this.prNumber,
         this.repository,
-        { forceFresh: true }
+        { forceFresh: true },
       );
       if (!this.isCurrent(generation)) {
         return false;
@@ -673,7 +666,7 @@ export class WorkspaceSessionController {
       const applied = await this.syncResolved(
         resolution,
         generation,
-        saved.pendingPublishedHeadSha
+        saved.pendingPublishedHeadSha,
       );
       await waitForDraftPersistence();
       return applied;
@@ -692,7 +685,7 @@ export class WorkspaceSessionController {
 
 function latestResolutionExperiment(
   resolution: PullRequestWorkspaceResolution,
-  saved: SavedWorkspaceSession | null
+  saved: SavedWorkspaceSession | null,
 ): boolean {
   const session =
     resolution.status === "supported" ? resolution : saved?.session;
@@ -702,7 +695,7 @@ function latestResolutionExperiment(
     useDraftStore
       .getState()
       .getStoredDraftsForScope(
-        workspaceScope(session.repository, session.prNumber)
+        workspaceScope(session.repository, session.prNumber),
       ).length
   ) {
     return false;

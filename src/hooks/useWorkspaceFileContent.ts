@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { fileContentOptions } from "@/infrastructure/file-content";
 import { queryClient } from "@/lib/query-client";
 import { useDraftStore, useSourceStore } from "@/store";
@@ -11,7 +12,7 @@ export function useWorkspaceFileContent(params: {
   const repository = useSourceStore((state) => state.repository);
   const headSha = useSourceStore((state) => state.sourceRef?.sha);
   const draft = useDraftStore((state) =>
-    params.contentRefName ? undefined : state.drafts.get(params.filePath)
+    params.contentRefName ? undefined : state.drafts.get(params.filePath),
   );
   const refName = params.contentRefName ?? draft?.baselineHeadSha ?? headSha;
   const query = useQuery(
@@ -23,7 +24,7 @@ export function useWorkspaceFileContent(params: {
       }),
       enabled: Boolean(refName) && params.enabled !== false && !draft,
     },
-    queryClient
+    queryClient,
   );
   return {
     ...query,

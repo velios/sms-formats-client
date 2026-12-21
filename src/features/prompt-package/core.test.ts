@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { parseAnswer } from "@/features/import-answer/core";
 import {
   buildPromptPackage,
@@ -63,7 +64,7 @@ function buildPackage(overrides: Partial<PromptPackageInput> = {}) {
 
 function tagsInOrder(text: string): string[] {
   return Array.from(
-    text.matchAll(/^<(legend|docs|intersections|files[^>]*|task)>$/gm)
+    text.matchAll(/^<(legend|docs|intersections|files[^>]*|task)>$/gm),
   ).map((match) => match[1] ?? "");
 }
 
@@ -130,7 +131,7 @@ describe("buildPromptPackage text", () => {
     const { text } = buildPackage();
 
     expect(text.startsWith(`<legend>\n${LEGEND_VERBATIM}\n</legend>`)).toBe(
-      true
+      true,
     );
   });
 
@@ -149,7 +150,7 @@ describe("buildPromptPackage text", () => {
     });
 
     expect(text).toContain(
-      '<file path="banks/tinkoff/formats/a.txt">\n^Оплата (?<sum>\\d+) & <карта>\n</file>'
+      '<file path="banks/tinkoff/formats/a.txt">\n^Оплата (?<sum>\\d+) & <карта>\n</file>',
     );
   });
 
@@ -171,7 +172,7 @@ describe("buildPromptPackage text", () => {
       expect(text).toContain(content);
       expect(text).toContain(`«${example}»`);
       expect(text).toContain(
-        `${BANK_PATH}/formats/a.txt → ${BANK_PATH}/formats/b.txt`
+        `${BANK_PATH}/formats/a.txt → ${BANK_PATH}/formats/b.txt`,
       );
       expect(text).toContain("example_no_match):\n  (нет)");
       expect(text).toContain("кроме запрета изменять EXAMPLE");
@@ -213,7 +214,7 @@ describe("buildPromptPackage text", () => {
   it("imports blocks wrapped in an xml code fence with raw Unicode", () => {
     const body = "^Баланс (\\S+)\n\n-----EXAMPLE-----\n9000.64р  Баланс: 1";
     const parsed = parseAnswer(
-      `Отчёт\n\n\`\`\`xml\n<file path="src/Банк_ID/formats/Новый.txt">\n${body}\n</file>\n\`\`\`\n`
+      `Отчёт\n\n\`\`\`xml\n<file path="src/Банк_ID/formats/Новый.txt">\n${body}\n</file>\n\`\`\`\n`,
     );
 
     expect(parsed.status).toBe("parsed");
@@ -253,7 +254,7 @@ describe("buildPromptPackage text", () => {
       expect(parsed.changes).toEqual([
         expect.objectContaining({ kind: "delete", path, reason: "" }),
       ]);
-    }
+    },
   );
 
   it("puts the task text into the task block", () => {
@@ -267,7 +268,7 @@ describe("buildPromptPackage intersections", () => {
   function intersectionsBlock(text: string): string {
     return text.slice(
       text.indexOf("<intersections>"),
-      text.indexOf("</intersections>") + "</intersections>".length
+      text.indexOf("</intersections>") + "</intersections>".length,
     );
   }
 
@@ -300,14 +301,14 @@ describe("buildPromptPackage intersections", () => {
     });
 
     expect(intersectionsBlock(text)).toContain(
-      `${BANK_PATH}/formats/a.txt → ${BANK_PATH}/formats/b.txt\n  «СБП: Перевод Ольга В. Списано 10000 р.»`
+      `${BANK_PATH}/formats/a.txt → ${BANK_PATH}/formats/b.txt\n  «СБП: Перевод Ольга В. Списано 10000 р.»`,
     );
     // Directed metric: b.txt does not recognize the example of a.txt.
     expect(intersectionsBlock(text)).not.toContain(
-      `${BANK_PATH}/formats/b.txt → `
+      `${BANK_PATH}/formats/b.txt → `,
     );
     expect(intersectionsBlock(text)).toContain(
-      "Примеры, не распознанные собственным regex (example_no_match):\n  (нет)"
+      "Примеры, не распознанные собственным regex (example_no_match):\n  (нет)",
     );
   });
 
@@ -343,7 +344,7 @@ describe("buildPromptPackage intersections", () => {
     });
 
     expect(intersectionsBlock(text)).toContain(
-      `example_no_match):\n  ${BANK_PATH}/formats/a.txt\n    «REFUND 5»`
+      `example_no_match):\n  ${BANK_PATH}/formats/a.txt\n    «REFUND 5»`,
     );
   });
 });

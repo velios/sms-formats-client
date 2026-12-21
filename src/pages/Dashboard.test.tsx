@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { render, screen, waitFor } from "@testing-library/react";
 
 const mocks = (() => {
@@ -60,7 +61,7 @@ const mocks = (() => {
         acc[draft.sourceRef] = scopeDrafts;
         return acc;
       },
-      {}
+      {},
     );
 
   return {
@@ -97,7 +98,7 @@ mock.module("@/store", () => {
         mocks.state.currentDraftFiles.map((file, index) => [
           `${file.filePath}:${index}`,
           file,
-        ])
+        ]),
       );
     },
     get storedDraftsByScope() {
@@ -106,9 +107,9 @@ mock.module("@/store", () => {
         Object.entries(grouped).map(([scopeKey, drafts]) => [
           scopeKey,
           Object.fromEntries(
-            (drafts ?? []).map((draft) => [draft.filePath, draft])
+            (drafts ?? []).map((draft) => [draft.filePath, draft]),
           ),
-        ])
+        ]),
       );
     },
     getChangedFiles: () => mocks.state.currentDraftFiles,
@@ -123,7 +124,7 @@ mock.module("@/store", () => {
         sourceChangedFiles: typeof mocks.state.sourceChangedFiles;
         repository: typeof mocks.state.repository;
         banks: typeof mocks.state.banks;
-      }) => unknown
+      }) => unknown,
     ) =>
       selector({
         sourceRef: mocks.state.sourceRef,
@@ -205,14 +206,14 @@ describe("Dashboard", () => {
     expect(
       screen.getByRole("textbox", {
         name: "Search pull requests",
-      })
+      }),
     ).toHaveClass("bg-card");
     expect(screen.getByRole("link", { name: "PR #123" })).toHaveAttribute(
       "href",
-      "https://github.com/zenmoney/sms-formats/pull/123"
+      "https://github.com/zenmoney/sms-formats/pull/123",
     );
     expect(
-      screen.getByTitle("You have unsaved local changes in this PR")
+      screen.getByTitle("You have unsaved local changes in this PR"),
     ).toBeInTheDocument();
   });
 
@@ -295,7 +296,7 @@ describe("Dashboard", () => {
 
     await waitFor(() => {
       expect(
-        screen.getAllByTitle("You have unsaved local changes in this PR")
+        screen.getAllByTitle("You have unsaved local changes in this PR"),
       ).toHaveLength(2);
     });
   });

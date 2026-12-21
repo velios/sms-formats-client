@@ -1,11 +1,12 @@
 import { describe, expect, it } from "bun:test";
+
 import type { ParsedFormat } from "../types";
 import { checkCrossFormatCollisions, validateFormat } from "./index";
 
 function makeParsed(
   regex: string,
   columns: string[],
-  examples: string[]
+  examples: string[],
 ): ParsedFormat {
   return {
     regex,
@@ -29,7 +30,7 @@ describe("validateFormat", () => {
     expect(issues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: "INVALID_REGEX" }),
-      ])
+      ]),
     );
   });
 
@@ -39,7 +40,7 @@ describe("validateFormat", () => {
     expect(issues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: "EXAMPLE_NO_MATCH" }),
-      ])
+      ]),
     );
   });
 
@@ -49,7 +50,7 @@ describe("validateFormat", () => {
     expect(issues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: "GROUP_COUNT_MISMATCH" }),
-      ])
+      ]),
     );
   });
 
@@ -59,7 +60,7 @@ describe("validateFormat", () => {
     expect(issues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ code: "INVALID_COLUMN" }),
-      ])
+      ]),
     );
   });
 
@@ -75,7 +76,7 @@ describe("validateFormat", () => {
     const parsed = makeParsed(
       "^(\\d+) (\\w+) (\\d+\\.\\d+) (\\w+)$",
       ["outcome", "instrument", "av_balance", "acc_instrument"],
-      ["10 EUR 100.50 EUR"]
+      ["10 EUR 100.50 EUR"],
     );
     const issues = validateFormat(parsed, "test.txt");
     const colIssues = issues.filter((i) => i.code === "INVALID_COLUMN");

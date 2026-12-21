@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, mock } from "bun:test";
+
 import { act, fireEvent, render, screen } from "@testing-library/react";
+
 import { setTestGlobal } from "@/test-globals";
 
 setTestGlobal("localStorage", {
@@ -49,13 +51,13 @@ it.each([false, true])(
       shiftKey: redo,
     });
     expect(useDraftStore.getState().getDraft(path)?.content).toBe(before);
-  }
+  },
 );
 
 it("does not replace a published draft baseline with the previous revision body", () => {
   const view = render(<SendersEditor bankPath="src/Bank" />);
   act(() =>
-    useDraftStore.getState().setDraft(path, "LATER", "published", "COMMITTED")
+    useDraftStore.getState().setDraft(path, "LATER", "published", "COMMITTED"),
   );
   view.rerender(<SendersEditor bankPath="src/Bank" readOnly />);
   expect(useDraftStore.getState().getDraft(path)).toMatchObject({

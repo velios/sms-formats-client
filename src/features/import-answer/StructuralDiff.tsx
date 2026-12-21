@@ -1,5 +1,6 @@
 import { presentableDiff } from "@codemirror/merge";
 import { useTranslation } from "react-i18next";
+
 import { parseFormatFile } from "@/domain/format";
 
 export type DiffKind = "changed" | "created" | "deleted" | "identical";
@@ -165,14 +166,14 @@ function FormatDiff({
   const parsedBefore = before === null ? null : parseFormatFile(before, path);
 
   const beforeExamples = new Set(
-    (parsedBefore?.examples ?? []).map(normalizeExample)
+    (parsedBefore?.examples ?? []).map(normalizeExample),
   );
   const afterExamples = new Set(parsedAfter.examples.map(normalizeExample));
   const addedExamples = parsedAfter.examples.filter(
-    (example) => !beforeExamples.has(normalizeExample(example))
+    (example) => !beforeExamples.has(normalizeExample(example)),
   );
   const removedExamples = (parsedBefore?.examples ?? []).filter(
-    (example) => !afterExamples.has(normalizeExample(example))
+    (example) => !afterExamples.has(normalizeExample(example)),
   );
   const columnsChanged =
     parsedBefore !== null &&

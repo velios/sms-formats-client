@@ -4,7 +4,7 @@ import { ALLOWED_COLUMN_NAMES } from "../types";
 
 export function validateFormat(
   parsed: ParsedFormat,
-  filePath: string
+  filePath: string,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [...parsed.parseIssues];
 
@@ -59,7 +59,7 @@ export function validateFormat(
 
 function buildCollisionIssuesForPair(
   source: { filePath: string; parsed: ParsedFormat },
-  target: { filePath: string; parsed: ParsedFormat }
+  target: { filePath: string; parsed: ParsedFormat },
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const targetName = target.filePath.split("/").pop() ?? target.filePath;
@@ -85,7 +85,7 @@ function buildCollisionIssuesForPair(
 }
 
 export function checkCrossFormatCollisions(
-  formats: { filePath: string; parsed: ParsedFormat }[]
+  formats: { filePath: string; parsed: ParsedFormat }[],
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
 
@@ -111,7 +111,7 @@ export function checkCrossFormatCollisions(
 
 export function validateBankLevel(
   bank: BankInfo,
-  formatContents: Map<string, string>
+  formatContents: Map<string, string>,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
 

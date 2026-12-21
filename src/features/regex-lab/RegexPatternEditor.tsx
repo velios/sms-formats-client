@@ -8,6 +8,7 @@ import {
   useImperativeHandle,
   useRef,
 } from "react";
+
 import type {
   HighlightMode,
   PatternHighlightPlan,
@@ -27,9 +28,9 @@ import {
   programmaticSelection,
   setTokenDecoEffect,
   singleLineFilter,
-  type TokenDecoState,
   tokenDecoField,
   tokenDecorations,
+  type TokenDecoState,
   whitespacePlusAtomicRanges,
   whitespacePlusInputFilter,
 } from "./pattern-editor-extensions";
@@ -56,7 +57,7 @@ interface RegexPatternEditorProps {
     selection: {
       start: number;
       end: number;
-    } | null
+    } | null,
   ) => void;
 }
 
@@ -84,7 +85,7 @@ export const RegexPatternEditor = forwardRef<
     onTokenMouseDown,
     onSelectionChange,
   },
-  ref
+  ref,
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -113,7 +114,7 @@ export const RegexPatternEditor = forwardRef<
         view.focus();
       },
     }),
-    []
+    [],
   );
   const callbacksRef = useRef({
     onRegexChange,
@@ -143,13 +144,13 @@ export const RegexPatternEditor = forwardRef<
     const updateListener = EditorView.updateListener.of((update) => {
       const isExternalSync = update.transactions.some((tr) =>
         // Remote synchronization is not a user edit.
-        tr.annotation(externalSync)
+        tr.annotation(externalSync),
       );
       if (update.docChanged && !isExternalSync) {
         callbacksRef.current.onRegexChange(update.state.doc.toString());
       }
       const isProgrammatic = update.transactions.some((tr) =>
-        tr.annotation(programmaticSelection)
+        tr.annotation(programmaticSelection),
       );
       if (!isProgrammatic && (update.selectionSet || update.docChanged)) {
         const sel = update.state.selection.main;
@@ -160,7 +161,7 @@ export const RegexPatternEditor = forwardRef<
         const pos = sel.from;
         const currentTokens = update.state.field(tokenDecoField).tokens;
         const tokenIndex = currentTokens.findIndex(
-          (t) => pos >= t.start && pos < t.end
+          (t) => pos >= t.start && pos < t.end,
         );
         if (tokenIndex >= 0) {
           callbacksRef.current.onTokenClick?.(tokenIndex);
@@ -277,7 +278,7 @@ export const RegexPatternEditor = forwardRef<
     });
     view.dom.classList.toggle(
       "has-group-selection",
-      decoState.selectedGroupRange != null
+      decoState.selectedGroupRange != null,
     );
   }, [
     tokens,

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { useNavigate } from "react-router-dom";
+
 import {
   getLegacyRouteRedirectPath,
   parsePullRequestRouteParams,
@@ -9,6 +10,7 @@ import {
   getGitHubAuthChangeVersion,
   subscribeGitHubAuthChange,
 } from "@/infrastructure/github";
+
 import { WorkspaceSessionController } from "./workspace-session";
 import { watchWorkspaceVisibility } from "./workspace-visibility";
 
@@ -22,36 +24,36 @@ export function useWorkspaceSession(params: {
   const authVersion = useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const route = useMemo(
     () => parsePullRequestRouteParams(routeParams),
-    [routeParams.owner, routeParams.repo, routeParams.prNumber]
+    [routeParams.owner, routeParams.repo, routeParams.prNumber],
   );
   const legacyRedirect = getLegacyRouteRedirectPath(
     locationPathname,
-    locationSearch
+    locationSearch,
   );
   const controller = useMemo(
     () =>
       new WorkspaceSessionController(
         route?.repository ?? { owner: "", repo: "" },
-        route?.prNumber ?? 0
+        route?.prNumber ?? 0,
       ),
-    [route]
+    [route],
   );
   controller.selectFile(
-    decodeRequestedFileValue(new URLSearchParams(locationSearch))
+    decodeRequestedFileValue(new URLSearchParams(locationSearch)),
   );
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getSnapshot,
-    controller.getSnapshot
+    controller.getSnapshot,
   );
 
   useEffect(() => {
     if (legacyRedirect || !route) {
-      navigate(legacyRedirect ?? "/", { replace: true });
+      void navigate(legacyRedirect ?? "/", { replace: true });
       return;
     }
     void controller.open();

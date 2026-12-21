@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 import {
   calculateFormatIntersectionStats,
   type FormatIntersectionStat,
@@ -6,9 +7,10 @@ import {
 import type { RepoRef } from "@/domain/types";
 import {
   type DraftStoreLike,
-  type LoadedFormat,
   loadBankSnapshot,
+  type LoadedFormat,
 } from "@/features/workspace/bank-snapshot";
+
 import {
   buildIntersectionScope,
   type IntersectionScope,
@@ -56,7 +58,7 @@ export interface UseIntersectionsResult {
 }
 
 export function useIntersections(
-  params: UseIntersectionsParams
+  params: UseIntersectionsParams,
 ): UseIntersectionsResult {
   const {
     bankPath,
@@ -107,11 +109,11 @@ export function useIntersections(
         entriesByPath: entries,
         deletedFormatFiles,
       }),
-    [entries, deletedFormatFiles]
+    [entries, deletedFormatFiles],
   );
   const stats = useMemo(
     () => calculateFormatIntersectionStats(visibleEntries),
-    [visibleEntries]
+    [visibleEntries],
   );
   const scopeFiles = useMemo(
     () =>
@@ -120,7 +122,7 @@ export function useIntersections(
         allFormatFiles,
         deletedFormatFiles,
       }),
-    [allFormatFiles, deletedFormatFiles, scope]
+    [allFormatFiles, deletedFormatFiles, scope],
   );
 
   const calculate = useCallback(
@@ -131,12 +133,12 @@ export function useIntersections(
       const context = contextRef.current;
       const paths = filePathsOverride ?? formatPaths;
       const draftsAtStart = new Map(
-        paths.map((path) => [path, draftStore.getDraft(path)])
+        paths.map((path) => [path, draftStore.getDraft(path)]),
       );
       const isCurrent = () =>
         runIdRef.current === runId &&
         [...draftsAtStart].every(
-          ([path, draft]) => draftStore.getDraft(path) === draft
+          ([path, draft]) => draftStore.getDraft(path) === draft,
         ) &&
         (filePathsOverride !== undefined ||
           (context.drafts === contextRef.current.drafts &&
@@ -173,7 +175,7 @@ export function useIntersections(
         }
 
         setEntries(
-          new Map(prepared.entries.map((entry) => [entry.filePath, entry]))
+          new Map(prepared.entries.map((entry) => [entry.filePath, entry])),
         );
         setHasCalculated(true);
         setLoadErrorsCount(prepared.loadErrorsCount);
@@ -191,7 +193,7 @@ export function useIntersections(
         }
       }
     },
-    [draftStore, formatPaths, loadEntries, prNumber, repository, sourceRefName]
+    [draftStore, formatPaths, loadEntries, prNumber, repository, sourceRefName],
   );
 
   const scopeTo = useCallback(
@@ -199,7 +201,7 @@ export function useIntersections(
       setScope(buildIntersectionScope({ anchorPath: filePath, stats }));
       onScopeSignalRef.current?.("raised");
     },
-    [stats]
+    [stats],
   );
 
   const mergeLiveEdit = useCallback(
@@ -208,11 +210,11 @@ export function useIntersections(
         return;
       }
       setEntries((prev) =>
-        mergeLiveEditIntoSnapshot({ entries: prev, context })
+        mergeLiveEditIntoSnapshot({ entries: prev, context }),
       );
       setError(null);
     },
-    [deletedFormatFiles, hasCalculated]
+    [deletedFormatFiles, hasCalculated],
   );
 
   return {

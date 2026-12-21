@@ -6,6 +6,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { indexBanksFromTree } from "@/domain/bank-index";
@@ -14,15 +15,15 @@ import { FormatEditor } from "@/features/format-editor/FormatEditor";
 import { ResizablePanels } from "@/features/resizable-panels/ResizablePanels";
 import { SendersEditor } from "@/features/senders-editor/SendersEditor";
 import {
+  type WorkspaceEditorMode,
+  WorkspaceHeaderBar,
+} from "@/features/workspace-header/WorkspaceHeaderBar";
+import {
   buildSelectionSearch,
   decodeRequestedFileValue,
 } from "@/features/workspace/file-selection";
 import { SourceExperimentController } from "@/features/workspace/source-experiment";
 import { watchWorkspaceVisibility } from "@/features/workspace/workspace-visibility";
-import {
-  type WorkspaceEditorMode,
-  WorkspaceHeaderBar,
-} from "@/features/workspace-header/WorkspaceHeaderBar";
 import {
   getGitHubAuthChangeVersion,
   getGitHubUserToken,
@@ -30,7 +31,6 @@ import {
 } from "@/infrastructure/github";
 import { useDraftStore } from "@/store";
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Workspace composition.
 export function SourceWorkspace() {
   const { t } = useTranslation();
   const params = useParams();
@@ -41,7 +41,7 @@ export function SourceWorkspace() {
   const authVersion = useSyncExternalStore(
     subscribeGitHubAuthChange,
     getGitHubAuthChangeVersion,
-    getGitHubAuthChangeVersion
+    getGitHubAuthChangeVersion,
   );
   const fullBank = Boolean(getGitHubUserToken());
   const controller = useMemo(
@@ -51,14 +51,14 @@ export function SourceWorkspace() {
         params.prNumber
           ? { type: "pr", prNumber: Number(params.prNumber) }
           : { type: "main" },
-        Boolean(getGitHubUserToken())
+        Boolean(getGitHubUserToken()),
       ),
-    [params.owner, params.repo, params.prNumber, authVersion]
+    [params.owner, params.repo, params.prNumber, authVersion],
   );
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getSnapshot,
-    controller.getSnapshot
+    controller.getSnapshot,
   );
   const [mode, setMode] = useState<WorkspaceEditorMode>("structured");
   const drafts = useDraftStore((store) => store.drafts);
@@ -99,7 +99,7 @@ export function SourceWorkspace() {
         localChanges: useDraftStore.getState().getChangedFiles(),
         sourceChanges: [],
       }),
-    [bankPath, bank, state.tree, drafts]
+    [bankPath, bank, state.tree, drafts],
   );
   const file = state.filePath;
   const showSenders = file === `${bankPath}/senders.txt`;
@@ -149,7 +149,7 @@ export function SourceWorkspace() {
           {t(
             state.freshness === "stale"
               ? "workspace.cachedStaleNotice"
-              : `workspace.unavailable.${state.freshness}`
+              : `workspace.unavailable.${state.freshness}`,
           )}
         </div>
       )}
@@ -183,10 +183,10 @@ export function SourceWorkspace() {
                 disabled={busy}
                 onChange={(event) => {
                   const next = banks.find(
-                    (item) => item.folderPath === event.target.value
+                    (item) => item.folderPath === event.target.value,
                   )?.formatFiles[0];
                   if (next) {
-                    select(next);
+                    void select(next);
                   }
                 }}
                 value={bankPath}

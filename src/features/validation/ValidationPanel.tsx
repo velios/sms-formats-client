@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -52,7 +53,7 @@ export function ValidationPanel({ bankPath, bank, onClose }: Props) {
           draftStore,
           sourceRefName,
           repository,
-        })
+        }),
       );
     } catch (error) {
       setIssues([

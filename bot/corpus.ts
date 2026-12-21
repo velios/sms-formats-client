@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { isBankFormatFilePath, parseFormatFile } from "@/domain/format";
+
 import {
   changedFiles,
   type MainCheckout,
@@ -9,8 +11,7 @@ import {
 import type { OpenPullRequest } from "./pull-requests";
 
 export type Source =
-  | { kind: "main" }
-  | { kind: "pr"; number: number; title: string };
+  { kind: "main" } | { kind: "pr"; number: number; title: string };
 
 export interface CorpusFormat {
   source: Source;
@@ -81,7 +82,7 @@ function toCorpusFormat(
   repoPath: string,
   raw: string,
   repoSlug: string,
-  sha: string
+  sha: string,
 ): CorpusFormat | null {
   const { regex } = parseFormatFile(raw, repoPath);
   if (!regex) {
@@ -101,7 +102,7 @@ function sortByBankThenFormatId(formats: CorpusFormat[]): CorpusFormat[] {
   return formats.sort(
     (a, b) =>
       a.bank.localeCompare(b.bank) ||
-      a.formatId.localeCompare(b.formatId, undefined, { numeric: true })
+      a.formatId.localeCompare(b.formatId, undefined, { numeric: true }),
   );
 }
 
@@ -117,7 +118,7 @@ export function buildMainCorpus(checkout: MainCheckout): CorpusFormat[] {
       repoPath,
       raw,
       checkout.repoSlug,
-      checkout.sha
+      checkout.sha,
     );
     if (format) {
       formats.push(format);
@@ -128,7 +129,7 @@ export function buildMainCorpus(checkout: MainCheckout): CorpusFormat[] {
 
 export function buildPrCorpus(
   checkout: MainCheckout,
-  pr: OpenPullRequest
+  pr: OpenPullRequest,
 ): CorpusFormat[] {
   const source: Source = { kind: "pr", number: pr.number, title: pr.title };
   const formats: CorpusFormat[] = [];
@@ -142,7 +143,7 @@ export function buildPrCorpus(
       change.repoPath,
       raw,
       checkout.repoSlug,
-      pr.headSha
+      pr.headSha,
     );
     if (format) {
       formats.push(format);
@@ -154,7 +155,7 @@ export function buildPrCorpus(
 export function buildCorpus(
   checkout: MainCheckout,
   openPrs: OpenPullRequest[],
-  onSkip: (pr: OpenPullRequest, error: unknown) => void
+  onSkip: (pr: OpenPullRequest, error: unknown) => void,
 ): CorpusFormat[] {
   const prFormats = openPrs.flatMap((pr) => {
     try {

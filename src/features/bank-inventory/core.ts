@@ -17,11 +17,7 @@ export interface LocalDraftChange {
 export type BankFileClass = "format" | "senders" | "unsupported";
 export type LocalFileStatus = "created" | "changed" | "deleted" | "unchanged";
 export type SourceFileStatus =
-  | "added"
-  | "changed"
-  | "deleted"
-  | "unsupported"
-  | "unchanged";
+  "added" | "changed" | "deleted" | "unsupported" | "unchanged";
 
 export interface BankFileRecord {
   path: string;
@@ -64,7 +60,7 @@ function extractFileName(path: string): string {
 
 function sortFormatPaths(
   formatPaths: string[],
-  changedFormatFiles: Set<string>
+  changedFormatFiles: Set<string>,
 ): string[] {
   return [...formatPaths].sort((a, b) => {
     const aChanged = changedFormatFiles.has(a);
@@ -83,7 +79,7 @@ function sortFilePathsByDisplayName(paths: string[]): string[] {
     const byName = extractFileName(a).localeCompare(
       extractFileName(b),
       undefined,
-      { sensitivity: "base" }
+      { sensitivity: "base" },
     );
     if (byName !== 0) {
       return byName;
@@ -93,7 +89,7 @@ function sortFilePathsByDisplayName(paths: string[]): string[] {
 }
 
 function resolveLocalStatus(
-  change: LocalDraftChange | undefined
+  change: LocalDraftChange | undefined,
 ): LocalFileStatus {
   if (!change) {
     return "unchanged";
@@ -105,7 +101,7 @@ function resolveLocalStatus(
 }
 
 function resolveSourceStatus(
-  change: SourceChangeRecord | undefined
+  change: SourceChangeRecord | undefined,
 ): SourceFileStatus {
   if (!change) {
     return "unchanged";
@@ -132,25 +128,25 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
   } = input;
 
   const localChangesInBank = localChanges.filter((change) =>
-    isInBank(change.filePath, bankPath)
+    isInBank(change.filePath, bankPath),
   );
   const localChangeByPath = new Map(
-    localChangesInBank.map((change) => [change.filePath, change])
+    localChangesInBank.map((change) => [change.filePath, change]),
   );
   const sourceChangesInBank = sourceChanges.filter((change) =>
-    isInBank(change.path, bankPath)
+    isInBank(change.path, bankPath),
   );
   const sourceChangeByPath = new Map(
-    sourceChangesInBank.map((change) => [change.path, change])
+    sourceChangesInBank.map((change) => [change.path, change]),
   );
 
   const localChangedFormatFiles = new Set(
     localChangesInBank
       .filter((change) => isBankFormatFilePath(change.filePath, bankPath))
-      .map((change) => change.filePath)
+      .map((change) => change.filePath),
   );
   const sourceFormatChanges = sourceChangesInBank.filter((change) =>
-    isBankFormatFilePath(change.path, bankPath)
+    isBankFormatFilePath(change.path, bankPath),
   );
   const changedFormatFiles = new Set([
     ...localChangedFormatFiles,
@@ -161,9 +157,9 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
     localChangesInBank
       .filter(
         (change) =>
-          change.isDeleted && isBankFormatFilePath(change.filePath, bankPath)
+          change.isDeleted && isBankFormatFilePath(change.filePath, bankPath),
       )
-      .map((change) => change.filePath)
+      .map((change) => change.filePath),
   );
   for (const change of sourceFormatChanges) {
     if (change.kind === "delete" && !localChangedFormatFiles.has(change.path)) {
@@ -172,7 +168,7 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
   }
 
   const draftFormatFiles = draftPaths.filter((path) =>
-    isBankFormatFilePath(path, bankPath)
+    isBankFormatFilePath(path, bankPath),
   );
   const formatFiles = sortFormatPaths(
     Array.from(
@@ -180,9 +176,9 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
         ...remoteFormatFiles,
         ...draftFormatFiles,
         ...changedFormatFiles,
-      ])
+      ]),
     ),
-    changedFormatFiles
+    changedFormatFiles,
   );
 
   const unsupportedFiles = sortFilePathsByDisplayName(
@@ -195,10 +191,10 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
           (path) =>
             isInBank(path, bankPath) &&
             path !== sendersPath &&
-            !isBankFormatFilePath(path, bankPath)
-        )
-      )
-    )
+            !isBankFormatFilePath(path, bankPath),
+        ),
+      ),
+    ),
   );
 
   const recordsByPath = new Map<string, BankFileRecord>();
@@ -229,7 +225,7 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
   }
 
   const renamedInSource = sourceChangesInBank.filter(
-    (change) => change.kind === "rename" && change.oldPath !== undefined
+    (change) => change.kind === "rename" && change.oldPath !== undefined,
   );
   const renamedNewPaths = new Set(renamedInSource.map((change) => change.path));
   const mainLayerPaths = sortFilePathsByDisplayName(
@@ -238,14 +234,14 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
         ...[sendersPath, ...remoteFormatFiles].filter(
           (path) =>
             sourceChangeByPath.get(path)?.kind !== "add" &&
-            !renamedNewPaths.has(path)
+            !renamedNewPaths.has(path),
         ),
         ...sourceChangesInBank
           .filter(
             (change) =>
               change.kind === "delete" &&
               (change.path === sendersPath ||
-                isBankFormatFilePath(change.path, bankPath))
+                isBankFormatFilePath(change.path, bankPath)),
           )
           .map((change) => change.path),
         ...renamedInSource.flatMap((change) =>
@@ -253,17 +249,17 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
           (change.oldPath === sendersPath ||
             isBankFormatFilePath(change.oldPath, bankPath))
             ? [change.oldPath]
-            : []
+            : [],
         ),
-      ])
-    )
+      ]),
+    ),
   );
 
   const prLayerPaths = Array.from(recordsByPath.values())
     .filter(
       (record) =>
         (record.fileClass === "format" || record.fileClass === "senders") &&
-        (record.source === "added" || record.source === "changed")
+        (record.source === "added" || record.source === "changed"),
     )
     .map((record) => record.path)
     .sort();
@@ -274,7 +270,7 @@ export function buildBankInventory(input: BankInventoryInput): BankInventory {
     unsupportedFiles,
     visibleDeletedFormatFiles,
     liveFormatPaths: formatFiles.filter(
-      (path) => !visibleDeletedFormatFiles.has(path)
+      (path) => !visibleDeletedFormatFiles.has(path),
     ),
     changedFormatFiles,
     changedFormatPaths: Array.from(changedFormatFiles),

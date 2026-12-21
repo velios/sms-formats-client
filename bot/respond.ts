@@ -4,15 +4,15 @@ import { INITIALIZING_MESSAGE, renderResponse } from "./render";
 
 export function respond(
   intent: DirectIntent,
-  corpus: CompiledCorpus | null
+  corpus: CompiledCorpus | null,
 ): string;
 export function respond(
   intent: Intent,
-  corpus: CompiledCorpus | null
+  corpus: CompiledCorpus | null,
 ): string | null;
 export function respond(
   intent: Intent,
-  corpus: CompiledCorpus | null
+  corpus: CompiledCorpus | null,
 ): string | null {
   if (intent.kind === "silent") {
     return null;
@@ -26,6 +26,6 @@ export function respond(
   return renderResponse(
     recognize(intent.sms, corpus),
     corpus.formats,
-    intent.sms
+    intent.sms,
   );
 }

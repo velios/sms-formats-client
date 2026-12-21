@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { ALLOWED_COLUMNS } from "./types";
 
 describe("ALLOWED_COLUMNS", () => {

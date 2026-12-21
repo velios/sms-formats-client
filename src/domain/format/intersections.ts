@@ -22,7 +22,7 @@ export interface FormatIntersectionStat {
 }
 
 export function calculateFormatIntersectionStats(
-  formats: FormatIntersectionInput[]
+  formats: FormatIntersectionInput[],
 ): Map<string, FormatIntersectionStat> {
   return new Map(
     formats.map((format) => {
@@ -31,11 +31,11 @@ export function calculateFormatIntersectionStats(
       const otherExamples = formats.flatMap((other, otherIndex) =>
         other.filePath === format.filePath
           ? []
-          : other.examples.map((example) => ({ example, otherIndex }))
+          : other.examples.map((example) => ({ example, otherIndex })),
       );
       const otherMatched = smsesByRegex(
         otherExamples.map((entry) => entry.example),
-        format.regex
+        format.regex,
       );
       const intersectingFormatIndexes = new Set<number>();
       const intersectingExamples: IntersectingExample[] = [];
@@ -53,7 +53,7 @@ export function calculateFormatIntersectionStats(
         .sort((a, b) => a - b)
         .map((index) => formats[index]!.filePath);
       const ownUnmatchedExamples = format.examples.filter(
-        (_, i) => ownMatched.matched[i] !== true
+        (_, i) => ownMatched.matched[i] !== true,
       );
 
       return [
@@ -68,6 +68,6 @@ export function calculateFormatIntersectionStats(
           ownUnmatchedExamples,
         },
       ];
-    })
+    }),
   );
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
+
 import { fireEvent, render, screen } from "@testing-library/react";
 
 mock.module("@/store", () => ({
@@ -8,16 +9,15 @@ mock.module("@/store", () => ({
   waitForDraftStoreHydration: () => Promise.resolve(),
 }));
 
-const { resolveAutoSelectFile } = await import(
-  "@/features/workspace/auto-select"
-);
+const { resolveAutoSelectFile } =
+  await import("@/features/workspace/auto-select");
 const { FormatsPanel } = await import("@/features/workspace/WorkspacePanels");
 
 import type { BankFileRecord } from "@/features/bank-inventory/core";
 
 function fileRecord(
   path: string,
-  overrides: Partial<Omit<BankFileRecord, "path">> = {}
+  overrides: Partial<Omit<BankFileRecord, "path">> = {},
 ): [string, BankFileRecord] {
   return [
     path,
@@ -94,7 +94,7 @@ function renderFormatsPanel(params: {
       }
       unsupportedSourceFiles={unsupportedSourceFiles}
       visibleFormats={visibleFormats}
-    />
+    />,
   );
 
   return { ...view, handleSelectFile, onScopeIntersections };
@@ -109,11 +109,11 @@ describe("FormatsPanel intersections", () => {
     fireEvent.click(
       screen.getByRole("button", {
         name: "bank.scopeIntersections:example.txt:2",
-      })
+      }),
     );
 
     expect(onScopeIntersections).toHaveBeenCalledWith(
-      "banks/pumb/formats/example.txt"
+      "banks/pumb/formats/example.txt",
     );
     expect(handleSelectFile).not.toHaveBeenCalled();
   });
@@ -124,7 +124,7 @@ describe("FormatsPanel intersections", () => {
     expect(
       screen.queryByRole("button", {
         name: /bank\.scopeIntersections/,
-      })
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -142,10 +142,10 @@ describe("FormatsPanel intersections", () => {
     expect(
       screen.queryByRole("button", {
         name: /bank\.scopeIntersections/,
-      })
+      }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/\b8\s*\/\s*8\s*\/\s*2\b/)
+      screen.queryByText(/\b8\s*\/\s*8\s*\/\s*2\b/),
     ).not.toBeInTheDocument();
   });
 
@@ -181,7 +181,7 @@ describe("FormatsPanel intersections", () => {
     });
 
     const renderedPaths = Array.from(
-      container.querySelectorAll<HTMLElement>("[data-file-path]")
+      container.querySelectorAll<HTMLElement>("[data-file-path]"),
     ).map((element) => element.dataset.filePath);
 
     expect(renderedPaths).toEqual([
@@ -196,39 +196,39 @@ describe("FormatsPanel intersections", () => {
     expect(
       container
         .querySelector(
-          '[data-file-path="banks/pumb/formats/unsupported"] [data-slot="badge"]'
+          '[data-file-path="banks/pumb/formats/unsupported"] [data-slot="badge"]',
         )
-        ?.getAttribute("data-variant")
+        ?.getAttribute("data-variant"),
     ).toBe("error");
     expect(
       container
         .querySelector(
-          '[data-file-path="banks/pumb/formats/local-draft.txt"] [data-slot="badge"]'
+          '[data-file-path="banks/pumb/formats/local-draft.txt"] [data-slot="badge"]',
         )
-        ?.getAttribute("data-variant")
+        ?.getAttribute("data-variant"),
     ).toBe("modified");
     // A file created locally (absent from head-ref) is green.
     expect(
       container
         .querySelector(
-          '[data-file-path="banks/pumb/formats/local-created.txt"] [data-slot="badge"]'
+          '[data-file-path="banks/pumb/formats/local-created.txt"] [data-slot="badge"]',
         )
-        ?.getAttribute("data-variant")
+        ?.getAttribute("data-variant"),
     ).toBe("success");
     // A file added in the PR lives in head-ref → yellow, not green.
     expect(
       container
         .querySelector(
-          '[data-file-path="banks/pumb/formats/source-added.txt"] [data-slot="badge"]'
+          '[data-file-path="banks/pumb/formats/source-added.txt"] [data-slot="badge"]',
         )
-        ?.getAttribute("data-variant")
+        ?.getAttribute("data-variant"),
     ).toBe("warning");
     expect(
       container
         .querySelector(
-          '[data-file-path="banks/pumb/formats/source-modified.txt"] [data-slot="badge"]'
+          '[data-file-path="banks/pumb/formats/source-modified.txt"] [data-slot="badge"]',
         )
-        ?.getAttribute("data-variant")
+        ?.getAttribute("data-variant"),
     ).toBe("warning");
   });
 
@@ -241,7 +241,7 @@ describe("FormatsPanel intersections", () => {
         allFormatFiles: [],
         sendersPath: "src/TBank_123/senders.txt",
         preferredFormatFile: null,
-      })
+      }),
     ).toBeUndefined();
   });
 });

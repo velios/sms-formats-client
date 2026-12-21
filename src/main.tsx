@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+
 import { App } from "./App";
 import { i18nReady } from "./i18n";
 import { queryClient } from "./lib/query-client";
@@ -16,7 +17,7 @@ i18nReady
             <App />
           </BrowserRouter>
         </QueryClientProvider>
-      </React.StrictMode>
+      </React.StrictMode>,
     );
   })
   .catch(() => {

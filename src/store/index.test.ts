@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { restoreTestGlobals, setTestGlobal } from "@/test-globals";
 
 let generation = 0;
@@ -58,11 +59,11 @@ describe("draft store persist", () => {
         "src/TestBank/formats/a.txt",
         "local-draft",
         "base-sha",
-        "remote-content"
+        "remote-content",
       );
 
     expect(
-      firstLoad.useDraftStore.getState().getStoredDraftsForScope("repo:pr:123")
+      firstLoad.useDraftStore.getState().getStoredDraftsForScope("repo:pr:123"),
     ).toMatchObject([
       {
         filePath: "src/TestBank/formats/a.txt",
@@ -75,7 +76,9 @@ describe("draft store persist", () => {
     expect(secondLoad.useDraftStore).not.toBe(firstLoad.useDraftStore);
 
     expect(
-      secondLoad.useDraftStore.getState().getStoredDraftsForScope("repo:pr:123")
+      secondLoad.useDraftStore
+        .getState()
+        .getStoredDraftsForScope("repo:pr:123"),
     ).toMatchObject([
       {
         filePath: "src/TestBank/formats/a.txt",
@@ -87,7 +90,9 @@ describe("draft store persist", () => {
     secondLoad.useDraftStore.getState().activateScope("repo:pr:123", true);
 
     expect(
-      secondLoad.useDraftStore.getState().getDraft("src/TestBank/formats/a.txt")
+      secondLoad.useDraftStore
+        .getState()
+        .getDraft("src/TestBank/formats/a.txt"),
     ).toMatchObject({
       filePath: "src/TestBank/formats/a.txt",
       content: "local-draft",
@@ -122,17 +127,17 @@ describe("draft store persist", () => {
 
     useDraftStore.getState().activateScope("repo:pr:123", true);
     expect(
-      useDraftStore.getState().getDraft("src/TestBank/formats/a.txt")
+      useDraftStore.getState().getDraft("src/TestBank/formats/a.txt"),
     ).toMatchObject({
       content: "draft-123",
     });
     expect(
-      useDraftStore.getState().getDraft("src/TestBank/formats/b.txt")
+      useDraftStore.getState().getDraft("src/TestBank/formats/b.txt"),
     ).toBeUndefined();
 
     useDraftStore.getState().activateScope("repo:pr:456", true);
     expect(
-      useDraftStore.getState().getDraft("src/TestBank/formats/b.txt")
+      useDraftStore.getState().getDraft("src/TestBank/formats/b.txt"),
     ).toMatchObject({
       content: "draft-456",
     });
@@ -203,9 +208,9 @@ describe("draft store persist", () => {
       const reloaded = await loadStores();
       reloaded.useDraftStore.getState().activateScope("publishing", true);
       expect(
-        reloaded.useDraftStore.getState().getDraft("new.txt")?.isDeleted
+        reloaded.useDraftStore.getState().getDraft("new.txt")?.isDeleted,
       ).toBe(true);
-    }
+    },
   );
 
   it("preserves a reset of an existing captured write", async () => {
@@ -257,12 +262,12 @@ describe("draft store persist", () => {
     useDraftStore.getState().discardAll();
 
     expect(
-      useDraftStore.getState().getStoredDraftsForScope("repo:pr:123")
+      useDraftStore.getState().getStoredDraftsForScope("repo:pr:123"),
     ).toEqual([]);
 
     const reloaded = await loadStores();
     expect(
-      reloaded.useDraftStore.getState().getStoredDraftsForScope("repo:pr:123")
+      reloaded.useDraftStore.getState().getStoredDraftsForScope("repo:pr:123"),
     ).toEqual([]);
   });
 });
@@ -301,7 +306,7 @@ it("persists experiment baseline even without edits and keeps publish scopes sep
   expect(second.useDraftStore.getState().getChangedFiles()).toEqual([]);
   second.useDraftStore.getState().activateScope(scope);
   expect(second.useDraftStore.getState().getDraft(path)?.content).toBe(
-    "experiment"
+    "experiment",
   );
 });
 
@@ -315,21 +320,21 @@ it("persists Example source positions and restores them through undo, redo, and 
   const edit = baseline.replace("\nB\n", "\nlocal\n\n-----EXAMPLE-----\nB\n");
   store.applyUserEdit("examples.txt", edit, "head", baseline);
   expect(
-    useDraftStore.getState().getDraft("examples.txt")?.examplePositions
+    useDraftStore.getState().getDraft("examples.txt")?.examplePositions,
   ).toEqual([1, null, 2]);
   store.undo("examples.txt");
   expect(
-    useDraftStore.getState().getDraft("examples.txt")?.examplePositions
+    useDraftStore.getState().getDraft("examples.txt")?.examplePositions,
   ).toEqual([1, 2]);
   store.redo("examples.txt");
   store.activateScope(null);
   store.activateScope("experiment:owner/repo:main");
   expect(
-    useDraftStore.getState().getDraft("examples.txt")?.examplePositions
+    useDraftStore.getState().getDraft("examples.txt")?.examplePositions,
   ).toEqual([1, null, 2]);
   store.resetFileToRemote("examples.txt");
   expect(
-    useDraftStore.getState().getDraft("examples.txt")?.examplePositions
+    useDraftStore.getState().getDraft("examples.txt")?.examplePositions,
   ).toEqual([1, 2]);
 });
 
@@ -338,7 +343,7 @@ it("restores a legacy document without Example metadata and preserves its raw-ed
     "^(.*)$\n\n-----COLUMNS-----\ncomment\n\n-----EXAMPLE-----\nA\n\n-----EXAMPLE-----\nB\n";
   const content = baseline.replace(
     "\nB\n",
-    "\nlocal\n\n-----EXAMPLE-----\nB\n"
+    "\nlocal\n\n-----EXAMPLE-----\nB\n",
   );
   const scope = "experiment:owner/repo:main";
   idbStorage.set(
@@ -360,26 +365,26 @@ it("restores a legacy document without Example metadata and preserves its raw-ed
         },
         workspaceSessionsByScope: {},
       },
-    })
+    }),
   );
   const { useDraftStore } = await loadStores();
   const store = useDraftStore.getState();
   store.activateScope(scope);
   expect(
-    useDraftStore.getState().getDraft("legacy.txt")?.examplePositions
+    useDraftStore.getState().getDraft("legacy.txt")?.examplePositions,
   ).toEqual([1, null, 2]);
   store.applyUserEdit(
     "legacy.txt",
     content.replace("\nB\n", "\nedited B\n"),
     "head",
-    baseline
+    baseline,
   );
   store.undo("legacy.txt");
   expect(useDraftStore.getState().getDraft("legacy.txt")?.content).toBe(
-    content
+    content,
   );
   expect(
-    useDraftStore.getState().getDraft("legacy.txt")?.examplePositions
+    useDraftStore.getState().getDraft("legacy.txt")?.examplePositions,
   ).toEqual([1, null, 2]);
 });
 
@@ -394,7 +399,7 @@ it("retains a locally replaced duplicate's identity without adding it to publica
   store.activateScope(null);
   store.activateScope("owner/repo:pr:1");
   expect(
-    useDraftStore.getState().getDraft("same.txt")?.examplePositions
+    useDraftStore.getState().getDraft("same.txt")?.examplePositions,
   ).toEqual([null]);
   expect(useDraftStore.getState().getChangedFiles()).toEqual([]);
 });
@@ -456,7 +461,7 @@ it.each([
     store.undo("examples.txt");
     expect(store.getDraft("examples.txt")?.content).toBe(published);
     expect(store.getDraft("examples.txt")?.examplePositions).toEqual(
-      publishedExamples.map((_, index) => index + 1)
+      publishedExamples.map((_, index) => index + 1),
     );
     store.undo("examples.txt");
     expect(store.getDraft("examples.txt")?.content).toBe(baseline);
@@ -471,13 +476,13 @@ it.each([
     const reloaded = await loadStores();
     reloaded.useDraftStore.getState().activateScope("publish-positions");
     expect(
-      reloaded.useDraftStore.getState().getDraft("examples.txt")
+      reloaded.useDraftStore.getState().getDraft("examples.txt"),
     ).toMatchObject({
       content: late,
       headContent: published,
       examplePositions: expected,
     });
-  }
+  },
 );
 
 it("reassigns an inactive publication scope without changing another scope's document or history", async () => {
@@ -495,7 +500,7 @@ it("reassigns an inactive publication scope without changing another scope's doc
     published.replace("\nX\n", "\nedited X\n"),
     "old",
     baseline,
-    [1, null]
+    [1, null],
   );
   store.activateScope("other", false);
   store.ensureDraft("same.txt", baseline, "other", baseline);
@@ -504,7 +509,7 @@ it("reassigns an inactive publication scope without changing another scope's doc
     baseline.replace("\nA\n", "\nother A\n"),
     "other",
     baseline,
-    [1]
+    [1],
   );
   store.acknowledgePublished(captured, "published", "publishing");
   expect(store.getDraft("same.txt")?.examplePositions).toEqual([1]);

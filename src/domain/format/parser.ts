@@ -17,7 +17,7 @@ function collectRegex(
   lines: string[],
   columnsIdx: number,
   filePath: string,
-  issues: ValidationIssue[]
+  issues: ValidationIssue[],
 ): string {
   if (columnsIdx === -1) {
     issues.push({
@@ -51,7 +51,7 @@ function collectColumns(lines: string[], columnsIdx: number): string[] {
 function collectExamplesBetween(
   lines: string[],
   start: number,
-  end: number
+  end: number,
 ): string {
   const exLines = lines.slice(start, end);
   // One blank line separates sections; the final newline terminates the file.
@@ -65,7 +65,7 @@ function collectExamples(
   lines: string[],
   exampleIndices: number[],
   filePath: string,
-  issues: ValidationIssue[]
+  issues: ValidationIssue[],
 ): string[] {
   if (exampleIndices.length === 0) {
     issues.push({
@@ -110,7 +110,7 @@ export function parseFormatFile(raw: string, filePath = ""): ParsedFormat {
 export function serializeFormat(
   regex: string,
   columns: string[],
-  examples: string[]
+  examples: string[],
 ): string {
   const parts: string[] = [];
   parts.push(regex);
@@ -130,5 +130,5 @@ export function serializeFormat(
 export const FORMAT_TEMPLATE = serializeFormat(
   "^(.*)$",
   ["comment"],
-  ["Sample SMS text"]
+  ["Sample SMS text"],
 );

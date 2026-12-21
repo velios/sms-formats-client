@@ -33,10 +33,7 @@ export {
   type SmsRecognition,
   smsesByRegex,
 } from "./recognition";
-export type {
-  RecognitionProgress,
-  RegexMatchResult,
-} from "./regex";
+export type { RecognitionProgress, RegexMatchResult } from "./regex";
 export {
   countCaptureGroups,
   normalizeSmsText,

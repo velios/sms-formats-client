@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
+
 import { render, screen } from "@testing-library/react";
 
 mock.module("react-i18next", () => ({
@@ -63,10 +64,10 @@ describe("SourceSelector", () => {
     render(<SourceSelector allowRepoSwitch />);
 
     expect(
-      screen.getByRole("button", { name: "zenmoney/sms-formats" })
+      screen.getByRole("button", { name: "zenmoney/sms-formats" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "zenmoney/sms-formats" })
+      screen.getByRole("link", { name: "zenmoney/sms-formats" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();

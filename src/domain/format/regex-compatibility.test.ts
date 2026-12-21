@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+
 import { restoreTestGlobals, setTestGlobal } from "@/test-globals";
+
 import { checkCrossFormatCollisions, validateFormat } from "../validation";
 import { parseFormatFile, serializeFormat } from "./parser";
 import { analyzeRegexPattern } from "./pattern-analysis";
@@ -40,7 +42,7 @@ describe("upstream regex compatibility", () => {
               ?.slice(1)
               .map((value) => value ?? null),
           }
-        : null
+        : null,
     ).toEqual<typeof expected>(expected);
     const recognized = expected !== null;
     expect(smsesByRegex([entry.sms], entry.pattern)).toEqual({
@@ -48,12 +50,12 @@ describe("upstream regex compatibility", () => {
       matched: [recognized],
     });
     expect(
-      recognizeWithCompiled(compileRegexes([entry.pattern]), entry.sms)
+      recognizeWithCompiled(compileRegexes([entry.pattern]), entry.sms),
     ).toEqual([{ error: null, matched: recognized }]);
     const analysis = analyzeRegexPattern(entry.pattern);
     expect(analysis.canHighlightPattern).toBe(true);
     expect(analysis.patternTokens.map((token) => token.raw).join("")).toBe(
-      entry.pattern
+      entry.pattern,
     );
   });
 
@@ -83,13 +85,13 @@ describe("upstream regex compatibility", () => {
     const content = serializeFormat(
       pattern,
       ["comment", "instrument"],
-      ["КОД 123"]
+      ["КОД 123"],
     );
     const parsed = parseFormatFile(content, "test.txt");
     expect(parsed.regex).toBe(pattern);
     expect(validateFormat(parsed, "test.txt")).toEqual([]);
     expect(
-      validateFormat({ ...parsed, columns: ["comment"] }, "test.txt")
+      validateFormat({ ...parsed, columns: ["comment"] }, "test.txt"),
     ).toContainEqual(expect.objectContaining({ code: "GROUP_COUNT_MISMATCH" }));
   });
 
@@ -127,7 +129,7 @@ describe("upstream regex compatibility", () => {
         filePath: "a.txt",
         parsed: parseFormatFile(
           serializeFormat("(?i)^код$", [], ["код"]),
-          "a.txt"
+          "a.txt",
         ),
       },
       {
@@ -136,7 +138,7 @@ describe("upstream regex compatibility", () => {
       },
     ];
     expect(checkCrossFormatCollisions(formats)).toContainEqual(
-      expect.objectContaining({ code: "EXAMPLE_COLLISION", filePath: "b.txt" })
+      expect.objectContaining({ code: "EXAMPLE_COLLISION", filePath: "b.txt" }),
     );
   });
 

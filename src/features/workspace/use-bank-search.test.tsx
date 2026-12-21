@@ -1,4 +1,5 @@
 import { afterEach, expect, it, mock } from "bun:test";
+
 import { act, renderHook, waitFor } from "@testing-library/react";
 
 const mocks = { load: mock() };
@@ -26,8 +27,8 @@ it("reindexes the same paths when the head revision changes", async () => {
     serializeFormat(
       "^.+$",
       ["comment"],
-      [commitSha === "old" ? "alpha" : "beta"]
-    )
+      [commitSha === "old" ? "alpha" : "beta"],
+    ),
   );
   const hook = renderHook(
     ({ revision, query }) =>
@@ -36,14 +37,14 @@ it("reindexes the same paths when the head revision changes", async () => {
         sourceHeadSha: revision,
         formatSearch: query,
       }),
-    { initialProps: { revision: "old", query: "alpha" } }
+    { initialProps: { revision: "old", query: "alpha" } },
   );
   await waitFor(() =>
-    expect(hook.result.current.filteredFormatFiles).toEqual([path])
+    expect(hook.result.current.filteredFormatFiles).toEqual([path]),
   );
   hook.rerender({ revision: "new", query: "beta" });
   await waitFor(() =>
-    expect(hook.result.current.filteredFormatFiles).toEqual([path])
+    expect(hook.result.current.filteredFormatFiles).toEqual([path]),
   );
   hook.rerender({ revision: "new", query: "alpha" });
   expect(hook.result.current.filteredFormatFiles).toEqual([]);
@@ -61,7 +62,7 @@ it("ignores the previous revision finishing while the next revision is loading",
         } else {
           finishNew = resolve;
         }
-      })
+      }),
   );
   const hook = renderHook(
     ({ revision }) =>
@@ -70,16 +71,16 @@ it("ignores the previous revision finishing while the next revision is loading",
         sourceHeadSha: revision,
         formatSearch: "beta",
       }),
-    { initialProps: { revision: "old" } }
+    { initialProps: { revision: "old" } },
   );
   hook.rerender({ revision: "new" });
   await act(async () =>
-    finishOld(serializeFormat("^.+$", ["comment"], ["alpha"]))
+    finishOld(serializeFormat("^.+$", ["comment"], ["alpha"])),
   );
   expect(hook.result.current.indexingInFlight).toBe(1);
   expect(hook.result.current.indexedScopeSummary.loadedCount).toBe(0);
   await act(async () =>
-    finishNew(serializeFormat("^.+$", ["comment"], ["beta"]))
+    finishNew(serializeFormat("^.+$", ["comment"], ["beta"])),
   );
   expect(hook.result.current.filteredFormatFiles).toEqual([path]);
   expect(mocks.load).toHaveBeenCalledTimes(2);

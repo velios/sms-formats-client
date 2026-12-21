@@ -107,7 +107,7 @@ function resolvePullRequestBankPath(changedFiles: PullRequestChangedFile[]):
 }
 
 function resolvePullRequestWritable(
-  snapshot: PullRequestWorkspaceSnapshot
+  snapshot: PullRequestWorkspaceSnapshot,
 ): boolean {
   if (!snapshot.canWriteRepository) {
     return false;
@@ -122,7 +122,7 @@ function resolvePullRequestWritable(
 }
 
 export function resolvePullRequestWorkspaceSnapshot(
-  snapshot: PullRequestWorkspaceSnapshot
+  snapshot: PullRequestWorkspaceSnapshot,
 ): PullRequestWorkspaceResolution {
   if (snapshot.merged) {
     return {

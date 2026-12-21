@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { config } from "@/config";
@@ -184,7 +185,7 @@ function WorkspaceFileControls({
   // Replacing an original with an identical local Example only changes identity.
   const hasExamplePositionChanges = Boolean(
     !isSenders &&
-      draft?.examplePositions?.some((position, index) => position !== index + 1)
+    draft?.examplePositions?.some((position, index) => position !== index + 1),
   );
   const canUndo = draftStore.canUndo(filePath);
   const canRedo = draftStore.canRedo(filePath);
@@ -212,7 +213,7 @@ function WorkspaceFileControls({
       return;
     }
     const currentDraft = draftStore.getDraft(filePath);
-    if (!currentDraft || currentDraft.headContent !== null) {
+    if (currentDraft?.headContent !== null) {
       setRenameError(t("editor.renameOnlyDraft"));
       return;
     }
@@ -233,7 +234,7 @@ function WorkspaceFileControls({
     setRenameError(
       onRenameFile(filePath, resolved.targetPath)
         ? null
-        : t("editor.renameErrorFailed")
+        : t("editor.renameErrorFailed"),
     );
   };
 

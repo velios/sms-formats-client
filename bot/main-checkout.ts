@@ -44,7 +44,7 @@ function cloneUrl(repoSlug: string, token?: string): string {
 }
 
 export async function ensureMainCheckout(
-  options: MainCheckoutOptions
+  options: MainCheckoutOptions,
 ): Promise<MainCheckout> {
   const { repoSlug, branch, dir, token } = options;
   if (!existsSync(join(dir, ".git"))) {
@@ -65,7 +65,7 @@ export async function ensureMainCheckout(
 
 export async function fetchMainDelta(
   checkout: MainCheckout,
-  branch: string
+  branch: string,
 ): Promise<void> {
   await gitNetwork(["fetch", "origin", branch], checkout.dir);
   git(["reset", "--hard", `origin/${branch}`], checkout.dir);
@@ -77,19 +77,19 @@ function pullRequestRef(prNumber: number): string {
 
 export function prunePullRequestRef(
   checkout: MainCheckout,
-  prNumber: number
+  prNumber: number,
 ): void {
   git(["update-ref", "-d", pullRequestRef(prNumber)], checkout.dir);
 }
 
 export async function fetchPullRequestHead(
   checkout: MainCheckout,
-  prNumber: number
+  prNumber: number,
 ): Promise<string> {
   const ref = pullRequestRef(prNumber);
   await gitNetwork(
     ["fetch", "origin", `+refs/pull/${prNumber}/head:${ref}`],
-    checkout.dir
+    checkout.dir,
   );
   return ref;
 }
@@ -101,7 +101,7 @@ export interface ChangedFile {
 
 export function changedFiles(
   checkout: MainCheckout,
-  prNumber: number
+  prNumber: number,
 ): ChangedFile[] {
   const output = git(
     [
@@ -111,7 +111,7 @@ export function changedFiles(
       "--name-status",
       `HEAD...${pullRequestRef(prNumber)}`,
     ],
-    checkout.dir
+    checkout.dir,
   );
   if (!output) {
     return [];
@@ -128,17 +128,17 @@ export function changedFiles(
 export function readFileAtPullRequestHead(
   checkout: MainCheckout,
   prNumber: number,
-  repoPath: string
+  repoPath: string,
 ): string {
   return gitRaw(
     ["show", `${pullRequestRef(prNumber)}:${repoPath}`],
-    checkout.dir
+    checkout.dir,
   );
 }
 
 export function readPullRequestHeadSha(
   checkout: MainCheckout,
-  prNumber: number
+  prNumber: number,
 ): string {
   return git(["rev-parse", pullRequestRef(prNumber)], checkout.dir);
 }

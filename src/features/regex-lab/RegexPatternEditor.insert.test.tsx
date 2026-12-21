@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it, mock } from "bun:test";
+
 import { EditorView } from "@codemirror/view";
 import { render } from "@testing-library/react";
 import { createRef } from "react";
+
 import {
   RegexPatternEditor,
   type RegexPatternEditorHandle,
@@ -20,7 +22,7 @@ function setup(regex: string, onRegexChange = mock()) {
       regex={regex}
       tokens={[]}
       whitespacePlusMode={false}
-    />
+    />,
   );
   const content = container.querySelector(".cm-content");
   if (!content) {

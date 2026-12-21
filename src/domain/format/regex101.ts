@@ -10,7 +10,7 @@ interface BuildRegex101UrlOptions {
 export function buildRegex101Url(
   regex: string,
   testString: string,
-  options: BuildRegex101UrlOptions = {}
+  options: BuildRegex101UrlOptions = {},
 ): string {
   const { source, flags } = prepareBrowserRegex(regex);
   const params = new URLSearchParams({

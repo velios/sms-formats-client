@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { fireEvent, render, screen } from "@testing-library/react";
+
 import type {
   WorkspaceSessionController,
   WorkspaceState,
@@ -52,7 +54,7 @@ describe("WorkspaceSessionNotice", () => {
     },
   ])("renders no idle controls or experiment metadata", (state) => {
     const { container } = render(
-      <WorkspaceSessionNotice controller={controller} state={state} />
+      <WorkspaceSessionNotice controller={controller} state={state} />,
     );
     expect(container).toBeEmptyDOMElement();
     expect(actions.checkUpdates).not.toHaveBeenCalled();
@@ -89,10 +91,10 @@ it("shows background freshness as a notice without lifecycle recovery controls",
     <WorkspaceSessionNotice
       controller={controller}
       state={{ ...readyState, freshness: "closed" }}
-    />
+    />,
   );
   expect(screen.getByText("workspace.unavailable.closed")).toHaveClass(
-    "ui-notice"
+    "ui-notice",
   );
   expect(screen.queryByRole("button")).toBeNull();
 });

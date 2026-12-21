@@ -1,2 +1,184 @@
 [test]
 preload = ["./src/test-setup.ts"]
+
+[fmt]
+sortImports = true
+ignorePatterns = [
+  "AGENTS.md",
+  "src/content/*.md",
+  ".claude/worktrees",
+  ".scratch",
+]
+
+[lint]
+typeAware = true
+ignorePatterns = [".claude/worktrees", ".scratch"]
+
+[lint.rules]
+"eqeqeq" = ["error", "smart"]
+"no-unreachable" = "error"
+"no-dupe-keys" = "error"
+"array-callback-return" = "error"
+"prefer-template" = "error"
+"prefer-regex-literals" = "error"
+"@typescript-eslint/no-non-null-assertion" = "off"
+"@typescript-eslint/require-await" = "off"
+"react-hooks/exhaustive-deps" = "off"
+"@typescript-eslint/no-floating-promises" = [
+  "error",
+  { allowForKnownSafeCalls = [
+    { from = "package", name = "module", package = "bun:test" },
+  ] },
+]
+"@typescript-eslint/array-type" = "error"
+"@typescript-eslint/consistent-type-imports" = [
+  "error",
+  { disallowTypeAnnotations = false },
+]
+"@typescript-eslint/explicit-member-accessibility" = [
+  "error",
+  { accessibility = "no-public" },
+]
+"@typescript-eslint/no-empty-interface" = [
+  "error",
+  { allowSingleExtends = true },
+]
+"@typescript-eslint/no-use-before-define" = [
+  "error",
+  { functions = false, classes = false, variables = false, typedefs = false },
+]
+"prefer-arrow-callback" = ["error", { allowNamedFunctions = true }]
+"@typescript-eslint/adjacent-overload-signatures" = "error"
+"@typescript-eslint/consistent-type-definitions" = "error"
+"@typescript-eslint/consistent-type-exports" = "error"
+"@typescript-eslint/default-param-last" = "error"
+"@typescript-eslint/dot-notation" = "error"
+"@typescript-eslint/no-extraneous-class" = "error"
+"@typescript-eslint/no-inferrable-types" = "error"
+"@typescript-eslint/no-mixed-enums" = "error"
+"@typescript-eslint/no-useless-constructor" = "error"
+"@typescript-eslint/no-useless-empty-export" = "error"
+"@typescript-eslint/only-throw-error" = "error"
+"@typescript-eslint/parameter-properties" = "error"
+"@typescript-eslint/prefer-enum-initializers" = "error"
+"@typescript-eslint/prefer-find" = "error"
+"@typescript-eslint/prefer-for-of" = "error"
+"@typescript-eslint/prefer-function-type" = "error"
+"@typescript-eslint/prefer-literal-enum-member" = "error"
+"@typescript-eslint/prefer-optional-chain" = "error"
+"@typescript-eslint/prefer-readonly" = "error"
+"@typescript-eslint/unified-signatures" = "error"
+"curly" = "error"
+"default-case" = "error"
+"default-case-last" = "error"
+"default-param-last" = "error"
+"dot-notation" = "error"
+"grouped-accessor-pairs" = "error"
+"guard-for-in" = "error"
+"jsx-a11y/alt-text" = "error"
+"jsx-a11y/anchor-ambiguous-text" = "error"
+"jsx-a11y/anchor-has-content" = "error"
+"jsx-a11y/anchor-is-valid" = "error"
+"jsx-a11y/aria-activedescendant-has-tabindex" = "error"
+"jsx-a11y/aria-props" = "error"
+"jsx-a11y/aria-proptypes" = "error"
+"jsx-a11y/aria-role" = "error"
+"jsx-a11y/aria-unsupported-elements" = "error"
+"jsx-a11y/autocomplete-valid" = "error"
+"jsx-a11y/heading-has-content" = "error"
+"jsx-a11y/html-has-lang" = "error"
+"jsx-a11y/iframe-has-title" = "error"
+"jsx-a11y/img-redundant-alt" = "error"
+"jsx-a11y/interactive-supports-focus" = "error"
+"jsx-a11y/lang" = "error"
+"jsx-a11y/media-has-caption" = "error"
+"jsx-a11y/mouse-events-have-key-events" = "error"
+"jsx-a11y/no-access-key" = "error"
+"jsx-a11y/no-aria-hidden-on-focusable" = "error"
+"jsx-a11y/no-distracting-elements" = "error"
+"jsx-a11y/no-interactive-element-to-noninteractive-role" = "error"
+"jsx-a11y/no-noninteractive-element-to-interactive-role" = "error"
+"jsx-a11y/no-noninteractive-tabindex" = "error"
+"jsx-a11y/no-redundant-roles" = "error"
+"jsx-a11y/role-has-required-aria-props" = "error"
+"jsx-a11y/role-supports-aria-props" = "error"
+"jsx-a11y/scope" = "error"
+"jsx-a11y/tabindex-no-positive" = "error"
+"no-bitwise" = "error"
+"no-constructor-return" = "error"
+"no-div-regex" = "error"
+"no-else-return" = "error"
+"no-eval" = "error"
+"no-extra-label" = "error"
+"no-inner-declarations" = "error"
+"no-label-var" = "error"
+"no-labels" = "error"
+"no-lone-blocks" = "error"
+"no-lonely-if" = "error"
+"no-multi-assign" = "error"
+"no-multi-str" = "error"
+"no-new-wrappers" = "error"
+"no-octal-escape" = "error"
+"no-proto" = "error"
+"no-script-url" = "error"
+"no-self-compare" = "error"
+"no-sequences" = "error"
+"no-throw-literal" = "error"
+"no-undef-init" = "error"
+"no-unneeded-ternary" = "error"
+"no-unused-expressions" = "error"
+"no-useless-computed-key" = "error"
+"no-useless-concat" = "error"
+"no-useless-constructor" = "error"
+"no-useless-rename" = "error"
+"no-useless-return" = "error"
+"object-shorthand" = "error"
+"operator-assignment" = "error"
+"prefer-exponentiation-operator" = "error"
+"prefer-numeric-literals" = "error"
+"prefer-object-spread" = "error"
+"promise/no-nesting" = "error"
+"radix" = "error"
+"react/jsx-fragments" = "error"
+"react/jsx-no-comment-textnodes" = "error"
+"react/jsx-no-script-url" = "error"
+"react/jsx-no-target-blank" = "error"
+"react/jsx-no-useless-fragment" = "error"
+"react/jsx-props-no-spread-multi" = "error"
+"react/no-danger" = "error"
+"react/no-danger-with-children" = "error"
+"symbol-description" = "error"
+"unicorn/error-message" = "error"
+"unicorn/no-document-cookie" = "error"
+"unicorn/no-empty-file" = "error"
+"unicorn/no-instanceof-array" = "error"
+"unicorn/no-lonely-if" = "error"
+"unicorn/no-static-only-class" = "error"
+"unicorn/no-thenable" = "error"
+"unicorn/no-useless-switch-case" = "error"
+"unicorn/numeric-separators-style" = "error"
+"unicorn/prefer-array-flat-map" = "error"
+"unicorn/prefer-array-index-of" = "error"
+"unicorn/prefer-at" = "error"
+"unicorn/prefer-date-now" = "error"
+"unicorn/prefer-module" = "error"
+"unicorn/prefer-node-protocol" = "error"
+"unicorn/prefer-number-properties" = "error"
+"unicorn/prefer-string-slice" = "error"
+"unicorn/prefer-string-trim-start-end" = "error"
+"unicorn/require-number-to-fixed-digits-argument" = "error"
+"unicorn/throw-new-error" = "error"
+"yoda" = "error"
+
+"unicorn/prefer-optional-catch-binding" = "error"
+"react/self-closing-comp" = "error"
+"oxc/no-accumulating-spread" = "error"
+"oxc/no-const-enum" = "error"
+"oxc/approx-constant" = "error"
+"oxc/misrefactored-assign-op" = "error"
+"oxc/bad-min-max-func" = "error"
+"oxc/only-used-in-recursion" = "error"
+
+[[lint.overrides]]
+files = ["*.test.ts", "*.test.tsx"]
+rules = { "@typescript-eslint/no-unsafe-argument" = "off", "@typescript-eslint/no-unsafe-assignment" = "off", "@typescript-eslint/no-unsafe-member-access" = "off", "@typescript-eslint/no-unsafe-return" = "off" }

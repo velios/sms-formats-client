@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
+
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
@@ -8,9 +9,9 @@ const { loadBankSnapshotMock } = {
 
 mock.module("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) =>
+    t: (key: string, options?: { bank?: string }) =>
       key === "quickCheck.title"
-        ? `quickCheck.title:${String(options?.bank ?? "")}`
+        ? `quickCheck.title:${options?.bank ?? ""}`
         : key,
   }),
 }));
@@ -34,9 +35,8 @@ mock.module("@/features/workspace/bank-snapshot", () => ({
   loadBankSnapshot: loadBankSnapshotMock,
 }));
 
-const { QuickCheckPanel } = await import(
-  "@/features/quick-check/QuickCheckPanel"
-);
+const { QuickCheckPanel } =
+  await import("@/features/quick-check/QuickCheckPanel");
 
 describe("QuickCheckPanel", () => {
   beforeEach(() => {
@@ -75,17 +75,17 @@ describe("QuickCheckPanel", () => {
         initialMode="sms-by-template"
         onClose={onClose}
         onOpenFileInApp={onOpenFileInApp}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "quickCheck.run" }));
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "quickCheck.openInApp" })
+      await screen.findByRole("button", { name: "quickCheck.openInApp" }),
     );
 
     expect(onOpenFileInApp).toHaveBeenCalledWith(
-      "banks/pumb/formats/match.txt"
+      "banks/pumb/formats/match.txt",
     );
     expect(onClose).toHaveBeenCalled();
   });

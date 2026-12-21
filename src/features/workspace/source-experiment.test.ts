@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, mock } from "bun:test";
+
 import type { CheckedSourceHead, FileEntry } from "@/domain/types";
 import { setTestGlobal } from "@/test-globals";
 
@@ -18,23 +19,20 @@ mock.module("idb-keyval", () => ({
 }));
 let auth = 0;
 let sha = "A";
-const head = mock(
-  async (): Promise<CheckedSourceHead> => ({
-    sourceRef: { type: "main", name: "main", sha },
-    checkedAt: 123,
-  })
-);
+const head = mock(async (): Promise<CheckedSourceHead> => ({
+  sourceRef: { type: "main", name: "main", sha },
+  checkedAt: 123,
+}));
 mock.module("./source-file", () => ({ resolveSourceHead: head }));
 const a = "src/Bank/formats/a.txt";
 const b = "src/Bank/formats/b.txt";
 const other = "src/Other/formats/a.txt";
-const tree = mock(
-  async (): Promise<FileEntry[]> =>
-    [a, b, other].map((path) => ({ path, sha: "blob", type: "blob" }))
+const tree = mock(async (): Promise<FileEntry[]> =>
+  [a, b, other].map((path) => ({ path, sha: "blob", type: "blob" })),
 );
 const content = mock(
   async ({ commitSha, filePath }: { commitSha: string; filePath: string }) =>
-    `${commitSha}:${filePath}`
+    `${commitSha}:${filePath}`,
 );
 const freshness = mock(async () => ({
   headSha: "A",
@@ -81,7 +79,7 @@ beforeEach(async () => {
   content
     .mockReset()
     .mockImplementation(
-      async ({ commitSha, filePath }) => `${commitSha}:${filePath}`
+      async ({ commitSha, filePath }) => `${commitSha}:${filePath}`,
     );
 });
 function edit(path = a) {
@@ -91,7 +89,7 @@ function edit(path = a) {
     path,
     `edited:${path}`,
     draft.baselineHeadSha,
-    draft.headContent
+    draft.headContent,
   );
 }
 it("anonymous opening and local history load only the selected body", async () => {
@@ -163,7 +161,7 @@ it("full main refresh resets selected bank only and lazy bodies use one prepared
   expect(useDraftStore.getState().getDraft(a)?.baselineHeadSha).toBe("A");
   await controller.refresh();
   expect(useDraftStore.getState().getDraft(other)?.content).toBe(
-    `edited:${other}`
+    `edited:${other}`,
   );
   expect(useDraftStore.getState().getDraft(a)?.content).toBe(`B:${a}`);
   expect(useDraftStore.getState().getDraft(b)).toBeUndefined();
@@ -196,14 +194,14 @@ it("prepares explicit missing current head and preserves restored local document
   edit();
   sha = "B";
   content.mockRejectedValueOnce(
-    Object.assign(new Error("not found"), { status: 404 })
+    Object.assign(new Error("not found"), { status: 404 }),
   );
   const next = make();
   await next.open(a);
   expect(next.getSnapshot().missing).toBe(true);
   expect(useDraftStore.getState().getDraft(a)?.content).toBe(`edited:${a}`);
   content.mockRejectedValueOnce(
-    Object.assign(new Error("not found"), { status: 404 })
+    Object.assign(new Error("not found"), { status: 404 }),
   );
   await next.refresh();
   expect(next.getSnapshot().missing).toBe(true);
@@ -292,7 +290,7 @@ it.each([false, true])(
     const controller = new SourceExperimentController(
       repository,
       { type: "pr", prNumber: 46 },
-      false
+      false,
     );
     await controller.open(a);
     if (edited) {
@@ -313,14 +311,14 @@ it.each([false, true])(
     expect(content).toHaveBeenCalledTimes(1);
     expect(tree).not.toHaveBeenCalled();
     controller.deactivate();
-  }
+  },
 );
 
 it("late PR probe does not finish an in-flight file selection", async () => {
   const controller = new SourceExperimentController(
     repository,
     { type: "pr", prNumber: 46 },
-    false
+    false,
   );
   await controller.open(a);
   const probe = deferred<{
@@ -349,7 +347,7 @@ it("clears an experiment notice when PR matches again", async () => {
   const controller = new SourceExperimentController(
     repository,
     { type: "pr", prNumber: 46 },
-    false
+    false,
   );
   await controller.open(a);
   const originalNow = Date.now;

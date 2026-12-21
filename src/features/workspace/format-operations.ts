@@ -10,7 +10,7 @@ export function renameDraftFormat(params: {
   allFormatFiles: string[];
   draftStore: {
     getDraft: (
-      filePath: string
+      filePath: string,
     ) => { content: string; headContent: string | null } | undefined;
     renameDraft: (oldFilePath: string, newFilePath: string) => void;
   };
@@ -35,7 +35,7 @@ export function renameDraftFormat(params: {
     return false;
   }
   const draft = draftStore.getDraft(fromPath);
-  if (!draft || draft.headContent !== null) {
+  if (draft?.headContent !== null) {
     return false;
   }
 
@@ -51,7 +51,7 @@ export function renameDraftFormat(params: {
       return item;
     }
     const renamedFormatFiles = item.formatFiles.map((path) =>
-      path === fromPath ? toPath : path
+      path === fromPath ? toPath : path,
     );
     return {
       ...item,

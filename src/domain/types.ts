@@ -138,7 +138,7 @@ export const ALLOWED_COLUMNS: ColumnDef[] = [
 ];
 
 export const ALLOWED_COLUMNS_SORTED = [...ALLOWED_COLUMNS].sort((a, b) =>
-  a.name.localeCompare(b.name)
+  a.name.localeCompare(b.name),
 );
 
 export const ALLOWED_COLUMN_NAMES = new Set(ALLOWED_COLUMNS.map((c) => c.name));

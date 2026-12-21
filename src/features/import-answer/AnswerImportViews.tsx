@@ -7,8 +7,10 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import type { KeyboardEvent, RefObject } from "react";
+
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+
 import type { AnswerProblem, PathViolation } from "./core";
 import { type DiffKind, StructuralDiff } from "./StructuralDiff";
 import type { ImportAnswerRow } from "./use-import-answer";
@@ -300,7 +302,7 @@ function RefusalBanner({
         {t(
           broken
             ? "importAnswer.refusal.brokenTitle"
-            : "importAnswer.refusal.boundsTitle"
+            : "importAnswer.refusal.boundsTitle",
         )}
       </StatusBadge>
       <div className="flex flex-col gap-1 text-xs">
@@ -318,7 +320,7 @@ function RefusalBanner({
         {t(
           broken
             ? "importAnswer.refusal.brokenHint"
-            : "importAnswer.refusal.boundsHint"
+            : "importAnswer.refusal.boundsHint",
         )}
         <Button
           onClick={onPasteAgain}
@@ -452,7 +454,7 @@ function ResultPanel({
         {t(
           recalculated
             ? "importAnswer.result.recalculated"
-            : "importAnswer.result.notRecalculated"
+            : "importAnswer.result.notRecalculated",
         )}
       </div>
       <div className="border-border border-t pt-3 text-muted-foreground text-sm leading-[1.6]">
