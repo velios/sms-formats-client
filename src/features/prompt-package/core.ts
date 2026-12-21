@@ -82,7 +82,7 @@ EXAMPLE действующих версий копируй посимвольн�
 
 export type PromptPresetKey = "fixChanged" | "tidyBank";
 
-export const PROMPT_PRESETS: Array<{ key: PromptPresetKey; task: string }> = [
+export const PROMPT_PRESETS: { key: PromptPresetKey; task: string }[] = [
   {
     key: "fixChanged",
     task: `Почини добавленные/изменённые файлы pr и draft: устрани связанные с ними ошибки intersections и несовместимость с банком.
@@ -151,7 +151,7 @@ function renderLayer(
 
 function resolveEffectiveFormats(
   input: PromptPackageInput,
-): Array<{ filePath: string; regex: string; examples: string[] }> {
+): { filePath: string; regex: string; examples: string[] }[] {
   const effective = new Map<string, string>();
   for (const layer of LAYER_ORDER) {
     for (const file of input.layers[layer]) {

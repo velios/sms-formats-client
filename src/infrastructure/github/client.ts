@@ -166,7 +166,7 @@ export function describeGraphqlBlobError(error: unknown): string {
   const candidate =
     error && typeof error === "object"
       ? (error as {
-          errors?: Array<{ message?: string | null } | null> | null;
+          errors?: ({ message?: string | null } | null)[] | null;
           message?: string;
         })
       : {};
@@ -195,10 +195,10 @@ export function resolveCommitAuthorLabel(commit: {
 }
 
 function countApprovedReviews(
-  reviews: Array<{
+  reviews: {
     user?: { login?: string } | null;
     state?: string | null;
-  }>,
+  }[],
 ): number {
   const latestStateByReviewer = resolveLatestReviewStateByReviewer(reviews);
 
@@ -212,10 +212,10 @@ function countApprovedReviews(
 }
 
 function resolveLatestReviewStateByReviewer(
-  reviews: Array<{
+  reviews: {
     user?: { login?: string } | null;
     state?: string | null;
-  }>,
+  }[],
 ): Map<string, string> {
   const latestStateByReviewer = new Map<string, string>();
   for (const review of reviews) {
@@ -1186,13 +1186,13 @@ function buildCommitMessageInput(message: string): {
 }
 
 function buildCommitFileChanges(
-  files: Array<{ path: string; content?: string; delete?: boolean }>,
+  files: { path: string; content?: string; delete?: boolean }[],
 ): {
-  additions?: Array<{ path: string; contents: string }>;
-  deletions?: Array<{ path: string }>;
+  additions?: { path: string; contents: string }[];
+  deletions?: { path: string }[];
 } {
-  const additions: Array<{ path: string; contents: string }> = [];
-  const deletions: Array<{ path: string }> = [];
+  const additions: { path: string; contents: string }[] = [];
+  const deletions: { path: string }[] = [];
 
   for (const file of files) {
     if (file.delete) {
@@ -1218,7 +1218,7 @@ export async function updatePullRequestHead(
   token: string,
   prNumber: number,
   expectedHeadSha: string,
-  files: Array<{ path: string; content?: string; delete?: boolean }>,
+  files: { path: string; content?: string; delete?: boolean }[],
   repoRef?: RepoRef,
   commitMessage?: string,
 ): Promise<{ url: string; title: string; headSha: string }> {

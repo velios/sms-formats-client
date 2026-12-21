@@ -13,7 +13,6 @@ on:
       - bun.lock
       - .bun-version
       - bunfig.toml
-      - biome.jsonc
       - scripts/check-secrets.sh
       - scripts/bot-roundtrip-local.sh
       - vite.config.ts

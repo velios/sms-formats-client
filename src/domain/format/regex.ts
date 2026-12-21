@@ -12,7 +12,7 @@ export interface RegexMatchResult {
 }
 
 type ExecMatchWithIndices = RegExpExecArray & {
-  indices?: Array<[number, number] | undefined>;
+  indices?: ([number, number] | undefined)[];
 };
 
 export function normalizeSmsText(text: string): string {
@@ -178,7 +178,7 @@ export function testRegex(pattern: string, testStr: string): RegexMatchResult {
 
   const mapping = buildNormalizedTextMapping(testStr);
   const normalized = mapping.normalized;
-  const match = compiled.regex.exec(normalized) as ExecMatchWithIndices | null;
+  const match = compiled.regex.exec(normalized);
   if (!match) {
     return emptyMatchResult();
   }
@@ -271,10 +271,8 @@ export function recognitionProgress(
     if (!compiled.regex) {
       continue;
     }
-    const match = compiled.regex.exec(
-      normalized,
-    ) as ExecMatchWithIndices | null;
-    if (!match || match[0] == null) {
+    const match = compiled.regex.exec(normalized);
+    if (match?.[0] == null) {
       continue;
     }
     const start = match.index ?? 0;

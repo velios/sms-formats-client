@@ -42,11 +42,11 @@ export type PromptPackageDocumentSelection = Record<
   boolean
 >;
 
-const DOCUMENTS: Array<{
+const DOCUMENTS: {
   key: PromptPackageDocumentKey;
   name: string;
   content: string;
-}> = [
+}[] = [
   { key: "cookbook", name: "cookbook.md", content: COOKBOOK_MARKDOWN },
   {
     key: "formatRules",
@@ -351,6 +351,7 @@ export function usePromptPackage(
       setMaterials(null);
       setError("load-failed");
       setErrorDetail(
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
         caught instanceof Error ? caught.message : String(caught ?? ""),
       );
       setIsBuilding(false);

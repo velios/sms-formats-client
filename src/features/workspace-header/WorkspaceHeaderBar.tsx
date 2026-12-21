@@ -213,7 +213,7 @@ function WorkspaceFileControls({
       return;
     }
     const currentDraft = draftStore.getDraft(filePath);
-    if (!currentDraft || currentDraft.headContent !== null) {
+    if (currentDraft?.headContent !== null) {
       setRenameError(t("editor.renameOnlyDraft"));
       return;
     }

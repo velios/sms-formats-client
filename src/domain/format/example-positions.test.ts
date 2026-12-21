@@ -88,10 +88,10 @@ it.each([1, 2])(
       (match) => match.index,
     );
     const start = markers[boundary]!;
-    const next =
-      previous.slice(0, start) +
-      "-----EXAMPLE-----\nB\n\n" +
-      previous.slice(start);
+    const next = `${previous.slice(
+      0,
+      start,
+    )}-----EXAMPLE-----\nB\n\n${previous.slice(start)}`;
     expect(
       reconcileExamplePositions(previous, next, [1, 2, 3], {
         start,

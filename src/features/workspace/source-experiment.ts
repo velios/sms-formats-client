@@ -103,7 +103,6 @@ export class SourceExperimentController {
       throw error;
     }
   }
-  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Restoring and preparing must guard every asynchronous boundary.
   open = async (filePath: string | null): Promise<void> => {
     this.selectedFile = filePath;
     const generation = ++this.generation;
@@ -149,7 +148,7 @@ export class SourceExperimentController {
           ? useDraftStore.getState().getDraft(selected)
           : undefined;
         body =
-          selected && (!draft || draft.baselineHeadSha !== head.sourceRef.sha)
+          selected && draft?.baselineHeadSha !== head.sourceRef.sha
             ? await this.content(head, selected)
             : (draft?.headContent ?? null);
         if (!this.current(generation, auth)) {
@@ -229,7 +228,7 @@ export class SourceExperimentController {
     try {
       const draft = useDraftStore.getState().getDraft(filePath);
       const body =
-        draft && draft.baselineHeadSha === this.state.head.sourceRef.sha
+        draft?.baselineHeadSha === this.state.head.sourceRef.sha
           ? draft.headContent
           : await this.content(this.state.head, filePath);
       if (

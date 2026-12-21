@@ -8,7 +8,7 @@ mock.module("./content/load-data", () => ({
       name === "ru" || name === "en"
         ? `i18n/${name}.json`
         : `content/${name}.generated.json`;
-    return await Bun.file(`${import.meta.dir}/${path}`).json();
+    return (await Bun.file(`${import.meta.dir}/${path}`).json()) as unknown;
   },
 }));
 

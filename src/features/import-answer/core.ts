@@ -144,7 +144,7 @@ function readBody(
 ): { text: string; nextIndex: number } | null {
   for (let index = start; index < lines.length; index += 1) {
     const close = CLOSE.exec(lines[index] ?? "");
-    if (close && close[1] === tag) {
+    if (close?.[1] === tag) {
       return {
         text: lines.slice(start, index).join("\n"),
         nextIndex: index + 1,

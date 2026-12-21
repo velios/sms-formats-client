@@ -49,7 +49,7 @@ export function filterSnippets(
 
 export function groupSnippets(
   snippets: RegexSnippet[],
-): Array<{ group: SnippetGroup; snippets: RegexSnippet[] }> {
+): { group: SnippetGroup; snippets: RegexSnippet[] }[] {
   const order = new Map<SnippetGroup, RegexSnippet[]>();
   for (const snippet of snippets) {
     const bucket = order.get(snippet.group);

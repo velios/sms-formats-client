@@ -236,7 +236,7 @@ export function Dashboard() {
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
-                      navigate(
+                      void navigate(
                         buildPullRequestWorkspacePath({
                           repository,
                           prNumber: pullRequest.number,

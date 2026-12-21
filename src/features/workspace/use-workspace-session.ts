@@ -53,7 +53,7 @@ export function useWorkspaceSession(params: {
 
   useEffect(() => {
     if (legacyRedirect || !route) {
-      navigate(legacyRedirect ?? "/", { replace: true });
+      void navigate(legacyRedirect ?? "/", { replace: true });
       return;
     }
     void controller.open();

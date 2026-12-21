@@ -118,12 +118,12 @@ const mocks = (() => {
       draftState.draftScopeKey = scopeKey;
     }),
     getChangedFiles: mock<
-      () => Array<{
+      () => {
         filePath: string;
         content: string;
         isDeleted: boolean;
         baselineHeadSha: string;
-      }>
+      }[]
     >(() => []),
     getDeletedFiles: mock(() => []),
     getDraft: mock<
@@ -274,7 +274,7 @@ mock.module("@/features/validation/ValidationPanel", () => ({
 }));
 
 mock.module("@/lib/utils", () => ({
-  cn: (...values: Array<string | false | null | undefined>) =>
+  cn: (...values: (string | false | null | undefined)[]) =>
     values.filter(Boolean).join(" "),
 }));
 

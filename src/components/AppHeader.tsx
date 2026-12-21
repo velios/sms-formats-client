@@ -107,7 +107,7 @@ export function AppHeader() {
   const toggleLocale = () => {
     const next = locale === "ru" ? "en" : "ru";
     setLocale(next);
-    i18n.changeLanguage(next);
+    void i18n.changeLanguage(next);
   };
 
   const openGitHubTokenModal = () => {

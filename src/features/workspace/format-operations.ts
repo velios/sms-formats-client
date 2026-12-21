@@ -35,7 +35,7 @@ export function renameDraftFormat(params: {
     return false;
   }
   const draft = draftStore.getDraft(fromPath);
-  if (!draft || draft.headContent !== null) {
+  if (draft?.headContent !== null) {
     return false;
   }
 

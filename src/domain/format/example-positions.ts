@@ -1,6 +1,6 @@
 import { parseFormatFile } from "./parser";
 
-export type ExamplePositions = Array<number | null>;
+export type ExamplePositions = (number | null)[];
 
 export interface RawEditRange {
   start: number;

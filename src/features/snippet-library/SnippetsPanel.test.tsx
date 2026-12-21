@@ -26,7 +26,7 @@ mock.module("@/components/ui/status-badge", () => ({
 }));
 
 mock.module("@/lib/utils", () => ({
-  cn: (...values: Array<string | false | null | undefined>) =>
+  cn: (...values: (string | false | null | undefined)[]) =>
     values.filter(Boolean).join(" "),
 }));
 

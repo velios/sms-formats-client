@@ -198,8 +198,7 @@ export class WorkspaceSessionController {
           )
           .find((draft) => draft.filePath === selected);
         if (
-          !stored ||
-          stored.headContent === null ||
+          stored?.headContent == null ||
           stored.baselineHeadSha !== session.headSha
         ) {
           await loadFileContent({
@@ -492,7 +491,6 @@ export class WorkspaceSessionController {
       ? this.refresh(true)
       : Promise.resolve();
 
-  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Lifecycle commands preserve publication receipts and draft scopes across permission changes.
   private async refresh(discard: boolean): Promise<void> {
     if (
       loadWorkspaceSession(this.repository, this.prNumber)

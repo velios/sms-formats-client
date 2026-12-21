@@ -161,7 +161,9 @@ export function useBankFormatSearch(params: {
       sessionId: searchSessionId,
       docs: syncSearchDocs({
         previousDocs:
-          prev.sessionId === searchSessionId ? prev.docs : new Map(),
+          prev.sessionId === searchSessionId
+            ? prev.docs
+            : new Map<string, FormatSearchDoc>(),
         formatPaths: allFormatFiles,
         draftStore,
       }),

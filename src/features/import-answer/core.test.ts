@@ -19,7 +19,7 @@ import sberAnswer from "./fixtures/sber-ru.response.txt?raw";
 
 const BANK_PATH = "src/СберБанк-ru_4624";
 
-function kinds(problems: Array<{ kind: AnswerProblemKind }>) {
+function kinds(problems: { kind: AnswerProblemKind }[]) {
   return problems.map((problem) => problem.kind);
 }
 

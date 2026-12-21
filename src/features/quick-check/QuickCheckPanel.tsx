@@ -577,7 +577,7 @@ export function QuickCheckPanel({
       )}
 
       <div className="flex max-h-[420px] flex-col gap-2 overflow-y-auto">
-        {templateBySmsState && templateBySmsState.results.length === 0 && (
+        {templateBySmsState?.results.length === 0 && (
           <div className="text-muted-foreground text-sm">
             {t("quickCheck.noRegexes")}
           </div>
@@ -642,7 +642,7 @@ export function QuickCheckPanel({
           </div>
         ))}
 
-        {smsByTemplateState && smsByTemplateState.results.length === 0 && (
+        {smsByTemplateState?.results.length === 0 && (
           <div className="text-muted-foreground text-sm">
             {t("quickCheck.noFormats")}
           </div>

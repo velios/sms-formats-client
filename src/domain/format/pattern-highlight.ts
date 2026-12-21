@@ -10,7 +10,7 @@ export interface PatternHighlightPlan {
 
 export function buildPatternHighlightPlan(
   tokens: RegexPatternToken[],
-  tokenCaptureGroupMap: Array<number | null>,
+  tokenCaptureGroupMap: (number | null)[],
   matchResult: RegexMatchResult,
   progress: RecognitionProgress | null,
 ): PatternHighlightPlan {

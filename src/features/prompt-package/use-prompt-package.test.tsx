@@ -101,7 +101,7 @@ function makeParams(
     draftStore: { getChangedFiles: () => DRAFT_CHANGES },
     fetchBlobs: mock(async (ref: string, paths: string[]) =>
       loadedBlobs(ref, paths),
-    ) as unknown as typeof fetchBlobsByRef,
+    ),
     ...overrides,
   };
 }

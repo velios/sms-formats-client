@@ -85,7 +85,6 @@ const PromptPackageModal = lazy(() =>
 );
 const NO_PULL_REQUEST_CHANGES: PullRequestChangedFile[] = [];
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Workspace composition.
 export function PullRequestBankWorkspace() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -216,7 +215,7 @@ export function PullRequestBankWorkspace() {
     (filePath: string | null, replace = false) => {
       const search = buildSelectionSearch(searchParams, filePath);
       const nextPath = `${location.pathname}${search}`;
-      navigate(nextPath, { replace });
+      void navigate(nextPath, { replace });
     },
     [location.pathname, navigate, searchParams],
   );

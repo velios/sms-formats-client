@@ -31,7 +31,6 @@ import {
 } from "@/infrastructure/github";
 import { useDraftStore } from "@/store";
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Workspace composition.
 export function SourceWorkspace() {
   const { t } = useTranslation();
   const params = useParams();
@@ -185,7 +184,7 @@ export function SourceWorkspace() {
                     (item) => item.folderPath === event.target.value,
                   )?.formatFiles[0];
                   if (next) {
-                    select(next);
+                    void select(next);
                   }
                 }}
                 value={bankPath}

@@ -381,10 +381,10 @@ export function MatchInfoPanel({
   hoveredGroup: number | null;
   activeCaptureGroup: number | null;
   onGroupHover: (groupIndex: number | null) => void;
-  captureGroups: Array<{
+  captureGroups: {
     index: number;
     match: { value: string; start: number; end: number } | null;
-  }>;
+  }[];
   columns: string[];
   onOpenColumnPicker: (groupIndex: number) => void;
   onClearColumn: (groupIndex: number) => void;

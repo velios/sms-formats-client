@@ -154,7 +154,7 @@ describe("one document across editor views", () => {
     (boundary) => {
       fixture.content = serializeFormat("^(.*)$", ["comment"], ["A", "B", "C"]);
       render(<FormatEditor filePath={path} mode="raw" />);
-      const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+      const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
       const markers = Array.from(
         textarea.value.matchAll(/^-----EXAMPLE-----$/gm),
         (match) => match.index,
@@ -195,7 +195,7 @@ describe("one document across editor views", () => {
             [1, 2, null, 3],
           ),
       );
-      const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+      const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
       const markers = Array.from(
         textarea.value.matchAll(/^-----EXAMPLE-----$/gm),
         (match) => match.index,
@@ -221,7 +221,7 @@ describe("one document across editor views", () => {
         ["SMS\rA", "SMS B"],
       ).replaceAll("\n", newline === "\r" ? "\n" : newline);
       render(<FormatEditor filePath={path} mode="raw" />);
-      const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+      const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
       editRaw(textarea, 0, 6, "^(.+)$", "insertText");
       expect(useDraftStore.getState().getDraft(path)?.content).toBe(
         `^(.+)$${fixture.content.slice(6)}`,
@@ -234,7 +234,7 @@ describe("one document across editor views", () => {
   it("preserves raw text edits becoming duplicates and native collapsed deletion", () => {
     fixture.content = serializeFormat("^(.*)$", ["comment"], ["A", "B", "C"]);
     render(<FormatEditor filePath={path} mode="raw" />);
-    const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+    const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
     const offset = textarea.value.indexOf("\nB\n") + 1;
     editRaw(textarea, offset, offset + 1, "A", "insertText");
     expect(useDraftStore.getState().getDraft(path)?.examplePositions).toEqual([
@@ -265,7 +265,7 @@ describe("one document across editor views", () => {
       ["SMS\rA", "SMS B"],
     ).replaceAll("\n", "\r\n");
     render(<FormatEditor filePath={path} mode="raw" />);
-    const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+    const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
     const offset = textarea.value.indexOf("SMS B") + 4;
     editRaw(textarea, offset, offset + 1, "A", "insertText");
     expect(useDraftStore.getState().getDraft(path)?.content).toBe(
@@ -277,7 +277,7 @@ describe("one document across editor views", () => {
   });
   it("does not apply a pending native edit after switching the document context", () => {
     const view = render(<FormatEditor filePath={path} mode="raw" />);
-    const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+    const textarea = screen.getByRole<HTMLTextAreaElement>("textbox");
     textarea.setSelectionRange(0, 1);
     fireEvent(
       textarea,

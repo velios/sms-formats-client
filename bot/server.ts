@@ -33,15 +33,17 @@ const store = new CorpusStore({
         }
       : {}),
     onSkip: (pr, error) =>
-      process.stderr.write(`Skipping PR #${pr.number} in corpus: ${error}\n`),
+      process.stderr.write(
+        `Skipping PR #${pr.number} in corpus: ${String(error)}\n`,
+      ),
     onFreshnessError: (error) =>
       process.stderr.write(
-        `Freshness check failed, building from on-disk corpus: ${error}\n`,
+        `Freshness check failed, building from on-disk corpus: ${String(error)}\n`,
       ),
   }),
   onError: (error) =>
     process.stderr.write(
-      `Corpus refresh failed, serving last good snapshot: ${error}\n`,
+      `Corpus refresh failed, serving last good snapshot: ${String(error)}\n`,
     ),
 });
 
@@ -124,11 +126,11 @@ serve({
 
 const seeded = store.current;
 process.stdout.write(
-  `Recognition Bot webhook listening on :${env.port}${env.webhookPath}` +
-    (seeded
+  `Recognition Bot webhook listening on :${env.port}${env.webhookPath}${
+    seeded
       ? ` — seeded ${seeded.formats.length} main formats @ ${seeded.mainSha.slice(0, 7)} from disk`
-      : " — cold start: first request clones then builds") +
-    `; freshness is demand-driven (TTL ${env.freshnessTtlMs}ms)` +
-    (env.dryRun ? " (dry-run: replies printed, not sent)" : "") +
-    "\n",
+      : " — cold start: first request clones then builds"
+  }; freshness is demand-driven (TTL ${env.freshnessTtlMs}ms)${
+    env.dryRun ? " (dry-run: replies printed, not sent)" : ""
+  }\n`,
 );

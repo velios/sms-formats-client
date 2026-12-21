@@ -120,7 +120,9 @@ describe("createCorpusSync", () => {
       branch: "main",
       dir: checkoutDir,
       onSkip: (pr, error) => {
-        throw new Error(`unexpected skip of PR #${pr.number}: ${error}`);
+        throw new Error(
+          `unexpected skip of PR #${pr.number}: ${String(error)}`,
+        );
       },
       fetchImpl: fakeFetch(state),
     });

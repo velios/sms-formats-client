@@ -15,10 +15,10 @@ const octokitMocks = (() => {
   );
   const paginate = mock<
     (...args: unknown[]) => Promise<
-      Array<{
+      {
         user?: { login?: string } | null;
         state?: string | null;
-      }>
+      }[]
     >
   >(() => Promise.resolve([]));
 

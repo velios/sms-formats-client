@@ -488,7 +488,6 @@ export function FormatsPanel(params: {
         )}
       </div>
       <div className="min-h-0 overflow-y-auto">
-        {/* biome-ignore lint/complexity/noExcessiveCognitiveComplexity: File row presentation. */}
         {filesForRender.map((path) => {
           const record = fileRecords.get(path);
           const isSenders = path === sendersPath;

@@ -92,11 +92,11 @@ function parseGroupToken(
       nextIndex: 4,
     };
   }
-  const knownPrefixes: Array<{
+  const knownPrefixes: {
     prefix: string;
     ru: string;
     en: string;
-  }> = [
+  }[] = [
     { prefix: "(?:", ru: "Незахватывающая группа", en: "Non-capturing group" },
     {
       prefix: "(?=",

@@ -38,11 +38,11 @@ interface Props {
   onRedo?: () => void;
   onRegexBlur?: () => void;
   examples: string[];
-  intersectionExamples?: Array<{
+  intersectionExamples?: {
     text: string;
     filePath: string;
     fileName: string;
-  }>;
+  }[];
   activeExampleIndex: number;
   onActiveExampleChange: (i: number) => void;
   onExampleChange: (index: number, value: string) => void;
@@ -92,7 +92,7 @@ function shouldShowGroupPointer(
   isGroupsMode: boolean,
   hoveredTokenIndex: number | null,
   tokens: RegexPatternToken[],
-  captureGroupMap: Array<number | null>,
+  captureGroupMap: (number | null)[],
 ): boolean {
   if (!isGroupsMode || hoveredTokenIndex == null) {
     return false;
@@ -670,7 +670,7 @@ export function RegexLab({
                     intersectionExamples[i]?.filePath &&
                     onOpenIntersectionFileInApp && (
                       <Button
-                        aria-label={`${t("quickCheck.openInApp")}: ${intersectionExamples[i]!.fileName}`}
+                        aria-label={`${t("quickCheck.openInApp")}: ${intersectionExamples[i].fileName}`}
                         className="px-1 py-0.5 text-muted-foreground text-xs"
                         onClick={() =>
                           onOpenIntersectionFileInApp(
@@ -678,7 +678,7 @@ export function RegexLab({
                           )
                         }
                         size="sm"
-                        title={`${t("quickCheck.openInApp")}: ${intersectionExamples[i]!.fileName}`}
+                        title={`${t("quickCheck.openInApp")}: ${intersectionExamples[i].fileName}`}
                         type="button"
                         variant="ghost"
                       >

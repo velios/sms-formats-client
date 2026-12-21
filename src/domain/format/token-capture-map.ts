@@ -14,9 +14,9 @@ function isCapturingGroupOpener(raw: string): boolean {
 
 export function buildTokenToCaptureGroupMap(
   tokens: RegexPatternToken[],
-): Array<number | null> {
-  const result: Array<number | null> = [];
-  const groupStack: Array<number | null> = [];
+): (number | null)[] {
+  const result: (number | null)[] = [];
+  const groupStack: (number | null)[] = [];
   let captureIndex = 0;
 
   for (const token of tokens) {
@@ -40,7 +40,7 @@ export function buildTokenToCaptureGroupMap(
   return result;
 }
 
-function innermostCapture(stack: Array<number | null>): number | null {
+function innermostCapture(stack: (number | null)[]): number | null {
   for (let i = stack.length - 1; i >= 0; i--) {
     const value = stack[i];
     if (value != null) {
@@ -112,7 +112,7 @@ function findMatchingCloseEnd(
 
 export function resolveTokenMatchRange(
   tokenIndex: number,
-  captureGroupMap: Array<number | null>,
+  captureGroupMap: (number | null)[],
   matchResult: RegexMatchResult,
 ): { start: number; end: number } | null {
   if (tokenIndex < 0 || tokenIndex >= captureGroupMap.length) {
@@ -141,7 +141,7 @@ export function resolveTokenMatchRange(
 
 function resolveGapRange(
   tokenIndex: number,
-  captureGroupMap: Array<number | null>,
+  captureGroupMap: (number | null)[],
   matchResult: RegexMatchResult,
 ): { start: number; end: number } | null {
   const matchStart = matchResult.matchStart ?? 0;

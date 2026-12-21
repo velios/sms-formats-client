@@ -107,20 +107,20 @@ const mocks = (() => {
       draftState.draftScopeKey = scopeKey;
     }),
     getChangedFiles: mock<
-      () => Array<{
+      () => {
         filePath: string;
         content: string;
         isDeleted: boolean;
         baseSha: string;
-      }>
+      }[]
     >(() => []),
     getDeletedFiles: mock<
-      () => Array<{
+      () => {
         filePath: string;
         content: string;
         isDeleted: boolean;
         baseSha: string;
-      }>
+      }[]
     >(() => []),
     getDraft: mock(() => undefined),
     resetBankToRemote: mock(),
@@ -243,7 +243,7 @@ mock.module("@/features/format-editor/FormatEditor", () => ({
     onRegexBlurAfterEdit,
   }: {
     filePath: string;
-    intersectionExamples?: Array<{ text: string }>;
+    intersectionExamples?: { text: string }[];
     onOpenIntersectionFileInApp?: (filePath: string) => void;
     onRegexBlurAfterEdit?: (context: {
       filePath: string;
@@ -318,7 +318,7 @@ mock.module("@/features/validation/ValidationPanel", () => ({
 }));
 
 mock.module("@/lib/utils", () => ({
-  cn: (...values: Array<string | false | null | undefined>) =>
+  cn: (...values: (string | false | null | undefined)[]) =>
     values.filter(Boolean).join(" "),
 }));
 

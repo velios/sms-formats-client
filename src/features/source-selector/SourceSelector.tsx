@@ -159,7 +159,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
                         onClick={() => {
                           void switchRepository(repoRef).then(() => {
                             closeMenu();
-                            navigate("/");
+                            void navigate("/");
                           });
                         }}
                         type="button"
@@ -213,7 +213,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
                     className={sourceNavOptionClassName(!activePrNumber)}
                     onClick={() => {
                       closeMenu();
-                      navigate(
+                      void navigate(
                         `/repo/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.repo)}/main${location.search}`,
                       );
                     }}
@@ -236,7 +236,7 @@ export function SourceSelector({ allowRepoSwitch = false }: Props) {
                         )}
                         onClick={() => {
                           closeMenu();
-                          navigate(
+                          void navigate(
                             buildPullRequestWorkspacePath({
                               repository,
                               prNumber: pullRequest.number,

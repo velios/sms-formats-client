@@ -35,11 +35,11 @@ interface Props {
   };
   filePath: string;
   mode: EditorMode;
-  intersectionExamples?: Array<{
+  intersectionExamples?: {
     text: string;
     filePath: string;
     fileName: string;
-  }>;
+  }[];
   readOnly?: boolean;
   onOpenTemplateBySms?: () => void;
   onOpenSmsByTemplate?: () => void;
@@ -80,7 +80,6 @@ function RoutedFormatEditor(props: Props) {
   );
 }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Editor composition and document mutations.
 function FormatEditorCore({
   anchorReady = true,
   sourceComparison,

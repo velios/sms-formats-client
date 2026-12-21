@@ -47,11 +47,11 @@ export function getFormatChangeMarkers(
   const sourceReordered = reorderedExamplePositions(sourcePositions);
   return {
     regex: marker(
-      !head || current.regex !== head.regex,
+      current.regex !== head?.regex,
       sourceContent !== undefined && (!source || head?.regex !== source.regex),
     ),
     columns: marker(
-      !head || JSON.stringify(current.columns) !== JSON.stringify(head.columns),
+      JSON.stringify(current.columns) !== JSON.stringify(head?.columns),
       sourceContent !== undefined &&
         (!source ||
           JSON.stringify(head?.columns) !== JSON.stringify(source.columns)),
@@ -60,9 +60,7 @@ export function getFormatChangeMarkers(
       const headIndex = (currentPositions[index] ?? 0) - 1;
       const sourceIndex = (sourcePositions[headIndex] ?? 0) - 1;
       return marker(
-        !head ||
-          text !== head.examples[headIndex] ||
-          localReordered.has(headIndex + 1),
+        text !== head?.examples[headIndex] || localReordered.has(headIndex + 1),
         sourceContent !== undefined &&
           (!source ||
             head?.examples[headIndex] !== source.examples[sourceIndex] ||

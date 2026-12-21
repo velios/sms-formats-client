@@ -9,9 +9,9 @@ const { loadBankSnapshotMock } = {
 
 mock.module("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) =>
+    t: (key: string, options?: { bank?: string }) =>
       key === "quickCheck.title"
-        ? `quickCheck.title:${String(options?.bank ?? "")}`
+        ? `quickCheck.title:${options?.bank ?? ""}`
         : key,
   }),
 }));
