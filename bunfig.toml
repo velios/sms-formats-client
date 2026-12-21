@@ -170,6 +170,15 @@ ignorePatterns = [".claude/worktrees", ".scratch"]
 "unicorn/throw-new-error" = "error"
 "yoda" = "error"
 
+"unicorn/prefer-optional-catch-binding" = "error"
+"react/self-closing-comp" = "error"
+"oxc/no-accumulating-spread" = "error"
+"oxc/no-const-enum" = "error"
+"oxc/approx-constant" = "error"
+"oxc/misrefactored-assign-op" = "error"
+"oxc/bad-min-max-func" = "error"
+"oxc/only-used-in-recursion" = "error"
+
 [[lint.overrides]]
 files = ["*.test.ts", "*.test.tsx"]
 rules = { "@typescript-eslint/no-unsafe-argument" = "off", "@typescript-eslint/no-unsafe-assignment" = "off", "@typescript-eslint/no-unsafe-member-access" = "off", "@typescript-eslint/no-unsafe-return" = "off" }
