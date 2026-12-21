@@ -129,19 +129,21 @@ export function SourceWorkspace() {
     );
   return (
     <div className="ui-panel-stack h-full">
-      <WorkspaceHeaderBar
-        allFormatFiles={inventory.formatFiles}
-        bankName={bank?.displayName ?? bankPath}
-        bankRepoUrl={`https://github.com/${controller.repository.owner}/${controller.repository.repo}/tree/${state.head?.sourceRef.sha ?? "main"}/${bankPath}`}
-        localOnly
-        mode={mode}
-        onModeChange={setMode}
-        onRenameFile={() => false}
-        readOnly={busy || state.missing}
-        selectedFile={file}
-        sendersPath={`${bankPath}/senders.txt`}
-        showSenders={showSenders}
-      />
+      {bankPath && (
+        <WorkspaceHeaderBar
+          allFormatFiles={inventory.formatFiles}
+          bankName={bank?.displayName ?? bankPath}
+          bankRepoUrl={`https://github.com/${controller.repository.owner}/${controller.repository.repo}/tree/${state.head?.sourceRef.sha ?? "main"}/${bankPath}`}
+          localOnly
+          mode={mode}
+          onModeChange={setMode}
+          onRenameFile={() => false}
+          readOnly={busy || state.missing}
+          selectedFile={file}
+          sendersPath={`${bankPath}/senders.txt`}
+          showSenders={showSenders}
+        />
+      )}
       {state.freshness && (
         <div className="ui-notice" data-tone="warning">
           {t(
