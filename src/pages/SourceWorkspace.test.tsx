@@ -12,6 +12,9 @@ mock.module("idb-keyval", () => ({
   set: async () => undefined,
   update: async () => undefined,
 }));
+mock.module("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 mock.module("@/infrastructure/github", () => ({
   fetchPullRequestFreshness: mock(),
   getGitHubUserToken: () => userToken,
@@ -74,10 +77,7 @@ it("hides the bank header until a file is chosen without a GitHub token", async 
     render(
       <MemoryRouter initialEntries={["/repo/zenmoney/sms-formats/main"]}>
         <Routes>
-          <Route
-            element={<SourceWorkspace />}
-            path="/repo/:owner/:repo/main"
-          />
+          <Route element={<SourceWorkspace />} path="/repo/:owner/:repo/main" />
         </Routes>
       </MemoryRouter>
     );

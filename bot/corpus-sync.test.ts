@@ -18,6 +18,7 @@ function git(dir: string, args: string[]): string {
     cwd: dir,
     env: GIT_ENV,
     encoding: "utf8",
+    stdio: "pipe",
   }).trim();
 }
 
