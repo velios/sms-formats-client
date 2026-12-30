@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
+import { isBankFormatFilePath } from "../src/domain/format";
 import type { PullRequestChangedFile } from "../src/domain/pull-request-workspace";
 import {
   buildBankInventory,
@@ -135,10 +136,6 @@ const outFile = join(
   outDir,
   `pr-${pullRequest.number}-${head.slice(0, 10)}-${base.slice(0, 10)}-${preset.key}.md`,
 );
-if (existsSync(outFile)) {
-  console.log(`status: unchanged\nprompt: ${outFile}`);
-  process.exit(0);
-}
 
 function listTree(revision: string): string[] {
   return git(
@@ -159,8 +156,8 @@ const basePaths = new Set(listTree(base));
 const inventory = buildBankInventory({
   bankPath,
   sendersPath: `${bankPath}/senders.txt`,
-  remoteFormatFiles: headPaths.filter(
-    (path) => path.startsWith(`${bankPath}/formats/`) && path.endsWith(".txt"),
+  remoteFormatFiles: headPaths.filter((path) =>
+    isBankFormatFilePath(path, bankPath),
   ),
   remoteFilePaths: headPaths,
   draftPaths: [],
@@ -204,6 +201,10 @@ const { text, summary } = buildPromptPackage({
   skipped: [],
 });
 
+if (existsSync(outFile) && readFileSync(outFile, "utf8") === text) {
+  console.log(`status: unchanged\nprompt: ${outFile}`);
+  process.exit(0);
+}
 mkdirSync(outDir, { recursive: true });
 writeFileSync(outFile, text);
 

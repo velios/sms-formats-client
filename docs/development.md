@@ -18,7 +18,7 @@
 bun scripts/build-prompt.ts --clone <клон zenmoney/sms-formats> --out <папка> --branch company-4624
 ```
 
-[Скрипт](../scripts/build-prompt.ts) собирает тот же пакет, что и кнопка в редакторе, но без локальных черновиков. Вместо `--branch` можно передать `--pr <номер>`. `status: no-pr` — открытого PR нет; `status: unchanged` — пакет для этой ревизии уже собран. PR ищется через локальную утилиту `flocktory-read`.
+[Скрипт](../scripts/build-prompt.ts) собирает тот же пакет, что и кнопка в редакторе, но без локальных черновиков. Вместо `--branch` можно передать `--pr <номер>`. `status: no-pr` — открытого PR нет; `status: unchanged` — точно такой же пакет уже собран. PR ищется через локальную утилиту `flocktory-read`.
 
 ## Кеширование
 
