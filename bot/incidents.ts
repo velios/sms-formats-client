@@ -17,6 +17,12 @@ function describeError(error: unknown): unknown {
     : { message: String(error) };
 }
 
+const OUTCOME_TITLES: Record<DeliveryFailure["retry"], string> = {
+  sent: "✅ SMS-бот: ответ доставлен повторно, без ссылок zensms",
+  failed: "❌ SMS-бот: ответ не доставлен, повтор тоже не удался",
+  "not-attempted": "❌ SMS-бот: ответ не доставлен, повтора не было",
+};
+
 export async function notifyAdmin(
   api: Pick<Api, "sendMessage" | "sendDocument">,
   chatId: string,
@@ -45,7 +51,8 @@ export async function notifyAdmin(
     null,
     2,
   );
-  const text = `Ошибка SMS-бота\n${report}`;
+  const title = OUTCOME_TITLES[failure.retry];
+  const text = `${title}\n${report}`;
   if (text.length <= 4096) {
     await api.sendMessage(chatId, text, {
       link_preview_options: { is_disabled: true },
@@ -55,7 +62,7 @@ export async function notifyAdmin(
       chatId,
       new InputFile(Buffer.from(report), `sms-bot-incident-${failure.id}.json`),
       {
-        caption: `Ошибка SMS-бота. Инцидент ${failure.id}. Полный отчёт со SMS и ошибкой — в файле.`,
+        caption: `${title}. Инцидент ${failure.id}. Полный отчёт со SMS и ошибкой — в файле.`,
       },
     );
   }

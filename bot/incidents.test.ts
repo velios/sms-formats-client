@@ -66,7 +66,11 @@ describe("notifyAdmin", () => {
     const [destination, text, options] = sendMessage.mock.calls[0]!;
     expect(destination).toBe("-10042");
     expect(options?.parse_mode).toBeUndefined();
-    expect(JSON.parse(text.slice("Ошибка SMS-бота\n".length))).toMatchObject({
+    const [title] = text.split("\n", 1);
+    expect(title).toBe(
+      "✅ SMS-бот: ответ доставлен повторно, без ссылок zensms",
+    );
+    expect(JSON.parse(text.slice(title!.length))).toMatchObject({
       id: "incident-1",
       occurredAt: failure.occurredAt,
       sms: failure.sms,
@@ -115,9 +119,29 @@ describe("notifyAdmin", () => {
       undefined,
     );
 
+    expect(sendMessage.mock.calls[0]?.[1]).toStartWith(
+      "❌ SMS-бот: ответ не доставлен, повтор тоже не удался\n",
+    );
     expect(sendMessage.mock.calls[0]?.[1]).toContain('"retry_after": 20');
     expect(sendMessage.mock.calls[0]?.[1]).toContain('"retry": "failed"');
     expect(sendMessage.mock.calls[0]?.[1]).toContain('"errorCode": 429');
+  });
+
+  it("says in the title that no retry was attempted", async () => {
+    const api = new Api("123456:local-test");
+    const sendMessage = spyOn(api, "sendMessage").mockResolvedValue(message);
+
+    await notifyAdmin(
+      api,
+      "-10042",
+      context,
+      { ...failure, retry: "not-attempted" },
+      undefined,
+    );
+
+    expect(sendMessage.mock.calls[0]?.[1]).toStartWith(
+      "❌ SMS-бот: ответ не доставлен, повтора не было\n",
+    );
   });
 
   it("sends a full JSON attachment when the SMS makes the report too long", async () => {
@@ -153,6 +177,7 @@ describe("notifyAdmin", () => {
     const [destination, document, options] = sendDocument.mock.calls[0]!;
     expect(destination).toBe("-10042");
     expect(document).toBeInstanceOf(InputFile);
+    expect(options?.caption).toStartWith("✅ SMS-бот: ответ доставлен");
     expect(options?.caption).toContain("incident-1");
     expect(upload?.get("chat_id")).toBe("-10042");
     const files: File[] = [];
