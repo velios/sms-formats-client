@@ -19,8 +19,8 @@ function describeError(error: unknown): unknown {
 
 const OUTCOME_TITLES: Record<DeliveryFailure["retry"], string> = {
   sent: "✅ SMS-бот: ответ доставлен повторно, без ссылок zensms",
-  failed: "❌ SMS-бот: ответ не доставлен, повтор тоже не удался",
-  "not-attempted": "❌ SMS-бот: ответ не доставлен, повтора не было",
+  failed: "❌ SMS-бот: отправить ответ не удалось, повтор тоже не прошёл",
+  "not-attempted": "❌ SMS-бот: отправить ответ не удалось, повтора не было",
 };
 
 export async function notifyAdmin(

@@ -120,7 +120,7 @@ describe("notifyAdmin", () => {
     );
 
     expect(sendMessage.mock.calls[0]?.[1]).toStartWith(
-      "❌ SMS-бот: ответ не доставлен, повтор тоже не удался\n",
+      "❌ SMS-бот: отправить ответ не удалось, повтор тоже не прошёл\n",
     );
     expect(sendMessage.mock.calls[0]?.[1]).toContain('"retry_after": 20');
     expect(sendMessage.mock.calls[0]?.[1]).toContain('"retry": "failed"');
@@ -140,7 +140,7 @@ describe("notifyAdmin", () => {
     );
 
     expect(sendMessage.mock.calls[0]?.[1]).toStartWith(
-      "❌ SMS-бот: ответ не доставлен, повтора не было\n",
+      "❌ SMS-бот: отправить ответ не удалось, повтора не было\n",
     );
   });
 
